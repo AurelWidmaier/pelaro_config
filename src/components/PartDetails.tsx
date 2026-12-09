@@ -9,6 +9,7 @@ import {
 } from '../config/parts'
 import { formatPrice, formatWeight } from '../utils/format'
 import { VARIANT_HINTS } from '../config/hints'
+import { glossifyText } from '../utils/glossify'
 import styles from './PartDetails.module.css'
 
 interface PartDetailsPart {
@@ -54,6 +55,8 @@ export function PartDetails({ part, selection, onChange, locked = {}, extras = [
   ].filter((spec, i, all) => all.findIndex((s) => s.label === spec.label) === i)
 
   if (selected.length === 0 && specs.length === 0) return null
+  // Jeder Fachbegriff bekommt im ganzen Panel nur ein „?“
+  const seen = new Set<string>()
 
   return (
     <motion.section
@@ -76,10 +79,10 @@ export function PartDetails({ part, selection, onChange, locked = {}, extras = [
       {selected.map(({ group, option: activeOption }) => (
         <fieldset key={group.id} className={styles.group}>
           <legend className={styles.groupLabel}>
-            {group.label}
+            {glossifyText(group.label, seen)}
             {locked[group.id] && <span className={styles.lockedHint}> · passend zu deiner Auswahl</span>}
           </legend>
-          {VARIANT_HINTS[group.id] && <p className={styles.variantHint}>{VARIANT_HINTS[group.id]}</p>}
+          {VARIANT_HINTS[group.id] && <p className={styles.variantHint}>{glossifyText(VARIANT_HINTS[group.id], seen)}</p>}
           <div className={styles.pills}>
             {/* Vorgegebene Auswahl: nur die passende Option zeigen */}
             {(locked[group.id] ? [activeOption] : group.options).map((option) => {
@@ -124,8 +127,8 @@ export function PartDetails({ part, selection, onChange, locked = {}, extras = [
         <dl className={styles.specs}>
           {specs.map((spec) => (
             <div key={spec.label} className={styles.specRow}>
-              <dt>{spec.label}</dt>
-              <dd>{spec.value}</dd>
+              <dt>{glossifyText(spec.label, seen)}</dt>
+              <dd>{glossifyText(spec.value, seen)}</dd>
             </div>
           ))}
         </dl>

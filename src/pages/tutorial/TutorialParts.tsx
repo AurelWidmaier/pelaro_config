@@ -2,15 +2,16 @@ import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { TOOLS } from '../../config/tools'
 import type { TutorialBlock, TutorialSection, TutorialVideo } from '../../content/tutorial'
+import { glossifyText, planGlossary } from '../../utils/glossify'
 import styles from './Tutorial.module.css'
 
 const TOOLS_BY_ID = new Map(TOOLS.map((tool) => [tool.id, tool]))
 
-/** Wandelt [[werkzeug-id|Text]] in einen Affiliate-Link zum Werkzeug um. */
-function toolLinks(text: string): ReactNode {
+/** Wandelt [[werkzeug-id|Text]] in einen Affiliate-Link zum Werkzeug um, Fachbegriffe im übrigen Text bekommen ein „?“. */
+function toolLinks(text: string, glossify: (text: string) => ReactNode): ReactNode {
   return text.split(/\[\[([\w-]+)\|(.+?)\]\]/g).reduce<ReactNode[]>((out, part, i, parts) => {
     if (i % 3 === 0) {
-      if (part) out.push(part)
+      if (part) out.push(<Fragment key={i}>{glossify(part)}</Fragment>)
     } else if (i % 3 === 1) {
       const tool = TOOLS_BY_ID.get(part)
       const label = parts[i + 1]
@@ -29,14 +30,42 @@ function toolLinks(text: string): ReactNode {
   }, [])
 }
 
-/** Wandelt **fett** in <strong> und [[werkzeug-id|Text]] in Werkzeug-Links um. */
-function rich(text: string): ReactNode {
+/**
+ * Wandelt **fett** in <strong> und [[werkzeug-id|Text]] in Werkzeug-Links um.
+ * `allowed`: nur diese Fachbegriffe bekommen ein „?“ (siehe planGlossary).
+ */
+function richText(text: string, allowed?: Set<string>): ReactNode {
+  const seen = new Set<string>()
+  const glossify = (part: string) => glossifyText(part, seen, allowed)
   return text
     .split(/\*\*(.+?)\*\*/g)
-    .map((part, i) => (i % 2 === 1 ? <strong key={i}>{toolLinks(part)}</strong> : <Fragment key={i}>{toolLinks(part)}</Fragment>))
+    .map((part, i) =>
+      i % 2 === 1 ? <strong key={i}>{toolLinks(part, glossify)}</strong> : <Fragment key={i}>{toolLinks(part, glossify)}</Fragment>,
+    )
 }
 
-function Block({ block }: { block: TutorialBlock }) {
+/** Alle Texte eines Blocks in der Reihenfolge, in der Block sie rendert. */
+function blockTexts(block: TutorialBlock): string[] {
+  switch (block.type) {
+    case 'p':
+    case 'tip':
+    case 'warning':
+      return [block.text]
+    case 'steps':
+    case 'list':
+    case 'checklist':
+      return block.items
+    case 'table':
+      return [...block.rows.flat(), ...(block.note ? [block.note] : [])]
+    case 'terms':
+      return block.items.map(([, def]) => def)
+  }
+}
+
+function Block({ block, plan }: { block: TutorialBlock; plan: Set<string>[] }) {
+  let next = 0
+  // Reihenfolge der Aufrufe entspricht blockTexts()
+  const rich = (text: string) => richText(text, plan[next++])
   switch (block.type) {
     case 'p':
       return <p className={styles.p}>{rich(block.text)}</p>
@@ -149,6 +178,11 @@ function Section({
   onToggle: () => void
 }) {
   const contentId = `${section.id}-content`
+  // Jeder Fachbegriff bekommt im Abschnitt nur beim ersten Vorkommen ein „?“
+  const blockTextLists = section.blocks.map(blockTexts)
+  const flatPlan = planGlossary(blockTextLists.flat())
+  const starts = blockTextLists.map((_, i) => blockTextLists.slice(0, i).reduce((sum, texts) => sum + texts.length, 0))
+  const plans = blockTextLists.map((texts, i) => flatPlan.slice(starts[i], starts[i] + texts.length))
   return (
     <section id={section.id} className={`${styles.panel} ${open ? styles.panelOpen : ''}`}>
       <div className={styles.toggle}>
@@ -162,7 +196,7 @@ function Section({
               {section.title}
             </button>
           </h2>
-          <p className={styles.summary}>{section.summary}</p>
+          <p className={styles.summary}>{glossifyText(section.summary)}</p>
         </div>
         <span className={styles.chevron} aria-hidden="true">
           <svg viewBox="0 0 24 24">
@@ -175,7 +209,7 @@ function Section({
         <div className={styles.contentClip}>
           <div className={styles.inner}>
             {section.blocks.map((block, i) => (
-              <Block key={i} block={block} />
+              <Block key={i} block={block} plan={plans[i]} />
             ))}
             {videos.length > 0 && (
               <div className={styles.block}>
@@ -250,7 +284,10 @@ function playable(videos: TutorialVideo[]): PlayableVideo[] {
   return videos.filter((v): v is PlayableVideo => Boolean(v.youtubeId))
 }
 
-/** Zeigt erst das Vorschaubild – der YouTube-Player (nocookie) lädt erst nach Klick. */
+/**
+ * Zwei-Klick-Lösung: Bis zum Klick wird nichts von YouTube geladen – auch kein
+ * Vorschaubild (das käme von Googles Servern). Erst dann lädt der Player (nocookie).
+ */
 function VideoCard({ video }: { video: PlayableVideo }) {
   const [playing, setPlaying] = useState(false)
   return (
@@ -269,16 +306,18 @@ function VideoCard({ video }: { video: PlayableVideo }) {
           />
         ) : (
           <button type="button" className={styles.preview} onClick={() => setPlaying(true)} aria-label={`Video abspielen: ${video.title}`}>
-            <img src={`https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`} alt={video.title} loading="lazy" />
             <span className={styles.play} aria-hidden="true">
               <svg viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z" />
               </svg>
             </span>
+            <span className={styles.previewNote}>
+              Beim Abspielen wird das Video von YouTube geladen – dabei werden Daten an Google übertragen.
+            </span>
           </button>
         )}
       </div>
-      <p className={styles.videoDesc}>{rich(video.description)}</p>
+      <p className={styles.videoDesc}>{richText(video.description)}</p>
     </article>
   )
 }

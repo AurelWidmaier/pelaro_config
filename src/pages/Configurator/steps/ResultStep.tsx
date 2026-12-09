@@ -21,6 +21,7 @@ import { Lightbox } from '../../../components/Lightbox'
 import { ToolChecklist } from '../../../components/ToolChecklist'
 import { getToolList } from '../../../config/tools'
 import { StepShell } from '../StepShell'
+import { glossifyText } from '../../../utils/glossify'
 import styles from './ResultStep.module.css'
 
 /** Innenabstand der Bildfläche in px – das Foto ragt darüber bis an den Rand. */
@@ -274,7 +275,7 @@ function renderRow({ label, option, url, price, weight, variants, shop }: Result
             </span>
           )}
         </span>
-        {variants && <span className={styles.rowVariants}>{variants}</span>}
+        {variants && <span className={styles.rowVariants}>{glossifyText(variants)}</span>}
         {shop && (
           <span className={styles.rowShop}>
             Beim Händler wählen: <strong>{shop}</strong>

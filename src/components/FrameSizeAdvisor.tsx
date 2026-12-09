@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import type { CatalogFrame } from '../config/parts'
 import { RIDER_LIMITS, recommendFrameSize, type RiderMeasures } from '../config/frameSize'
+import { glossifyText } from '../utils/glossify'
 import styles from './FrameSizeAdvisor.module.css'
 
 interface FrameSizeAdvisorProps {
@@ -89,7 +90,7 @@ export function FrameSizeAdvisor({ frame, currentSize, rider, onRiderChange, onA
           )}
         </label>
         <label className={styles.field}>
-          Schrittlänge <span className={styles.optional}>(optional)</span>
+          {glossifyText('Schrittlänge')} <span className={styles.optional}>(optional)</span>
           <span className={styles.inputWrap}>
             <input
               inputMode="numeric"
@@ -151,7 +152,7 @@ export function FrameSizeAdvisor({ frame, currentSize, rider, onRiderChange, onA
             )}
           </div>
           <p className={styles.disclaimer}>
-            Richtwert ohne Gewähr – bei Unsicherheit lohnt sich eine Probefahrt oder ein Bikefitting.
+            {glossifyText('Richtwert ohne Gewähr – bei Unsicherheit lohnt sich eine Probefahrt oder ein Bikefitting.')}
           </p>
         </div>
       )}

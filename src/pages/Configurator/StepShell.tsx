@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
+import { glossifyText } from '../../utils/glossify'
 import styles from './StepShell.module.css'
 
 interface StepShellProps {
@@ -22,7 +23,7 @@ export function StepShell({ eyebrow, title, intro, children, footer }: StepShell
     >
       <span className="eyebrow">{eyebrow}</span>
       <h1 className={styles.title}>{title}</h1>
-      {intro && <p className={styles.intro}>{intro}</p>}
+      {intro && <p className={styles.intro}>{glossifyText(intro)}</p>}
       <div className={styles.body}>{children}</div>
       {footer && <div className={styles.footer}>{footer}</div>}
     </motion.div>

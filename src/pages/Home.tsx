@@ -4,6 +4,7 @@ import { RevealOnScroll } from '../components/RevealOnScroll'
 import { Seo } from '../components/Seo'
 import { PAGES, SITE_NAME } from '../seo/pages'
 import { siteUrl } from '../seo/url'
+import { glossifyText } from '../utils/glossify'
 import styles from './Home.module.css'
 
 const STEPS = [
@@ -94,7 +95,7 @@ export function Home() {
               <div className={styles.stepCard}>
                 <span className={styles.stepNumber}>{step.n}</span>
                 <h3>{step.title}</h3>
-                <p>{step.text}</p>
+                <p>{glossifyText(step.text)}</p>
               </div>
             </RevealOnScroll>
           ))}
@@ -108,7 +109,7 @@ export function Home() {
               <RevealOnScroll key={f.title} delay={i * 0.08}>
                 <div className={styles.featureCard}>
                   <h3>{f.title}</h3>
-                  <p>{f.text}</p>
+                  <p>{glossifyText(f.text)}</p>
                 </div>
               </RevealOnScroll>
             ))}

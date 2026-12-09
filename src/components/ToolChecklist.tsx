@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { toolImage, type Tool, type ToolList } from '../config/tools'
 import { exportToolsPdf } from '../utils/exportToolsPdf'
 import { formatPrice } from '../utils/format'
+import { glossifyText } from '../utils/glossify'
 import styles from './ToolChecklist.module.css'
 
 interface ToolChecklistProps {
@@ -20,7 +21,7 @@ function ToolItem({ tool, reason }: { tool: Tool; reason?: string }) {
           {tool.name}
           {!tool.essential && <span className={styles.optional}>empfohlen</span>}
         </span>
-        <span className={styles.itemDesc}>{reason ? `${reason} ${tool.description}` : tool.description}</span>
+        <span className={styles.itemDesc}>{glossifyText(reason ? `${reason} ${tool.description}` : tool.description)}</span>
         {(tool.variant || tool.price !== undefined) && (
           <span className={styles.itemVariant}>
             {tool.variant && <>Beim Händler wählen: <strong>{tool.variant}</strong></>}

@@ -1,0 +1,94 @@
+/* Begriff + „?“ bleiben zusammen in einer Zeile */
+.term {
+  white-space: nowrap;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-left: 3px;
+  vertical-align: 0.15em;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1;
+  opacity: 0.55;
+  cursor: help;
+  user-select: none;
+  transition:
+    opacity 0.15s,
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+
+/* Größere Tippfläche auf Touch-Geräten, ohne das Symbol zu vergrößern */
+@media (pointer: coarse) {
+  .trigger {
+    position: relative;
+  }
+  .trigger::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+  }
+}
+
+.trigger:hover,
+.trigger:focus-visible,
+.triggerOpen {
+  opacity: 1;
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+  outline: none;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 1000;
+  display: block;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-dark);
+  color: var(--color-cream);
+  box-shadow: var(--shadow-soft);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+  pointer-events: none;
+  animation: tip-in 0.12s ease-out;
+}
+
+.tooltipTitle {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip {
+    animation: none;
+  }
+}
