@@ -169,8 +169,15 @@ export const DEFAULT_STANDARD_PARTS: StandardPartsConfig = {
       price: 18.89,
       url: 'https://s.click.aliexpress.com/e/_c3MkQtc5',
     },
-    // Velobuild VB-R-268: Pressfit BB86. Die R9 bringt ein BB86-Lager im Set mit.
-    // TODO: ER7 (BSA-Lager im Set, 24-mm-Achse) braucht ein BB86-24-mm-Lager – Link fehlt noch.
+    // Velobuild VB-R-268: Pressfit BB86. Die R9 bringt ein BB86-Lager im Set mit,
+    // die ER7 nur ein BSA-Lager – dafür ein BB86-Lager mit 24-mm-Achse.
+    'frame-velobuild-vb-r-268|groupset-ltwoo-er7': {
+      name: 'ZTTO Innenlager BB86/92 Thread Lock',
+      detail: 'Pressfit BB86, verschraubte Schalen, 24-mm-Achse',
+      shopChoice: '„BB86-24TL“',
+      price: 17.99,
+      url: 'https://s.click.aliexpress.com/e/_c3kjIqwv',
+    },
     // BXT Triathlon-219: T47 86 mm, Shimano-105-Kurbel mit 24-mm-Achse
     'frame-bxt-tt-219|groupset-ltwoo-er9-tt': {
       name: 'KOCEVLO Innenlager T47 86–92 mm',
