@@ -10,9 +10,7 @@ import {
 import { OptionCard } from '../../../components/OptionCard'
 import { PartDetails } from '../../../components/PartDetails'
 import { BudgetBar } from '../../../components/BudgetBar'
-import { PriceBracketNote } from '../../../components/PriceBracketNote'
 import { StepShell } from '../StepShell'
-import { BeginnerTip } from '../../../components/BeginnerTip'
 import styles from './OptionGrid.module.css'
 
 const KIND_LABEL = {
@@ -40,7 +38,7 @@ export function GroupsetStep() {
 
   if (!bikeType) {
     return (
-      <StepShell eyebrow="Schritt 4 von 5" title="Wähle deine Schaltgruppe">
+      <StepShell title="Wähle deine Schaltgruppe">
         <p>Bitte wähle zuerst einen Bike-Typ aus.</p>
         <button type="button" className="btn btn-ghost" onClick={goBack} style={{ marginTop: 16 }}>
           Zurück
@@ -56,9 +54,21 @@ export function GroupsetStep() {
 
   return (
     <StepShell
-      eyebrow="Schritt 4 von 5"
       title="Wähle deine Schaltgruppe"
-      intro="Die Schaltgruppe sorgt dafür, dass du sauber und leicht Gänge wechseln kannst – höhere Stufen schalten präziser und wiegen weniger."
+      tip={
+        <ul>
+          <li>
+            <strong>Elektronisch</strong>, wenn du per Knopfdruck schalten und wenig einstellen willst.
+          </li>
+          <li>
+            <strong>Mechanisch</strong>, wenn du Geld sparen und selbst schrauben willst.
+          </li>
+          <li>
+            <strong>1x</strong> für Gravel, wenn es simpel und robust sein soll – <strong>2x</strong> für feinere
+            Gangsprünge auf der Straße.
+          </li>
+        </ul>
+      }
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={goBack}>
@@ -76,25 +86,10 @@ export function GroupsetStep() {
           spent={totalPrice}
           weight={totalWeight}
           weightIncomplete={weightIncomplete}
+          bracket={bracket}
         />
       </div>
-      <PriceBracketNote label="eine Schaltgruppe" min={bracket.min} max={bracket.max} />
-      <BeginnerTip>
-        <ul>
-          <li>
-            Nimm <strong>elektronisch</strong>, wenn du bequem per Knopfdruck schalten und möglichst wenig einstellen
-            willst.
-          </li>
-          <li>
-            Nimm <strong>mechanisch</strong>, wenn du Geld sparen und selbst schrauben willst.
-          </li>
-          <li>
-            Nimm <strong>1-fach (1x)</strong> für Gravel, wenn es simpel und robust sein soll – <strong>2-fach
-            (2x)</strong>, wenn du feinere Gangsprünge für die Straße willst.
-          </li>
-        </ul>
-      </BeginnerTip>
-      <div className={styles.grid} style={{ marginTop: 20 }}>
+      <div className={styles.grid}>
         {options.map((option) => (
           <OptionCard
             key={option.id}

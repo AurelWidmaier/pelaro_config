@@ -1,6 +1,5 @@
 import { useConfigurator } from '../../../context/ConfiguratorContext'
 import { clampBudget, getBudgetRange } from '../../../config/budget'
-import { BeginnerTip } from '../../../components/BeginnerTip'
 import { formatPrice } from '../../../utils/format'
 import { StepShell } from '../StepShell'
 import styles from './BudgetStep.module.css'
@@ -12,9 +11,14 @@ export function BudgetStep() {
 
   return (
     <StepShell
-      eyebrow="Schritt 2 von 5"
       title="Wie viel möchtest du ausgeben?"
-      intro="Keine Sorge, das ist nur eine Orientierung – du kannst dich später trotzdem für teurere oder günstigere Teile entscheiden."
+      tip={
+        <>
+          Nimm eher <strong>den unteren Bereich</strong>, wenn du einsteigst – auch dort bekommst du ein solides
+          Carbon-Bike. Nimm <strong>den oberen Bereich</strong>, wenn dir geringes Gewicht, elektronisches Schalten und
+          schnelle Laufräder wichtig sind.
+        </>
+      }
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={goBack}>
@@ -50,17 +54,7 @@ export function BudgetStep() {
             <small>teuerstes Bike</small>
           </span>
         </div>
-        <p className={styles.rangeNote}>
-          Die Spanne reicht vom günstigsten bis zum teuersten Bike, das du aus unseren Teilen zusammenstellen kannst –
-          ohne Versand.
-        </p>
       </div>
-
-      <BeginnerTip>
-        Nimm eher <strong>den unteren Bereich</strong>, wenn du einsteigst oder erst mal schauen willst, ob dir der Sport
-        liegt – auch dort bekommst du ein solides Carbon-Bike. Nimm <strong>den oberen Bereich</strong>, wenn dir
-        geringes Gewicht, elektronisches Schalten und schnelle Laufräder wichtig sind.
-      </BeginnerTip>
     </StepShell>
   )
 }

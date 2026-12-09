@@ -3,9 +3,7 @@ import { getConfiguredPrice, getConfiguredWeight, getFrameById, getPriceBracket,
 import { OptionCard } from '../../../components/OptionCard'
 import { PartDetails } from '../../../components/PartDetails'
 import { BudgetBar } from '../../../components/BudgetBar'
-import { PriceBracketNote } from '../../../components/PriceBracketNote'
 import { StepShell } from '../StepShell'
-import { BeginnerTip } from '../../../components/BeginnerTip'
 import { FrameSizeAdvisor } from '../../../components/FrameSizeAdvisor'
 import { getFrameSizes } from '../../../config/frameSize'
 import styles from './OptionGrid.module.css'
@@ -32,7 +30,7 @@ export function FrameStep() {
 
   if (!bikeType) {
     return (
-      <StepShell eyebrow="Schritt 3 von 5" title="Wähle deinen Rahmentyp">
+      <StepShell title="Wähle deinen Rahmentyp">
         <p>Bitte wähle zuerst einen Bike-Typ aus.</p>
         <button type="button" className="btn btn-ghost" onClick={goBack} style={{ marginTop: 16 }}>
           Zurück
@@ -48,9 +46,14 @@ export function FrameStep() {
 
   return (
     <StepShell
-      eyebrow="Schritt 3 von 5"
       title="Wähle deinen Rahmen"
-      intro="Der Rahmen ist das Grundgerüst deines Bikes – er bestimmt Gewicht, Optik und wie sportlich du sitzt."
+      tip={
+        <>
+          Nimm einen <strong>Aero-Rahmen</strong>, wenn du schnell in der Ebene fahren willst, und einen{' '}
+          <strong>leichten Rahmen</strong>, wenn du viele Höhenmeter machst. Am wichtigsten ist die richtige Größe – der
+          Größenrechner hilft dir, sobald du einen Rahmen gewählt hast.
+        </>
+      }
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={goBack}>
@@ -68,15 +71,10 @@ export function FrameStep() {
           spent={totalPrice}
           weight={totalWeight}
           weightIncomplete={weightIncomplete}
+          bracket={bracket}
         />
       </div>
-      <PriceBracketNote label="einen Rahmen" min={bracket.min} max={bracket.max} />
-      <BeginnerTip>
-        Der Rahmen bestimmt Sitzposition und Gewicht. Nimm einen <strong>Aero-Rahmen</strong>, wenn du schnell in der
-        Ebene fahren willst, und einen <strong>leichten Rahmen</strong>, wenn du viele Höhenmeter machst. Am wichtigsten
-        ist aber die richtige Größe – der Größenrechner hilft dir, sobald du einen Rahmen gewählt hast.
-      </BeginnerTip>
-      <div className={styles.grid} style={{ marginTop: 20 }}>
+      <div className={styles.grid}>
         {options.map((option) => (
           <OptionCard
             key={option.id}

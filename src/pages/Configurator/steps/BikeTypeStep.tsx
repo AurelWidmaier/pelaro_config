@@ -2,7 +2,6 @@ import { useConfigurator } from '../../../context/ConfiguratorContext'
 import { BIKE_TYPES } from '../../../config/parts'
 import { BikeTypeCard } from '../../../components/BikeTypeCard'
 import { StepShell } from '../StepShell'
-import { BeginnerTip } from '../../../components/BeginnerTip'
 import styles from './OptionGrid.module.css'
 
 export function BikeTypeStep() {
@@ -10,9 +9,13 @@ export function BikeTypeStep() {
 
   return (
     <StepShell
-      eyebrow="Schritt 1 von 5"
       title="Was für ein Bike möchtest du?"
-      intro="Deine Wahl bestimmt die Rahmengeometrie und welche Teile später zu deinem Bike passen."
+      tip={
+        <>
+          Du bist unsicher? Nimm <strong>Gravel</strong> – damit fährst du auf Straße und Schotter, sitzt etwas
+          aufrechter und bist für fast alles gerüstet.
+        </>
+      }
       footer={
         <>
           <span />
@@ -28,14 +31,14 @@ export function BikeTypeStep() {
             key={type.id}
             bikeType={type}
             selected={type.id === bikeType}
-            onSelect={setBikeType}
+            onSelect={(id) => {
+              setBikeType(id)
+              // Kurz die Auswahl zeigen, dann direkt weiter zum Budget
+              window.setTimeout(goNext, 250)
+            }}
           />
         ))}
       </div>
-      <BeginnerTip>
-        Du bist unsicher? Nimm <strong>Gravel</strong> – damit fährst du auf Straße und Schotter, sitzt etwas aufrechter
-        und bist für fast alles gerüstet.
-      </BeginnerTip>
     </StepShell>
   )
 }

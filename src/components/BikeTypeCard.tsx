@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import type { BikeTypeInfo } from '../config/parts'
-import { glossifyText } from '../utils/glossify'
+import { Popover } from './InfoTip'
 import styles from './BikeTypeCard.module.css'
 
 interface BikeTypeCardProps {
@@ -10,7 +10,6 @@ interface BikeTypeCardProps {
 }
 
 export function BikeTypeCard({ bikeType, selected, onSelect }: BikeTypeCardProps) {
-  const seen = new Set<string>()
   return (
     <motion.button
       type="button"
@@ -24,11 +23,15 @@ export function BikeTypeCard({ bikeType, selected, onSelect }: BikeTypeCardProps
       </div>
       <div className={styles.body}>
         <div className={styles.titleRow}>
-          <h3 className={styles.title}>{bikeType.name}</h3>
+          <h3 className={styles.title}>
+            {bikeType.name}
+            <Popover label={`Für wen passt ${bikeType.name}?`} title="Für wen?">
+              {bikeType.hint}
+            </Popover>
+          </h3>
           {selected && <span className={styles.check}>✓</span>}
         </div>
-        <p className={styles.description}>{glossifyText(bikeType.description, seen)}</p>
-        <p className={styles.hint}>{glossifyText(bikeType.hint, seen)}</p>
+        <p className={styles.description}>{bikeType.description}</p>
       </div>
     </motion.button>
   )

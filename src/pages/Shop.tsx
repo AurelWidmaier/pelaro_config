@@ -7,7 +7,6 @@ import { buildIndex, highlight, search } from '../lib/search'
 import { Highlighted, SearchField } from '../components/SearchField'
 import { Seo } from '../components/Seo'
 import { PAGES, tutorialGroupPath } from '../seo/pages'
-import { glossifyText } from '../utils/glossify'
 import styles from './Shop.module.css'
 
 /** Shop-Kategorien – weitere (z. B. Pedale, Zubehör) später einfach ergänzen. */
@@ -96,7 +95,7 @@ export function Shop() {
         ))}
       </div>
 
-      <p className={styles.categoryIntro}>{glossifyText(category.intro)}</p>
+      <p className={styles.categoryIntro}>{category.intro}</p>
 
       <SearchField
         value={query}

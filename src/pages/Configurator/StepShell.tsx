@@ -1,18 +1,18 @@
 import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { glossifyText } from '../../utils/glossify'
+import { Popover } from '../../components/InfoTip'
 import styles from './StepShell.module.css'
 
 interface StepShellProps {
-  eyebrow: string
   title: string
-  intro?: string
+  /** Einsteiger-Tipp – erscheint als kleiner „Tipp“-Button neben der Überschrift. */
+  tip?: ReactNode
   children: ReactNode
   footer?: ReactNode
 }
 
 /** Gemeinsames Layout + Ein-/Ausblende-Animation für jeden Konfigurator-Schritt. */
-export function StepShell({ eyebrow, title, intro, children, footer }: StepShellProps) {
+export function StepShell({ title, tip, children, footer }: StepShellProps) {
   return (
     <motion.div
       className={styles.step}
@@ -21,9 +21,16 @@ export function StepShell({ eyebrow, title, intro, children, footer }: StepShell
       exit={{ opacity: 0, x: -24 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
     >
-      <span className="eyebrow">{eyebrow}</span>
-      <h1 className={styles.title}>{title}</h1>
-      {intro && <p className={styles.intro}>{glossifyText(intro)}</p>}
+      <header className={styles.head}>
+        <div className={styles.titleRow}>
+          <h1 className={styles.title}>{title}</h1>
+          {tip && (
+            <Popover label="Tipp für Einsteiger" title="Tipp für Einsteiger" variant="tip">
+              {tip}
+            </Popover>
+          )}
+        </div>
+      </header>
       <div className={styles.body}>{children}</div>
       {footer && <div className={styles.footer}>{footer}</div>}
     </motion.div>

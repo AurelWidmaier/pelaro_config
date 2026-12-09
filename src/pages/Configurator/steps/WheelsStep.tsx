@@ -4,9 +4,7 @@ import { getGravelTire, getTireWarning } from '../../../config/standardParts'
 import { OptionCard } from '../../../components/OptionCard'
 import { PartDetails } from '../../../components/PartDetails'
 import { BudgetBar } from '../../../components/BudgetBar'
-import { PriceBracketNote } from '../../../components/PriceBracketNote'
 import { StepShell } from '../StepShell'
-import { BeginnerTip } from '../../../components/BeginnerTip'
 import styles from './OptionGrid.module.css'
 
 const MATERIAL_LABEL = { alu: 'Alu', carbon: 'Carbon' } as const
@@ -32,7 +30,7 @@ export function WheelsStep() {
 
   if (!bikeType) {
     return (
-      <StepShell eyebrow="Schritt 5 von 5" title="Wähle deine Laufräder">
+      <StepShell title="Wähle deine Laufräder">
         <p>Bitte wähle zuerst einen Bike-Typ aus.</p>
         <button type="button" className="btn btn-ghost" onClick={goBack} style={{ marginTop: 16 }}>
           Zurück
@@ -49,9 +47,13 @@ export function WheelsStep() {
 
   return (
     <StepShell
-      eyebrow="Schritt 5 von 5"
       title="Wähle deine Laufräder"
-      intro="Laufräder beeinflussen, wie leicht sich dein Bike beschleunigen lässt und wie stabil es unterwegs ist."
+      tip={
+        <>
+          Nimm <strong>Carbon</strong>, wenn du ein spürbar leichteres, schnelleres Bike willst, und <strong>Alu</strong>,
+          wenn du günstig starten willst – aufrüsten kannst du später immer noch.
+        </>
+      }
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={goBack}>
@@ -69,14 +71,10 @@ export function WheelsStep() {
           spent={totalPrice}
           weight={totalWeight}
           weightIncomplete={weightIncomplete}
+          bracket={bracket}
         />
       </div>
-      <PriceBracketNote label="Laufräder" min={bracket.min} max={bracket.max} />
-      <BeginnerTip>
-        Laufräder sind das Tuning-Teil Nummer 1. Nimm <strong>Carbon</strong>, wenn du ein spürbar leichteres, schnelleres
-        Bike willst, und <strong>Alu</strong>, wenn du günstig starten willst – aufrüsten kannst du später immer noch.
-      </BeginnerTip>
-      <div className={styles.grid} style={{ marginTop: 20 }}>
+      <div className={styles.grid}>
         {options.map((option) => (
           <OptionCard
             key={option.id}

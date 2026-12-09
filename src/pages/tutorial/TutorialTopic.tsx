@@ -6,7 +6,6 @@ import { breadcrumbLd, siteUrl } from '../../seo/url'
 import { PAGES, SITE_NAME, tutorialGroupMeta, tutorialGroupPath } from '../../seo/pages'
 import { SectionList, VideoGrid } from './TutorialParts'
 import { TutorialSearch } from './TutorialSearch'
-import { glossifyText } from '../../utils/glossify'
 import styles from './Tutorial.module.css'
 
 /** **fett** und [[werkzeug|Links]] entfernen – für Texte in strukturierten Daten. */
@@ -69,7 +68,7 @@ export function TutorialTopic() {
         <header className={styles.header}>
           <span className="eyebrow">Tutorial · {group.title}</span>
           <h1 className={styles.title}>{group.heading}</h1>
-          <p className={styles.intro}>{glossifyText(group.intro)}</p>
+          <p className={styles.intro}>{group.intro}</p>
         </header>
       </RevealOnScroll>
 

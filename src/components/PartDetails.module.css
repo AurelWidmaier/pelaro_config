@@ -54,18 +54,12 @@
 }
 
 .groupLabel {
+  display: flex;
+  align-items: center;
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--color-dark);
   margin-bottom: 8px;
-}
-
-.variantHint {
-  font-size: 0.78rem;
-  line-height: 1.45;
-  color: var(--text-muted);
-  margin: -2px 0 8px;
-  max-width: 70ch;
 }
 
 .pills {
@@ -112,13 +106,52 @@
   color: var(--text-muted);
 }
 
+.specsToggle {
+  border-top: 1px solid rgba(36, 72, 85, 0.1);
+  padding-top: 12px;
+}
+
+.specsSummary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-dark);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.specsSummary::-webkit-details-marker {
+  display: none;
+}
+
+.specsSummary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.2s var(--ease-soft);
+}
+
+.specsToggle[open] .specsSummary::after {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+
+.specsSummary:hover {
+  color: var(--color-accent);
+}
+
 .specs {
   display: grid;
   grid-template-columns: 1fr;
   gap: 0 24px;
-  margin: 0;
-  padding-top: 6px;
-  border-top: 1px solid rgba(36, 72, 85, 0.1);
+  margin: 8px 0 0;
 }
 
 @media (min-width: 720px) {

@@ -1,41 +1,45 @@
-.wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.bar {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px 28px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
 }
 
-.totals {
+.figures {
   display: flex;
-  gap: 28px;
-  margin-bottom: 4px;
+  gap: 24px;
 }
 
-.total {
+.figure {
   display: flex;
   flex-direction: column;
   font-family: var(--font-heading);
-  font-size: 1.2rem;
+  font-size: 1.15rem;
+  line-height: 1.2;
   color: var(--color-dark);
+  white-space: nowrap;
 }
 
-.totalLabel {
+.label {
+  display: inline-flex;
+  align-items: center;
   font-family: var(--font-body);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-muted);
 }
 
-.row {
+.budget {
   display: flex;
-  justify-content: space-between;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.over {
-  color: var(--color-accent);
-  font-weight: 600;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 
 .track {
@@ -56,12 +60,36 @@
   background: var(--color-accent);
 }
 
-.shippingNote {
-  font-size: 0.75rem;
+.remaining {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.over {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.bracket {
+  grid-column: 1 / -1;
+  padding-top: 10px;
+  border-top: 1px solid rgba(36, 72, 85, 0.08);
+  font-size: 0.82rem;
   color: var(--text-muted);
 }
 
-.overNote {
-  font-size: 0.78rem;
-  color: var(--color-accent);
+.bracket strong {
+  color: var(--color-dark);
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .bar {
+    grid-template-columns: 1fr;
+  }
+
+  .remaining {
+    text-align: left;
+  }
 }

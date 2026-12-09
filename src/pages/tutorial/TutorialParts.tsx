@@ -196,7 +196,7 @@ function Section({
               {section.title}
             </button>
           </h2>
-          <p className={styles.summary}>{glossifyText(section.summary)}</p>
+          <p className={styles.summary}>{section.summary}</p>
         </div>
         <span className={styles.chevron} aria-hidden="true">
           <svg viewBox="0 0 24 24">

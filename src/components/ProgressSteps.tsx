@@ -10,7 +10,8 @@ const LABELS: Record<StepId, string> = {
   result: 'Ergebnis',
 }
 
-export function ProgressSteps({ current }: { current: StepId }) {
+/** Fortschritt – erledigte Schritte sind anklickbar, um zurückzuspringen. */
+export function ProgressSteps({ current, onSelect }: { current: StepId; onSelect?: (step: StepId) => void }) {
   const currentIndex = STEP_ORDER.indexOf(current)
 
   return (
@@ -19,8 +20,17 @@ export function ProgressSteps({ current }: { current: StepId }) {
         const state = i < currentIndex ? 'done' : i === currentIndex ? 'active' : 'upcoming'
         return (
           <li key={step} className={styles.item} data-state={state}>
-            <span className={styles.dot}>{state === 'done' ? '✓' : i + 1}</span>
-            <span className={styles.label}>{LABELS[step]}</span>
+            {state === 'done' && onSelect ? (
+              <button type="button" className={styles.jump} onClick={() => onSelect(step)} aria-label={`Zurück zu ${LABELS[step]}`}>
+                <span className={styles.dot}>✓</span>
+                <span className={styles.label}>{LABELS[step]}</span>
+              </button>
+            ) : (
+              <>
+                <span className={styles.dot}>{state === 'done' ? '✓' : i + 1}</span>
+                <span className={styles.label}>{LABELS[step]}</span>
+              </>
+            )}
           </li>
         )
       })}

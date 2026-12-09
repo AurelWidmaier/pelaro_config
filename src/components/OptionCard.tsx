@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { formatPrice, formatWeight } from '../utils/format'
-import { glossifyText } from '../utils/glossify'
+import { Popover } from './InfoTip'
 import styles from './OptionCard.module.css'
 
 interface OptionCardOption {
@@ -26,7 +26,6 @@ interface OptionCardProps {
 }
 
 export function OptionCard({ option, selected, onSelect, overBudget, badge, weight, recommended }: OptionCardProps) {
-  const seen = new Set<string>()
   return (
     <motion.button
       type="button"
@@ -42,11 +41,17 @@ export function OptionCard({ option, selected, onSelect, overBudget, badge, weig
       </div>
       <div className={styles.body}>
         <div className={styles.titleRow}>
-          <h3 className={styles.title}>{option.name}</h3>
+          <h3 className={styles.title}>
+            {option.name}
+            {option.hint && (
+              <Popover label={`Für wen passt ${option.name}?`} title="Für wen?">
+                {option.hint}
+              </Popover>
+            )}
+          </h3>
           {selected && <span className={styles.check}>✓</span>}
         </div>
-        <p className={styles.description}>{glossifyText(option.description, seen)}</p>
-        {option.hint && <p className={styles.hint}>{glossifyText(option.hint, seen)}</p>}
+        <p className={styles.description}>{option.description}</p>
         <div className={styles.priceRow}>
           <span className={styles.price}>
             {formatPrice(option.price)}

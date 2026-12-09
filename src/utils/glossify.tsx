@@ -1,4 +1,4 @@
-import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { GLOSSARY, type GlossaryEntry } from '../config/glossary'
 import { InfoTip } from '../components/InfoTip'
 import styles from '../components/Glossary.module.css'
@@ -44,6 +44,15 @@ export function glossifyText(text: string, seen: GlossarySeen = new Set(), allow
   return out
 }
 
+/** Erster Glossar-Begriff in einem Text, z. B. für Gruppen-Überschriften wie „Cockpit (Breite/Vorbau)“. */
+export function glossaryEntryIn(text: string): GlossaryEntry | undefined {
+  for (const match of text.matchAll(PATTERN)) {
+    const entry = BY_ALIAS.get(match[0])
+    if (entry) return entry
+  }
+  return undefined
+}
+
 /** Welche Begriffe kommen im Text vor (in Reihenfolge)? Für die Planung über mehrere Texte. */
 function termsIn(text: string): string[] {
   const ids: string[] = []
@@ -70,26 +79,4 @@ export function planGlossary(texts: string[]): Set<string>[] {
     }
     return own
   })
-}
-
-const SKIP_TAGS = new Set(['a', 'button', 'input', 'select', 'textarea', 'code'])
-
-function glossifyNode(node: ReactNode, seen: GlossarySeen): ReactNode {
-  if (typeof node === 'string') return glossifyText(node, seen)
-  if (Array.isArray(node)) return node.map((child) => glossifyNode(child, seen))
-  if (isValidElement(node) && typeof node.type === 'string' && !SKIP_TAGS.has(node.type)) {
-    const element = node as ReactElement<{ children?: ReactNode }>
-    if (element.props.children === undefined) return element
-    const children = Children.toArray(element.props.children).map((child) => glossifyNode(child, seen))
-    return cloneElement(element, undefined, ...children)
-  }
-  return node
-}
-
-/**
- * Ergänzt Fachbegriffe in beliebigem Inhalt (Text und einfache HTML-Elemente
- * wie <strong>, <li>) um „?“-Erklärungen – jeden Begriff einmal.
- */
-export function glossifyChildren(children: ReactNode): ReactNode {
-  return glossifyNode(children, new Set())
 }

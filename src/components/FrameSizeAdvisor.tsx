@@ -57,10 +57,6 @@ export function FrameSizeAdvisor({ frame, currentSize, rider, onRiderChange, onA
           <h3 id="size-advisor-title" className={styles.title}>
             Welche Rahmengröße passt zu dir?
           </h3>
-          <p className={styles.intro}>
-            Gib deine Körpergröße ein – mit Schrittlänge wird die Empfehlung genauer. Du kannst das auch überspringen und
-            die Größe selbst wählen.
-          </p>
         </div>
         <button type="button" className={styles.skip} onClick={() => setOpen(false)}>
           Überspringen
@@ -152,7 +148,7 @@ export function FrameSizeAdvisor({ frame, currentSize, rider, onRiderChange, onA
             )}
           </div>
           <p className={styles.disclaimer}>
-            {glossifyText('Richtwert ohne Gewähr – bei Unsicherheit lohnt sich eine Probefahrt oder ein Bikefitting.')}
+            Richtwert ohne Gewähr – bei Unsicherheit lohnt sich eine Probefahrt oder ein Bikefitting.
           </p>
         </div>
       )}

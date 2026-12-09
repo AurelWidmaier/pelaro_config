@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useConfigurator } from '../../context/ConfiguratorContext'
 import { ProgressSteps } from '../../components/ProgressSteps'
@@ -12,13 +13,18 @@ import { ResultStep } from './steps/ResultStep'
 import styles from './ConfiguratorPage.module.css'
 
 export function ConfiguratorPage() {
-  const { step } = useConfigurator()
+  const { step, goToStep } = useConfigurator()
+
+  // Neuer Schritt beginnt oben – sonst landet man nach „Weiter“ mitten im nächsten Schritt
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [step])
 
   return (
     <div className={styles.page}>
       <Seo meta={PAGES.configurator} />
       <div className={`${styles.progressBar} container`}>
-        <ProgressSteps current={step} />
+        <ProgressSteps current={step} onSelect={goToStep} />
       </div>
       <div className="container">
         <AnimatePresence mode="wait">

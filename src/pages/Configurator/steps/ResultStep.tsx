@@ -21,7 +21,6 @@ import { Lightbox } from '../../../components/Lightbox'
 import { ToolChecklist } from '../../../components/ToolChecklist'
 import { getToolList } from '../../../config/tools'
 import { StepShell } from '../StepShell'
-import { glossifyText } from '../../../utils/glossify'
 import styles from './ResultStep.module.css'
 
 /** Innenabstand der Bildfläche in px – das Foto ragt darüber bis an den Rand. */
@@ -137,9 +136,7 @@ export function ResultStep() {
 
   return (
     <StepShell
-      eyebrow="Dein Ergebnis"
       title="So sieht dein Bike aus"
-      intro="Zusammengesetzt aus deinen ausgewählten Teilen. Du kannst noch etwas ändern oder von vorn beginnen."
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={goBack}>
@@ -208,9 +205,6 @@ export function ResultStep() {
       {realImages.length > 0 && (
         <section className={styles.real}>
           <h3 className={styles.realTitle}>So sieht dein Rahmen in verschiedenen Builds in echt aus</h3>
-          <p className={styles.realIntro}>
-            Echte Fotos des {frame?.name} – teils mit anderen Teilen aufgebaut als in deiner Konfiguration.
-          </p>
           <div className={styles.realGrid}>
             {realImages.map((src, i) => (
               <button
@@ -275,7 +269,7 @@ function renderRow({ label, option, url, price, weight, variants, shop }: Result
             </span>
           )}
         </span>
-        {variants && <span className={styles.rowVariants}>{glossifyText(variants)}</span>}
+        {variants && <span className={styles.rowVariants}>{variants}</span>}
         {shop && (
           <span className={styles.rowShop}>
             Beim Händler wählen: <strong>{shop}</strong>
