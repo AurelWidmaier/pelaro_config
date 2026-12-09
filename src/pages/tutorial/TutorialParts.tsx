@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
+import { ASSET_BASE } from '../../config/assets'
 import { TOOLS } from '../../config/tools'
 import type { TutorialBlock, TutorialSection, TutorialVideo } from '../../content/tutorial'
 import { glossifyText, planGlossary } from '../../utils/glossify'
@@ -285,8 +286,8 @@ function playable(videos: TutorialVideo[]): PlayableVideo[] {
 }
 
 /**
- * Zwei-Klick-Lösung: Bis zum Klick wird nichts von YouTube geladen – auch kein
- * Vorschaubild (das käme von Googles Servern). Erst dann lädt der Player (nocookie).
+ * Zwei-Klick-Lösung: Bis zum Klick wird nichts von YouTube geladen. Das Vorschaubild
+ * liegt selbst gehostet in cdn/videos/<youtubeId>.webp. Erst nach dem Klick lädt der Player (nocookie).
  */
 function VideoCard({ video }: { video: PlayableVideo }) {
   const [playing, setPlaying] = useState(false)
@@ -306,6 +307,15 @@ function VideoCard({ video }: { video: PlayableVideo }) {
           />
         ) : (
           <button type="button" className={styles.preview} onClick={() => setPlaying(true)} aria-label={`Video abspielen: ${video.title}`}>
+            <img
+              className={styles.previewImg}
+              src={`${ASSET_BASE}/videos/${video.youtubeId}.webp`}
+              alt=""
+              loading="lazy"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none'
+              }}
+            />
             <span className={styles.play} aria-hidden="true">
               <svg viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z" />

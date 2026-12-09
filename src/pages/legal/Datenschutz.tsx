@@ -118,8 +118,8 @@ export function Datenschutz() {
       <h2 id="youtube">6. YouTube-Videos</h2>
       <p>
         In den Anleitungen binden wir Videos von YouTube ein, einem Dienst der Google Ireland Limited, Gordon House,
-        Barrow Street, Dublin 4, Irland. Solange du nicht auf „Abspielen“ klickst, wird nichts von YouTube geladen –
-        auch kein Vorschaubild. Erst mit dem Klick lädt der Player im erweiterten Datenschutzmodus
+        Barrow Street, Dublin 4, Irland. Solange du nicht auf „Abspielen“ klickst, wird nichts von YouTube geladen;
+        die Vorschaubilder liefern wir selbst aus. Erst mit dem Klick lädt der Player im erweiterten Datenschutzmodus
         (youtube-nocookie.com). Dabei werden deine IP-Adresse und technische Daten an Google übertragen, auch in die
         USA; YouTube kann dabei Daten in deinem Browser speichern. Rechtsgrundlage ist deine Einwilligung durch den
         Klick (§ 25 Abs. 1 TDDDG, Art. 6 Abs. 1 lit. a DSGVO). Google ist nach dem EU-US Data Privacy Framework
