@@ -12,7 +12,9 @@ export const VARIANT_HINTS: Record<string, string> = {
     'Kleinere Zähnezahlen machen es bergauf leichter. Nimm die kleinste Option, wenn du einsteigst oder viele Berge fährst.',
   cassette:
     'Je größer die höchste Zahl (z. B. 34T oder 50T), desto leichter kommst du bergauf. Nimm die größte, wenn du einsteigst oder es bei dir hügelig ist.',
-  bottomBracket: 'Wird automatisch passend zu deinem Rahmen gewählt – hier musst du nichts tun.',
+  cockpit:
+    'Integriert sieht aufgeräumter aus und ist etwas aerodynamischer, lässt sich aber kaum verstellen. Nimm Vorbau + Lenker, wenn du deine Sitzposition noch ausprobieren willst – beides lässt sich einzeln tauschen.',
+  bottomBracket:'Wird automatisch passend zu deinem Rahmen gewählt – hier musst du nichts tun.',
   rimDepth:
     'Nimm 30–38 mm, wenn du viel bergauf oder bei Wind fährst (leichter und ruhiger), 45–50 mm als Allrounder und höher nur für schnelle, flache Strecken.',
   bearing: 'Nimm Stahllager – sie sind günstiger und robust. Keramiklager rollen nur minimal leichter.',

@@ -53,6 +53,15 @@ const SPCYCLE_R088_GEOMETRY: SizeChartRow[] = [
   { size: '58', stack: 591, reach: 402 },
 ]
 
+/** Velobuild VB-R-368 (Pro): nur Geometrie, keine Körpergrößen. */
+const VELOBUILD_R368_GEOMETRY: SizeChartRow[] = [
+  { size: 'xs', stack: 509.5, reach: 371 },
+  { size: 's', stack: 530, reach: 381 },
+  { size: 'm', stack: 548, reach: 396 },
+  { size: 'l', stack: 568, reach: 407 },
+  { size: 'xl', stack: 591, reach: 424 },
+]
+
 /**
  * BXT Triathlon-219: nur Geometrie. Stack = Maß K, Reach = Maß L der
  * Herstellerzeichnung.
@@ -90,6 +99,11 @@ export const DEFAULT_SIZE_CHARTS: Record<string, SizeChart> = {
   'frame-bxt-gravel-135': { rows: BXT_GRAVEL_135, source: 'manufacturer' },
   'frame-spcycle-r088': {
     rows: deriveHeights(SPCYCLE_R088_GEOMETRY, BXT_PRO_145),
+    source: 'derived',
+    reference: 'BXT Pro-145',
+  },
+  'frame-velobuild-vb-r-368-pro': {
+    rows: deriveHeights(VELOBUILD_R368_GEOMETRY, BXT_PRO_145),
     source: 'derived',
     reference: 'BXT Pro-145',
   },

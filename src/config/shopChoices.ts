@@ -43,6 +43,15 @@ export const DEFAULT_SHOP_CHOICES: Record<string, { template: string; labels: Re
       }
     }
   },
+  "frame-velobuild-vb-r-368-pro": {
+    "template": "„{size}“ · {cockpit} · „{finish}“ · „{color}“ (bei Chameleon/Ice-break Farbton nach Wunsch)",
+    "labels": {
+      "finish": {
+        "matt": "Matte",
+        "glossy": "Glossy"
+      }
+    }
+  },
   "frame-bxt-tt-219": {
     "template": "„{size} {extension}-HB“ · Farbe „NO LOGO Black“ (andere Farben ca. +45 €)",
     "labels": {
