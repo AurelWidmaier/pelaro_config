@@ -93,3 +93,19 @@
     text-align: left;
   }
 }
+
+@media (max-width: 619px) {
+  .bar {
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .figure {
+    font-size: 1.05rem;
+  }
+
+  .bracket {
+    padding-top: 8px;
+    font-size: 0.76rem;
+  }
+}

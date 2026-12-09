@@ -1,8 +1,16 @@
 .page {
   min-height: calc(100vh - var(--nav-height));
   background: var(--bg-page);
+  /* Die Einblend-Animation der Schritte darf kein seitliches Scrollen auslösen */
+  overflow-x: clip;
 }
 
 .progressBar {
   padding-top: 24px;
+}
+
+@media (max-width: 619px) {
+  .progressBar {
+    padding-top: 16px;
+  }
 }

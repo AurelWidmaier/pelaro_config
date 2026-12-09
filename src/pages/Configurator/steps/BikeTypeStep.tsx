@@ -5,7 +5,7 @@ import { StepShell } from '../StepShell'
 import styles from './OptionGrid.module.css'
 
 export function BikeTypeStep() {
-  const { bikeType, setBikeType, canGoNext, goNext } = useConfigurator()
+  const { bikeType, setBikeType, canGoNext, goNext, goToStep } = useConfigurator()
 
   return (
     <StepShell
@@ -33,8 +33,9 @@ export function BikeTypeStep() {
             selected={type.id === bikeType}
             onSelect={(id) => {
               setBikeType(id)
-              // Kurz die Auswahl zeigen, dann direkt weiter zum Budget
-              window.setTimeout(goNext, 250)
+              // Kurz die Auswahl zeigen, dann direkt zum Budget – gezielt, damit ein
+              // zusätzlicher Klick auf „Weiter“ keinen Schritt überspringt
+              window.setTimeout(() => goToStep('budget'), 250)
             }}
           />
         ))}

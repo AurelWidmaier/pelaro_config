@@ -1,4 +1,7 @@
 .list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -82,4 +85,44 @@
 
 .jump:hover {
   background: rgba(36, 72, 85, 0.08);
+}
+
+/* Handy: alle Schritte passen in die Breite – nur Punkte, Linien dehnen sich */
+@media (max-width: 619px) {
+  .list {
+    gap: 0;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .item {
+    flex: 1 1 0;
+    gap: 0;
+  }
+
+  .item:last-child {
+    flex: 0 0 auto;
+  }
+
+  .item:not(:last-child)::after {
+    flex: 1;
+    width: auto;
+    margin: 0 6px;
+  }
+
+  .dot {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .label {
+    display: none;
+  }
+
+  .jump {
+    padding: 0;
+    margin: 0;
+    gap: 0;
+  }
 }

@@ -70,3 +70,35 @@
   font-size: 0.88rem;
   color: var(--text-muted);
 }
+
+/* Handy: kompakte Zeile – Bild links, Text rechts */
+@media (max-width: 619px) {
+  .card {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+
+  .imageWrap {
+    flex: 0 0 120px;
+    aspect-ratio: auto;
+    padding: 10px;
+  }
+
+  .body {
+    padding: 12px 14px;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .title {
+    font-size: 1rem;
+  }
+
+  .description {
+    font-size: 0.8rem;
+  }
+}
