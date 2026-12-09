@@ -42,6 +42,16 @@ export const PAGES = {
     description:
       'Rahmen, Schaltung, Laufräder und Cockpit auswählen und sehen, wie dein Bike aussieht – mit Gesamtpreis, Gewicht, Teileliste und Werkzeugliste.',
   },
+  impressum: {
+    path: '/impressum',
+    title: 'Impressum | Pelaro',
+    description: 'Impressum von Pelaro – Anbieter, Kontakt und rechtliche Hinweise.',
+  },
+  datenschutz: {
+    path: '/datenschutz',
+    title: 'Datenschutzerklärung | Pelaro',
+    description: 'Welche Daten Pelaro verarbeitet: Hosting, Besuchsstatistik mit und ohne Einwilligung, YouTube, Affiliate-Links und deine Rechte.',
+  },
 } satisfies Record<string, PageMeta>
 
 export function tutorialGroupMeta(group: TutorialGroup): PageMeta {
@@ -60,5 +70,7 @@ export function allPages(): PageMeta[] {
     PAGES.tutorial,
     ...TUTORIAL.map(tutorialGroupMeta),
     PAGES.shop,
+    PAGES.impressum,
+    PAGES.datenschutz,
   ]
 }

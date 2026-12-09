@@ -1,0 +1,183 @@
+import { Link } from 'react-router-dom'
+import { Seo } from '../../components/Seo'
+import { LEGAL } from '../../config/legal'
+import { openConsentSettings } from '../../lib/analytics'
+import { PAGES } from '../../seo/pages'
+import styles from './Legal.module.css'
+
+export function Datenschutz() {
+  return (
+    <div className={`container ${styles.page}`}>
+      <Seo meta={PAGES.datenschutz} />
+      <span className="eyebrow">Rechtliches</span>
+      <h1 className={styles.title}>Datenschutzerklärung</h1>
+
+      <p>
+        Hier erfährst du, welche Daten beim Besuch von Pelaro verarbeitet werden, wozu und welche Rechte du hast. Kurz
+        gesagt: Wir brauchen keine Anmeldung, setzen keine Werbe- oder Tracking-Cookies und zählen Besuche nur auf
+        unserem eigenen Server.
+      </p>
+
+      <ul className={styles.toc}>
+        <li><a href="#verantwortlicher">Verantwortlicher</a></li>
+        <li><a href="#hosting">Hosting und Server-Logfiles</a></li>
+        <li><a href="#bilder">Produktbilder (GitHub Pages)</a></li>
+        <li><a href="#statistik">Besuchsstatistik und Einwilligung</a></li>
+        <li><a href="#konfigurator">Konfigurator und PDF-Export</a></li>
+        <li><a href="#youtube">YouTube-Videos</a></li>
+        <li><a href="#affiliate">Affiliate-Links und Händler</a></li>
+        <li><a href="#schriften">Schriftarten</a></li>
+        <li><a href="#rechte">Deine Rechte</a></li>
+      </ul>
+
+      <h2 id="verantwortlicher">1. Verantwortlicher</h2>
+      <address className={styles.address}>
+        {LEGAL.name} · {LEGAL.businessName}
+        <br />
+        {LEGAL.street}, {LEGAL.city}
+        <br />
+        E-Mail: <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>
+      </address>
+      <p>
+        Ein Datenschutzbeauftragter ist nicht bestellt, weil die gesetzlichen Voraussetzungen dafür nicht vorliegen.
+        Bei Fragen zum Datenschutz wende dich direkt an die oben genannte Adresse.
+      </p>
+
+      <h2 id="hosting">2. Hosting und Server-Logfiles</h2>
+      <p>
+        {LEGAL.webHost && <>Die Website wird bei {LEGAL.webHost} ausgeliefert. </>}
+        Produktkatalog und Besuchsstatistik liegen in einer Datenbank bei Supabase Inc. (USA), Serverstandort:{' '}
+        {LEGAL.supabaseRegion}.
+        Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO.
+      </p>
+      <p>
+        Bei jedem Aufruf übermittelt dein Browser technisch notwendige Daten, die in Server-Logfiles gespeichert
+        werden: IP-Adresse, Datum und Uhrzeit, aufgerufene Adresse, übertragene Datenmenge, Browser und Betriebssystem.
+        Ohne diese Daten kann die Seite nicht ausgeliefert und nicht vor Angriffen geschützt werden. Rechtsgrundlage
+        ist unser berechtigtes Interesse an einem sicheren und funktionierenden Angebot (Art. 6 Abs. 1 lit. f DSGVO).
+        Die Logfiles werden vom Hoster nach kurzer Zeit automatisch gelöscht.
+      </p>
+      <p>
+        Soweit dabei Daten in die USA übertragen werden, stützt sich das auf den Angemessenheitsbeschluss der
+        EU-Kommission zum EU-US Data Privacy Framework oder auf EU-Standardvertragsklauseln.
+      </p>
+
+      <h2 id="bilder">3. Produktbilder (GitHub Pages)</h2>
+      <p>
+        Fotos und Darstellungen der Bikes und Teile werden über GitHub Pages ausgeliefert, einen Dienst der GitHub Inc.,
+        88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Dein Browser lädt die Bilder direkt von dort, dabei
+        erhält GitHub deine IP-Adresse und die Daten aus Abschnitt 2. Rechtsgrundlage ist unser berechtigtes Interesse an
+        einer schnellen und zuverlässigen Auslieferung der Bilder (Art. 6 Abs. 1 lit. f DSGVO). GitHub ist nach dem
+        EU-US Data Privacy Framework zertifiziert. Mehr dazu:{' '}
+        <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">
+          Datenschutzerklärung von GitHub
+        </a>
+        .
+      </p>
+
+      <h2 id="statistik">4. Besuchsstatistik und Einwilligung</h2>
+      <h3>Ohne Einwilligung</h3>
+      <p>
+        Wir zählen jeden Seitenaufruf in unserer eigenen Datenbank bei Supabase. Gespeichert werden nur: die aufgerufene
+        Seite, der Zeitpunkt, ob es der erste Aufruf des Besuchs war, und bei diesem ersten Aufruf die Domain der Seite,
+        von der du gekommen bist (z. B. „google.com“ – ohne Pfad und Suchbegriffe). Dabei wird weder deine IP-Adresse
+        noch eine Kennung gespeichert, ein Aufruf lässt sich also keiner Person zuordnen. Rechtsgrundlage ist unser
+        berechtigtes Interesse, zu verstehen, welche Inhalte genutzt werden (Art. 6 Abs. 1 lit. f DSGVO).
+      </p>
+      <h3>Mit Einwilligung</h3>
+      <p>
+        Wenn du im Banner auf „Einverstanden“ klickst, speichern wir zusätzlich eine zufällig erzeugte Besucher-ID im
+        lokalen Speicher deines Browsers (localStorage) und eine Sitzungs-ID, die beim Schließen des Browsers gelöscht
+        wird (sessionStorage). Damit können wir Besuche und wiederkehrende Besucher zählen. Die IDs enthalten keine
+        Informationen über dich und werden nicht mit anderen Daten zusammengeführt. Rechtsgrundlage ist deine
+        Einwilligung (§ 25 Abs. 1 TDDDG, Art. 6 Abs. 1 lit. a DSGVO).
+      </p>
+      <p>
+        Deine Entscheidung selbst speichern wir im localStorage, damit der Banner nicht bei jedem Besuch erscheint. Das
+        ist dafür technisch unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).
+      </p>
+      <p>
+        Du kannst deine Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen:{' '}
+        <button type="button" className={styles.inlineButton} onClick={openConsentSettings}>
+          Cookie-Einstellungen öffnen
+        </button>
+        . Beim Ablehnen werden die IDs aus deinem Browser gelöscht.
+      </p>
+      <p>
+        Die Statistikdaten werden nach {LEGAL.statsRetentionMonths} Monaten automatisch gelöscht. Wir verwenden keine
+        Analyse- oder Werbedienste von Drittanbietern wie Google Analytics.
+      </p>
+
+      <h2 id="konfigurator">5. Konfigurator und PDF-Export</h2>
+      <p>
+        Deine Angaben im Konfigurator – Budget, Körpergröße, Schrittlänge und die gewählten Teile – werden nur in deinem
+        Browser verarbeitet und nicht an uns übertragen. Auch die PDF-Teileliste und die Werkzeugliste werden direkt in
+        deinem Browser erzeugt. Beim Schließen der Seite sind diese Angaben weg.
+      </p>
+
+      <h2 id="youtube">6. YouTube-Videos</h2>
+      <p>
+        In den Anleitungen binden wir Videos von YouTube ein, einem Dienst der Google Ireland Limited, Gordon House,
+        Barrow Street, Dublin 4, Irland. Solange du nicht auf „Abspielen“ klickst, wird nichts von YouTube geladen –
+        auch kein Vorschaubild. Erst mit dem Klick lädt der Player im erweiterten Datenschutzmodus
+        (youtube-nocookie.com). Dabei werden deine IP-Adresse und technische Daten an Google übertragen, auch in die
+        USA; YouTube kann dabei Daten in deinem Browser speichern. Rechtsgrundlage ist deine Einwilligung durch den
+        Klick (§ 25 Abs. 1 TDDDG, Art. 6 Abs. 1 lit. a DSGVO). Google ist nach dem EU-US Data Privacy Framework
+        zertifiziert. Mehr dazu:{' '}
+        <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener noreferrer">
+          Datenschutzerklärung von Google
+        </a>
+        .
+      </p>
+
+      <h2 id="affiliate">7. Affiliate-Links und Händler</h2>
+      <p>
+        Links zu Händlern sind teilweise Affiliate-Links, vor allem zum Partnerprogramm von AliExpress. Solange du einen
+        Link nicht anklickst, werden keine Daten an den Händler übertragen. Klickst du darauf, wechselst du auf die Seite
+        des Händlers; ab dann gilt dessen Datenschutzerklärung. Der Händler kann dabei Cookies setzen, um zu erkennen,
+        dass du über unseren Link gekommen bist, und uns eine Provision zuzuordnen. Wir selbst erhalten vom Händler keine
+        personenbezogenen Daten, sondern nur zusammengefasste Angaben über vermittelte Käufe. Rechtsgrundlage ist unser
+        berechtigtes Interesse an der Finanzierung dieses kostenlosen Angebots (Art. 6 Abs. 1 lit. f DSGVO).
+      </p>
+
+      <h2 id="schriften">8. Schriftarten</h2>
+      <p>
+        Die Schriften liegen auf unserem eigenen Server. Beim Laden der Seite wird keine Verbindung zu Google Fonts oder
+        anderen Schrift-Anbietern aufgebaut.
+      </p>
+
+      <h2 id="rechte">9. Deine Rechte</h2>
+      <p>Du hast jederzeit das Recht auf:</p>
+      <ul>
+        <li>Auskunft über die zu dir gespeicherten Daten (Art. 15 DSGVO)</li>
+        <li>Berichtigung unrichtiger Daten (Art. 16 DSGVO)</li>
+        <li>Löschung (Art. 17 DSGVO) und Einschränkung der Verarbeitung (Art. 18 DSGVO)</li>
+        <li>Datenübertragbarkeit (Art. 20 DSGVO)</li>
+        <li>
+          Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21 DSGVO)
+        </li>
+        <li>Widerruf einer Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO)</li>
+      </ul>
+      <p>
+        Schreib uns dafür einfach eine E-Mail an <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>. Da wir keine
+        Namen oder Konten speichern, können wir Daten meist nur zuordnen, wenn du uns z. B. deine Besucher-ID nennst.
+      </p>
+      <p>
+        Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der für uns
+        zuständigen Behörde:{' '}
+        {LEGAL.supervisoryAuthority.url ? (
+          <a href={LEGAL.supervisoryAuthority.url} target="_blank" rel="noopener noreferrer">
+            {LEGAL.supervisoryAuthority.name}
+          </a>
+        ) : (
+          LEGAL.supervisoryAuthority.name
+        )}
+        .
+      </p>
+
+      <p className={styles.updated}>
+        Stand: {LEGAL.privacyUpdated} · <Link to="/impressum">Impressum</Link>
+      </p>
+    </div>
+  )
+}

@@ -44,6 +44,21 @@ export function setConsent(value: Consent) {
   }
 }
 
+/** Öffnet den Einwilligungs-Banner erneut (Link „Cookie-Einstellungen“ im Footer). */
+export const CONSENT_OPEN_EVENT = 'pelaro:consent-open'
+export function openConsentSettings() {
+  window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))
+}
+
+/** Nur die Domain der verweisenden Seite – Pfad und Parameter können persönliche Daten enthalten. */
+function referrerHost(): string | null {
+  try {
+    return document.referrer ? new URL(document.referrer).hostname.slice(0, 500) || null : null
+  } catch {
+    return null
+  }
+}
+
 function persistentId(storage: 'local' | 'session', key: string): string {
   let id = storageGet(storage, key)
   if (!id) {
@@ -64,7 +79,7 @@ export function trackPageView(path: string) {
     .from('page_views')
     .insert({
       path: path.slice(0, 300),
-      referrer: entry && document.referrer ? document.referrer.slice(0, 500) : null,
+      referrer: entry ? referrerHost() : null,
       is_entry: entry,
       visitor_id: consented ? persistentId('local', VISITOR_KEY) : null,
       session_id: consented ? persistentId('session', SESSION_KEY) : null,

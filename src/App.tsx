@@ -2,11 +2,14 @@ import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { Navbar } from './components/Navbar'
 import { ConsentBanner } from './components/ConsentBanner'
+import { Footer } from './components/Footer'
 import { CatalogGate } from './components/CatalogGate'
 import { Home } from './pages/Home'
 import { TutorialOverview } from './pages/tutorial/TutorialOverview'
 import { TutorialTopic } from './pages/tutorial/TutorialTopic'
 import { Shop } from './pages/Shop'
+import { Impressum } from './pages/legal/Impressum'
+import { Datenschutz } from './pages/legal/Datenschutz'
 import { ConfiguratorPage } from './pages/Configurator/ConfiguratorPage'
 import { ConfiguratorProvider } from './context/ConfiguratorContext'
 import { trackPageView } from './lib/analytics'
@@ -46,6 +49,8 @@ function App() {
           <Route path="/tutorial" element={<TutorialOverview />} />
           <Route path="/tutorial/:groupId" element={<TutorialTopic />} />
           <Route path="/shop" element={<Shop />} />
+          <Route path="/impressum" element={<Impressum />} />
+          <Route path="/datenschutz" element={<Datenschutz />} />
           <Route
             path="/konfigurator"
             element={
@@ -58,6 +63,7 @@ function App() {
           />
         </Routes>
       </main>
+      <Footer />
       <ConsentBanner />
     </>
   )

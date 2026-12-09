@@ -87,6 +87,15 @@ create policy "Jeder darf Aufrufe melden" on public.page_views
 create policy "Admins lesen Aufrufe" on public.page_views
   for select to authenticated using ((select private.is_admin()));
 
+-- Löschfrist (Datenschutzerklärung): Aufrufe älter als 14 Monate jede Nacht löschen.
+-- referrer enthält nur die Domain der verweisenden Seite (siehe src/lib/analytics.ts).
+create extension if not exists pg_cron;
+select cron.schedule(
+  'page-views-retention',
+  '15 3 * * *',
+  $$delete from public.page_views where created_at < now() - interval '14 months'$$
+);
+
 -- Statistik-Funktionen (security invoker: RLS greift, zusätzlich Admin-Prüfung)
 -- admin_visit_stats(days)          -> Tageswerte: page_views, visits, unique_visitors
 -- admin_visit_summary(days)        -> Summen inkl. Einwilligungsquote

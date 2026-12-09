@@ -31,3 +31,14 @@
   padding: 10px 20px;
   font-size: 0.9rem;
 }
+
+.text a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.current {
+  margin-top: -6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}

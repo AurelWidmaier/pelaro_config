@@ -1,23 +1,42 @@
-import { useState } from 'react'
-import { getConsent, setConsent, type Consent } from '../lib/analytics'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { CONSENT_OPEN_EVENT, getConsent, setConsent, type Consent } from '../lib/analytics'
 import styles from './ConsentBanner.module.css'
 
-/** Fragt einmalig nach der Einwilligung für die anonyme Besucher-ID. */
+/**
+ * Fragt nach der Einwilligung für die zufällige Besucher-ID. Erscheint beim
+ * ersten Besuch und jederzeit wieder über „Cookie-Einstellungen“ im Footer.
+ */
 export function ConsentBanner() {
-  const [decided, setDecided] = useState(() => getConsent() !== null)
-  if (decided) return null
+  const [open, setOpen] = useState(() => getConsent() === null)
 
+  useEffect(() => {
+    const reopen = () => setOpen(true)
+    window.addEventListener(CONSENT_OPEN_EVENT, reopen)
+    return () => window.removeEventListener(CONSENT_OPEN_EVENT, reopen)
+  }, [])
+
+  if (!open) return null
+
+  const current = getConsent()
   const choose = (value: Consent) => {
     setConsent(value)
-    setDecided(true)
+    setOpen(false)
   }
 
   return (
     <div className={styles.banner} role="dialog" aria-label="Einwilligung Statistik">
       <p className={styles.text}>
-        Wir zählen Besuche, um die Seite zu verbessern. Mit deiner Zustimmung speichern wir dafür eine
-        zufällige Besucher-ID in deinem Browser – ohne Namen, ohne Werbung, ohne Weitergabe an Dritte.
+        Wir zählen Besuche, um die Seite zu verbessern. Mit deiner Zustimmung speichern wir dafür eine zufällige
+        Besucher-ID in deinem Browser – ohne Namen und ohne Werbung. Gespeichert wird bei unserem Hoster Supabase, nicht
+        bei Werbe- oder Analysefirmen. Du kannst deine Wahl jederzeit über „Cookie-Einstellungen“ unten auf der Seite
+        ändern. Mehr dazu in der <Link to="/datenschutz">Datenschutzerklärung</Link>.
       </p>
+      {current && (
+        <p className={styles.current}>
+          Aktuell: {current === 'granted' ? 'Besucher-ID erlaubt' : 'Besucher-ID abgelehnt'}
+        </p>
+      )}
       <div className={styles.actions}>
         <button type="button" className="btn btn-ghost" onClick={() => choose('denied')}>
           Ablehnen
