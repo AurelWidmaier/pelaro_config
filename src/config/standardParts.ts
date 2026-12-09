@@ -169,21 +169,8 @@ export const DEFAULT_STANDARD_PARTS: StandardPartsConfig = {
       price: 18.89,
       url: 'https://s.click.aliexpress.com/e/_c3MkQtc5',
     },
-    // Velobuild VB-R-368 Pro: T47 86 mm
-    'frame-velobuild-vb-r-368-pro|groupset-ltwoo-er7': {
-      name: 'KOCEVLO Innenlager T47 86–92 mm',
-      detail: 'T47 für 86-mm-Gehäuse, 24-mm-Achse',
-      shopChoice: '„86-92 24mm Axle“',
-      price: 18.99,
-      url: 'https://s.click.aliexpress.com/e/_c3MkQtc5',
-    },
-    'frame-velobuild-vb-r-368-pro|groupset-ltwoo-r9': {
-      name: 'KOCEVLO Innenlager T47 86–92 mm',
-      detail: 'T47 für 86-mm-Gehäuse, 29-mm-Achse (DUB)',
-      shopChoice: '„86-92 29mm Axle“',
-      price: 18.89,
-      url: 'https://s.click.aliexpress.com/e/_c3MkQtc5',
-    },
+    // Velobuild VB-R-268: Pressfit BB86. Die R9 bringt ein BB86-Lager im Set mit.
+    // TODO: ER7 (BSA-Lager im Set, 24-mm-Achse) braucht ein BB86-24-mm-Lager – Link fehlt noch.
     // BXT Triathlon-219: T47 86 mm, Shimano-105-Kurbel mit 24-mm-Achse
     'frame-bxt-tt-219|groupset-ltwoo-er9-tt': {
       name: 'KOCEVLO Innenlager T47 86–92 mm',

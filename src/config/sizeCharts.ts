@@ -53,13 +53,13 @@ const SPCYCLE_R088_GEOMETRY: SizeChartRow[] = [
   { size: '58', stack: 591, reach: 402 },
 ]
 
-/** Velobuild VB-R-368 (Pro): nur Geometrie, keine Körpergrößen. */
-const VELOBUILD_R368_GEOMETRY: SizeChartRow[] = [
-  { size: 'xs', stack: 509.5, reach: 371 },
-  { size: 's', stack: 530, reach: 381 },
-  { size: 'm', stack: 548, reach: 396 },
-  { size: 'l', stack: 568, reach: 407 },
-  { size: 'xl', stack: 591, reach: 424 },
+/** Velobuild VB-R-268: nur Geometrie (Herstellerzeichnung, Maß K/J), keine Körpergrößen. */
+const VELOBUILD_R268_GEOMETRY: SizeChartRow[] = [
+  { size: 'xs', stack: 503, reach: 380 },
+  { size: 's', stack: 516, reach: 383 },
+  { size: 'm', stack: 535, reach: 388 },
+  { size: 'l', stack: 556, reach: 398 },
+  { size: 'xl', stack: 581, reach: 405 },
 ]
 
 /**
@@ -102,8 +102,8 @@ export const DEFAULT_SIZE_CHARTS: Record<string, SizeChart> = {
     source: 'derived',
     reference: 'BXT Pro-145',
   },
-  'frame-velobuild-vb-r-368-pro': {
-    rows: deriveHeights(VELOBUILD_R368_GEOMETRY, BXT_PRO_145),
+  'frame-velobuild-vb-r-268': {
+    rows: deriveHeights(VELOBUILD_R268_GEOMETRY, BXT_PRO_145),
     source: 'derived',
     reference: 'BXT Pro-145',
   },

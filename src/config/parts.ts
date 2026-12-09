@@ -20,7 +20,7 @@ const frameSpcycleR088 = partImage('frame/spcycle-r088.png')
 const frameBxtPro145 = partImage('frame/bxt-pro-145.png')
 const frameBxtGravel135 = partImage('frame/bxt-gravel-135.png')
 const frameBxtTt219 = partImage('frame/bxt-tt-219.png')
-const frameVelobuildR368 = partImage('frame/velobuild-vb-r-368-pro.png')
+const frameVelobuildR268 = partImage('frame/velobuild-vb-r-268.png')
 const wheelsEliteEnt20 = partImage('wheels/elitewheels-ent-2-0.png')
 const wheelsEliteSlrGravel = partImage('wheels/elitewheels-slr-gravel.png')
 const wheelsEliteAeroTt = partImage('wheels/elitewheels-aero-tt.png')
@@ -431,30 +431,33 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
     ],
   },
   {
-    id: 'frame-velobuild-vb-r-368-pro',
-    imageKey: 'vbR368',
+    id: 'frame-velobuild-vb-r-268',
+    imageKey: 'vbR268',
     bikeType: 'rennrad',
     material: 'carbon',
     brand: 'Velobuild',
-    name: 'Velobuild VB-R-368 Pro AeroTrace',
-    description: 'Aero-Rennradrahmen aus Toray-T1000-Carbon inkl. Gabel, Sattelstütze und Cockpit (integriert oder klassisch) – Züge innen verlegt, UDH-Schaltauge.',
-    // 579 USD bei velobuild.com (Stand 11/2026, Kurs 0,86), ohne Versand und Einfuhrumsatzsteuer
-    price: 497.94,
-    url: 'https://www.velobuild.com/products/2026-vb-r-368-pro-aerotrace-carbon-fiber-aero-road-bike-frame-disc-brake-toray-1000-carbon-fiber',
-    bottomBracket: 't47',
-    // Gesamtgewicht unbekannt: Velobuild nennt nur den Rahmen (ca. 1100 g in M)
-    image: frameVelobuildR368,
+    name: 'Velobuild VB-R-268',
+    description: 'Aero-Rennradrahmen aus T800/T1000-Carbon inkl. Gabel, Sattelstütze und Cockpit (integriert oder klassisch) – Züge komplett innen verlegt.',
+    // 499 USD bei velobuild.com (Stand 12/2026, Kurs 0,86), ohne Versand und Einfuhrumsatzsteuer
+    price: 429.14,
+    url: 'https://www.velobuild.com/products/velobuild-2024-vb-r-268-carbon-fiber-aero-road-frame-disc-integrated-cables',
+    bottomBracket: 'bb86',
+    // Summe der Herstellerangaben (Rahmen M 1000 g, Gabel 410 g, Stütze 230 g, Lenker 380 g), ohne Kleinteile
+    weight: 2020,
+    image: frameVelobuildR268,
     photo: true,
     specs: [
       { label: 'Einsatz', value: 'Aero-Rennrad' },
-      { label: 'Material', value: 'Carbon Toray T1000' },
-      { label: 'Lieferumfang', value: 'Rahmen, Gabel, Sattelstütze mit Klemmkeil, Cockpit (integriert oder Vorbau + Lenker) inkl. Spacer' },
-      { label: 'Rahmengewicht', value: 'ca. 1100 g in M (Herstellerangabe)' },
-      { label: 'Tretlager', value: 'T47, 86 mm breit' },
-      { label: 'Achsen VR/HR', value: '12 × 100 mm / 12 × 142 mm Steckachse' },
-      { label: 'Bremsen', value: 'Flat Mount' },
-      { label: 'Schaltung', value: 'mechanisch und elektronisch, UDH-Schaltauge, Di2-Akku im Unterrohr' },
+      { label: 'Material', value: 'Carbon T800/T1000, EPS-Fertigung' },
+      { label: 'Lieferumfang', value: 'Rahmen, Gabel, Sattelstütze, Cockpit (integriert oder Vorbau + Lenker)' },
+      { label: 'Gewichtsangabe', value: 'Rahmen 1000 g (M), Gabel 410 g, Sattelstütze 230 g, Lenker 380 g' },
+      { label: 'Tretlager', value: 'Pressfit BB86, 86,5 mm breit' },
+      { label: 'Achsen', value: 'Steckachsen (Mavic Speed Release)' },
+      { label: 'Bremsen', value: 'Flat Mount, Scheiben bis 160 mm' },
+      { label: 'Schaltung', value: 'mechanisch und elektronisch (Di2, eTap)' },
       { label: 'Reifenfreiheit', value: 'max. 700 × 32C' },
+      { label: 'Steuersatz', value: 'oben und unten 1-1/2"' },
+      { label: 'Sattelstütze', value: 'Carbon, 350 mm, ohne Versatz, Klemmung integriert' },
       { label: 'Cockpit', value: 'integriert (Lenker und Vorbau aus einem Stück) oder klassisch mit separatem Vorbau und Lenker' },
     ],
     variants: [
@@ -463,11 +466,11 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
         label: 'Rahmengröße',
         defaultOptionId: 'm',
         options: [
-          { id: 'xs', label: 'XS (46)', shopLabel: 'XS(46)' },
-          { id: 's', label: 'S (49)', shopLabel: 'S(49)' },
-          { id: 'm', label: 'M (52)', shopLabel: 'M(52)' },
-          { id: 'l', label: 'L (55)', shopLabel: 'L(55)' },
-          { id: 'xl', label: 'XL (58)', shopLabel: 'XL(58)' },
+          { id: 'xs', label: 'XS', shopLabel: 'XS' },
+          { id: 's', label: 'S', shopLabel: 'S' },
+          { id: 'm', label: 'M', shopLabel: 'M' },
+          { id: 'l', label: 'L', shopLabel: 'L' },
+          { id: 'xl', label: 'XL', shopLabel: 'XL' },
         ],
       },
       {
@@ -475,11 +478,15 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
         label: 'Cockpit',
         defaultOptionId: 'integrated',
         options: [
-          { id: 'integrated', label: 'Integriert', shopLabel: '„HB010“ (Breite/Vorbaulänge passend zur Schulterbreite)' },
+          {
+            id: 'integrated',
+            label: 'Integriert',
+            shopLabel: 'Integrated bar size passend zur Schulterbreite (z. B. „400/100“), Bar Size und Stem Length „Integrated Bar“',
+          },
           {
             id: 'separate',
             label: 'Klassisch (Vorbau + Lenker)',
-            shopLabel: '„Separate Bar Stem“ (Lenkerbreite und Vorbaulänge passend zur Schulterbreite)',
+            shopLabel: '„Separate Bar Stem“, Bar Size und Stem Length passend zur Schulterbreite',
           },
         ],
       },
@@ -487,6 +494,7 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
       {
         id: 'color',
         label: 'Lackierung',
+        // Aufpreise vom VB-R-368 übernommen – auf der 268-Seite nicht einzeln ausgewiesen
         options: [
           { id: 'ud-carbon', label: 'UD Carbon', shopLabel: 'UD Carbon' },
           { id: 'black', label: 'Schwarz', shopLabel: 'Black' },

@@ -43,7 +43,7 @@ export const DEFAULT_SHOP_CHOICES: Record<string, { template: string; labels: Re
       }
     }
   },
-  "frame-velobuild-vb-r-368-pro": {
+  "frame-velobuild-vb-r-268": {
     "template": "„{size}“ · {cockpit} · „{finish}“ · „{color}“ (bei Chameleon/Ice-break Farbton nach Wunsch)",
     "labels": {
       "finish": {
