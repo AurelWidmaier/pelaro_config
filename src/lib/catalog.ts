@@ -20,8 +20,13 @@ export interface ProductRow {
 }
 
 export function rowToProduct<T>(row: ProductRow): T {
-  const data = row.data as { image?: string }
-  return { ...row.data, id: row.id, image: resolveImage(data.image ?? '') } as T
+  const data = row.data as { image?: string; extraParts?: { image?: string }[] }
+  const product: Record<string, unknown> = { ...row.data, id: row.id, image: resolveImage(data.image ?? '') }
+  // Zusatzteile (Kurbel, Kassette …) haben eigene Bilder, ebenfalls als `cdn:<pfad>` gespeichert
+  if (Array.isArray(data.extraParts)) {
+    product.extraParts = data.extraParts.map((e) => (e.image ? { ...e, image: resolveImage(e.image) } : e))
+  }
+  return product as T
 }
 
 let loading: Promise<void> | null = null
