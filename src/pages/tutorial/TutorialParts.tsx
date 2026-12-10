@@ -19,7 +19,7 @@ function toolLinks(text: string, glossify: (text: string) => ReactNode): ReactNo
       const label = parts[i + 1]
       out.push(
         tool?.url ? (
-          <a key={i} className={styles.toolLink} href={tool.url} target="_blank" rel="noopener noreferrer sponsored" title={`${tool.name} beim Händler ansehen (Affiliate-Link)`} onClick={() => trackOutbound(tool.id, tool.name, 'tutorial')}>
+          <a key={i} className={styles.toolLink} href={tool.url} target="_blank" rel="noopener noreferrer sponsored" title={`${tool.name} beim Händler ansehen (Affiliate-Link)`} onClick={() => trackOutbound(tool.id, tool.name, 'tutorial', tool.url)}>
             {label}
             <sup aria-hidden="true">*</sup>
           </a>

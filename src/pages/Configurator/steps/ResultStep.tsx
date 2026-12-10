@@ -324,7 +324,7 @@ function renderRow({ label, option, url, price, weight, variants, shop }: Result
           rel="noopener noreferrer sponsored"
           className={`${styles.row} ${styles.rowLink}`}
           title={`${option?.name} beim Händler ansehen (Affiliate-Link)`}
-          onClick={() => trackOutbound(option?.id, option?.name, 'result')}
+          onClick={() => trackOutbound(option?.id ?? label, option?.name ?? label, 'result', url)}
         >
           {content}
         </a>

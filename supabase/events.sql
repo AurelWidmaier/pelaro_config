@@ -129,3 +129,47 @@ begin
   limit max_rows;
 end
 $$;
+
+-- Migration „click_merchants“: Händler je Klick (detail.merchant: aliexpress, lameda, velobuild, bike24, andere).
+-- Ältere Klicks ohne Angabe: Lameda an der Produkt-ID erkennen, sonst „unbekannt“.
+create or replace function private.click_merchant(e public.events)
+returns text language sql immutable set search_path = ''
+as $$
+  select coalesce(e.detail ->> 'merchant', case when e.item_id ilike '%lameda%' then 'lameda' else 'unbekannt' end)
+$$;
+grant execute on function private.click_merchant(public.events) to authenticated;
+
+-- Klicks je Händler (für den Anteil AliExpress / Lameda)
+create or replace function public.admin_click_merchants(days integer default 30)
+returns table(merchant text, clicks bigint, products bigint)
+language plpgsql stable set search_path = ''
+as $$
+begin
+  if not private.is_admin() then raise exception 'forbidden'; end if;
+  return query
+  select private.click_merchant(e), count(*), count(distinct e.item_id)
+  from public.events e
+  where e.name = 'outbound_click' and e.created_at >= private.range_start(days)
+  group by 1
+  order by 2 desc;
+end
+$$;
+
+-- Meistgeklickte Händler-Links, jetzt mit Händler und optionalem Filter
+drop function if exists public.admin_top_clicks(integer, integer);
+create or replace function public.admin_top_clicks(days integer default 30, max_rows integer default 20, only_merchant text default null)
+returns table(item_id text, item_name text, merchant text, sources text, clicks bigint)
+language plpgsql stable set search_path = ''
+as $$
+begin
+  if not private.is_admin() then raise exception 'forbidden'; end if;
+  return query
+  select e.item_id, max(e.item_name), max(private.click_merchant(e)), string_agg(distinct e.source, ', '), count(*)
+  from public.events e
+  where e.name = 'outbound_click' and e.created_at >= private.range_start(days)
+    and (only_merchant is null or private.click_merchant(e) = only_merchant)
+  group by e.item_id
+  order by count(*) desc
+  limit max_rows;
+end
+$$;

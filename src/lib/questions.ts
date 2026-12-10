@@ -8,6 +8,14 @@ import { supabase } from './supabase'
 export type QuestionKind = 'tutorial' | 'build'
 export type QuestionStatus = 'open' | 'answered' | 'closed'
 
+/** Art der Nachricht – Fragen zum Bike, Feedback zur Website oder Ideen für den Konfigurator. */
+export type QuestionCategory = 'bike' | 'website' | 'konfigurator'
+export const QUESTION_CATEGORIES: { id: QuestionCategory; label: string; short: string }[] = [
+  { id: 'bike', label: 'Frage zum Bike', short: 'Bike' },
+  { id: 'website', label: 'Feedback zur Website', short: 'Website' },
+  { id: 'konfigurator', label: 'Verbesserungsvorschlag Konfigurator', short: 'Konfigurator' },
+]
+
 export interface PublicAnswer {
   id: string
   kind: QuestionKind
@@ -27,12 +35,14 @@ export interface Question extends Omit<PublicAnswer, 'question'> {
   question: string
   allow_public: boolean
   status: QuestionStatus
+  category: QuestionCategory
   is_public: boolean
   public_question: string | null
 }
 
 export interface AskInput {
   kind: QuestionKind
+  category: QuestionCategory
   contextId: string
   contextLabel: string
   name: string

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { askQuestion, type QuestionKind } from '../lib/questions'
+import { askQuestion, QUESTION_CATEGORIES, type QuestionCategory, type QuestionKind } from '../lib/questions'
 import styles from './QuestionBox.module.css'
 
 interface QuestionBoxProps {
@@ -25,6 +25,7 @@ export function QuestionBox({
   defaultOpen = false,
 }: QuestionBoxProps) {
   const [open, setOpen] = useState(defaultOpen)
+  const [category, setCategory] = useState<QuestionCategory>('bike')
   const [question, setQuestion] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -39,7 +40,7 @@ export function QuestionBox({
     setError(null)
     setState('sending')
     try {
-      await askQuestion({ kind, contextId, contextLabel, name, email, question, allowPublic, consent, website })
+      await askQuestion({ kind, category, contextId, contextLabel, name, email, question, allowPublic, consent, website })
       setState('sent')
     } catch (err) {
       setError((err as Error).message)
@@ -50,8 +51,14 @@ export function QuestionBox({
   if (state === 'sent') {
     return (
       <section className={styles.box} aria-live="polite">
-        <h2 className={styles.title}>Danke, deine Frage ist angekommen ✓</h2>
-        <p className={styles.intro}>Sobald ich geantwortet habe, bekommst du eine E-Mail an {email}.</p>
+        <h2 className={styles.title}>
+          {category === 'bike' ? 'Danke, deine Frage ist angekommen ✓' : 'Danke für dein Feedback ✓'}
+        </h2>
+        <p className={styles.intro}>
+          {category === 'bike'
+            ? `Sobald ich geantwortet habe, bekommst du eine E-Mail an ${email}.`
+            : 'Ich lese jede Nachricht und melde mich per E-Mail, falls ich Rückfragen habe.'}
+        </p>
       </section>
     )
   }
@@ -75,8 +82,25 @@ export function QuestionBox({
           <p className={styles.context}>
             Zu: <strong>{contextLabel}</strong>
           </p>
+          <fieldset className={styles.categories}>
+            <legend>Worum geht es?</legend>
+            <div className={styles.categoryPills}>
+              {QUESTION_CATEGORIES.map((c) => (
+                <label key={c.id} className={`${styles.pill} ${category === c.id ? styles.pillActive : ''}`}>
+                  <input
+                    type="radio"
+                    name="category"
+                    value={c.id}
+                    checked={category === c.id}
+                    onChange={() => setCategory(c.id)}
+                  />
+                  {c.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <label className={styles.field}>
-            <span>Deine Frage</span>
+            <span>{category === 'bike' ? 'Deine Frage' : category === 'website' ? 'Dein Feedback' : 'Dein Vorschlag'}</span>
             <textarea
               className={styles.input}
               rows={5}
@@ -85,7 +109,13 @@ export function QuestionBox({
               maxLength={3000}
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Was genau ist unklar? Je genauer, desto besser die Antwort."
+              placeholder={
+                category === 'bike'
+                  ? 'Was genau ist unklar? Je genauer, desto besser die Antwort.'
+                  : category === 'website'
+                    ? 'Was gefällt dir, was stört dich, was fehlt?'
+                    : 'Welches Teil, welcher Bike-Typ oder welche Funktion fehlt dir im Konfigurator?'
+              }
             />
           </label>
           <div className={styles.row}>
@@ -135,7 +165,7 @@ export function QuestionBox({
               </button>
             )}
             <button type="submit" className="btn btn-primary" disabled={state === 'sending'}>
-              {state === 'sending' ? 'Wird gesendet …' : 'Frage senden'}
+              {state === 'sending' ? 'Wird gesendet …' : category === 'bike' ? 'Frage senden' : 'Absenden'}
             </button>
           </div>
         </form>

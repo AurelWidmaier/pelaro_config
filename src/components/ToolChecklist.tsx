@@ -35,7 +35,7 @@ function ToolItem({ tool, reason }: { tool: Tool; reason?: string }) {
           target="_blank"
           rel="noopener noreferrer sponsored"
           title={`${tool.name} beim Händler ansehen (Affiliate-Link)`}
-          onClick={() => trackOutbound(tool.id, tool.name, 'tools')}
+          onClick={() => trackOutbound(tool.id, tool.name, 'tools', tool.url)}
         >
           Ansehen ↗
         </a>

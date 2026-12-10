@@ -1,7 +1,7 @@
 // Edge Function „qa“: Fragen & Antworten.
 //
-//  action "ask"     – Besucher stellt eine Frage (prüfen, Spam-Bremse, speichern,
-//                     E-Mail an den Admin und Eingangsbestätigung an den Fragesteller)
+//  action "ask"     – Besucher stellt eine Frage oder schickt Feedback (prüfen, Spam-Bremse, speichern,
+//                     E-Mail an den Admin und Eingangsbestätigung an den Absender)
 //  action "answer"  – nur Admins: Antwort per E-Mail an den Fragesteller schicken
 //
 // E-Mails laufen über Resend (https://resend.com). Secrets im Supabase-Dashboard
@@ -70,6 +70,9 @@ async function ask(body: Record<string, unknown>) {
   const contextId = str(body.contextId, 120) || null
   const contextLabel = str(body.contextLabel, 300) || null
   const allowPublic = body.allowPublic === true
+  const category = ['bike', 'website', 'konfigurator'].includes(body.category as string) ? (body.category as string) : 'bike'
+  const CATEGORY_LABELS: Record<string, string> = { bike: 'Frage zum Bike', website: 'Feedback zur Website', konfigurator: 'Vorschlag Konfigurator' }
+  const categoryLabel = CATEGORY_LABELS[category]
 
   if (question.length < 10) return json({ error: 'Bitte beschreib deine Frage etwas genauer (mind. 10 Zeichen).' }, 400)
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Bitte gib eine gültige E-Mail-Adresse an.' }, 400)
@@ -88,7 +91,7 @@ async function ask(body: Record<string, unknown>) {
 
   const { data, error } = await admin
     .from('questions')
-    .insert({ kind, context_id: contextId, context_label: contextLabel, name, email, question, allow_public: allowPublic })
+    .insert({ kind, category, context_id: contextId, context_label: contextLabel, name, email, question, allow_public: allowPublic })
     .select('id')
     .single()
   if (error) {
@@ -100,9 +103,9 @@ async function ask(body: Record<string, unknown>) {
   const adminLink = SITE_URL ? `${SITE_URL}/admin/fragen` : '/admin/fragen'
   const mailedAdmin = await sendMail(
     ADMIN_EMAIL,
-    `Neue Frage: ${topic}`,
+    `${categoryLabel}: ${topic}`,
     layout(
-      `<p><strong>${esc(name ?? 'Jemand')}</strong> (${esc(email)}) fragt zu <strong>${esc(topic)}</strong>:</p>` +
+      `<p><strong>${esc(name ?? 'Jemand')}</strong> (${esc(email)}) – <strong>${esc(categoryLabel)}</strong> zu <strong>${esc(topic)}</strong>:</p>` +
         `<blockquote style="margin:0;padding:8px 14px;border-left:3px solid #e2533b;background:#f6f1e7">${paragraphs(question)}</blockquote>` +
         `<p>${allowPublic ? 'Darf anonym veröffentlicht werden.' : 'Nur private Antwort gewünscht.'}</p>` +
         `<p><a href="${adminLink}">Im Admin-Bereich beantworten →</a></p>`,
@@ -110,6 +113,22 @@ async function ask(body: Record<string, unknown>) {
     `${name ?? 'Jemand'} (${email}) fragt zu ${topic}:\n\n${question}\n\n${adminLink}`,
     email,
   )
+  if (category !== 'bike') {
+    // Feedback und Vorschläge: kurze Bestätigung statt „ich antworte bald“
+    const mailedFeedback = await sendMail(
+      email,
+      'Danke für dein Feedback',
+      layout(
+        `<p>Hallo${name ? ' ' + esc(name) : ''},</p><p>danke für dein Feedback! Ich lese jede Nachricht und melde mich, falls ich Rückfragen habe.</p>` +
+          `<blockquote style="margin:0;padding:8px 14px;border-left:3px solid #e2533b;background:#f6f1e7">${paragraphs(question)}</blockquote>`,
+      ),
+      `Danke für dein Feedback! Ich lese jede Nachricht und melde mich, falls ich Rückfragen habe.
+
+${question}`,
+      ADMIN_EMAIL || undefined,
+    )
+    return json({ ok: true, id: data.id, mailed: mailedAdmin || mailedFeedback })
+  }
   const mailedAsker = await sendMail(
     email,
     'Deine Frage ist angekommen',

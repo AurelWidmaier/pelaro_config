@@ -24,6 +24,7 @@ export function Datenschutz() {
         <li><a href="#bilder">Produktbilder (Cloudflare R2)</a></li>
         <li><a href="#statistik">Besuchs- und Nutzungsstatistik, Einwilligung</a></li>
         <li><a href="#konfigurator">Konfigurator und PDF-Export</a></li>
+        <li><a href="#fragen">Fragen und Feedback an uns</a></li>
         <li><a href="#youtube">YouTube-Videos</a></li>
         <li><a href="#affiliate">Affiliate-Links und Händler</a></li>
         <li><a href="#schriften">Schriftarten</a></li>
@@ -87,7 +88,9 @@ export function Datenschutz() {
         Außerdem zählen wir, wie die Seite genutzt wird: welchen Schritt des Konfigurators du erreichst, welches Bike du
         am Ende zusammengestellt hast (Bike-Typ, Rahmen, Schaltgruppe, Laufräder), welche Händler-Links du anklickst,
         ob du eine PDF-Liste herunterlädst und welche Tutorial-Videos du startest. Gespeichert werden dabei nur der
-        Name des Ereignisses, das betroffene Produkt oder Video, die Stelle auf der Seite und der Zeitpunkt. Dein Budget,
+        Name des Ereignisses, das betroffene Produkt oder Video, die Stelle auf der Seite und der Zeitpunkt, bei
+        Händler-Links außerdem der Händler (z. B. AliExpress oder LAMEDA) – nicht die vollständige Link-Adresse. So sehen
+        wir, welche Produkte und Händler am häufigsten angeklickt werden. Dein Budget,
         deine Körpermaße und andere Eingaben werden nie übertragen.
       </p>
       <p>
@@ -128,13 +131,14 @@ export function Datenschutz() {
         Seite sind deine Angaben weg.
       </p>
 
-      <h2 id="fragen">6. Fragen an uns (Tutorial und Konfigurator)</h2>
+      <h2 id="fragen">6. Fragen und Feedback an uns</h2>
       <p>
-        Über das Formular „Frage stellen“ kannst du uns Fragen zum Aufbau oder zu deinem Build schicken. Gespeichert
-        werden deine Frage, die E-Mail-Adresse, optional dein Name, das Thema bzw. die gewählten Teile, auf die sich die
-        Frage bezieht, und ob du einer Veröffentlichung zustimmst. Die Daten liegen in unserer Datenbank bei Supabase
-        (siehe Abschnitt 2). Wir nutzen sie nur, um deine Frage zu beantworten und dich per E-Mail über den Eingang und
-        die Antwort zu informieren. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du
+        Über das Formular „Frage stellen“ kannst du uns Fragen zum Bike und zum Aufbau, Feedback zur Website oder
+        Verbesserungsvorschläge für den Konfigurator schicken. Gespeichert werden deine Nachricht, die gewählte Art
+        (Frage, Feedback oder Vorschlag), die E-Mail-Adresse, optional dein Name, das Thema bzw. die gewählten Teile, auf
+        die sich die Nachricht bezieht, und ob du einer Veröffentlichung zustimmst. Die Daten liegen in unserer Datenbank bei Supabase
+        (siehe Abschnitt 2). Wir nutzen sie nur, um deine Frage zu beantworten bzw. dein Feedback auszuwerten und
+        dich per E-Mail über den Eingang, die Antwort oder Rückfragen zu informieren. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du
         jederzeit per E-Mail an <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> widerrufen kannst.
       </p>
       <p>

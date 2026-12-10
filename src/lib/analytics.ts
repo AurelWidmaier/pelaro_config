@@ -133,7 +133,24 @@ export function trackEvent(name: EventName, data: EventData = {}) {
     })
 }
 
-/** Klick auf einen Händler-Link. */
-export function trackOutbound(itemId: string | undefined, itemName: string | undefined, source: string) {
-  trackEvent('outbound_click', { itemId: itemId ?? itemName, itemName, source })
+/** Händler hinter einem Link – für die Auswertung AliExpress vs. Lameda im Admin. */
+export type Merchant = 'aliexpress' | 'lameda' | 'velobuild' | 'bike24' | 'andere'
+
+export function merchantOf(url: string | undefined): Merchant {
+  let host = ''
+  try {
+    host = url ? new URL(url).hostname.toLowerCase() : ''
+  } catch {
+    return 'andere'
+  }
+  if (host.includes('aliexpress')) return 'aliexpress'
+  if (host.includes('lameda')) return 'lameda'
+  if (host.includes('velobuild')) return 'velobuild'
+  if (host.includes('bike24')) return 'bike24'
+  return 'andere'
+}
+
+/** Klick auf einen Händler-Link. Gespeichert wird nur der Händler, nicht die ganze Adresse. */
+export function trackOutbound(itemId: string | undefined, itemName: string | undefined, source: string, url?: string) {
+  trackEvent('outbound_click', { itemId: itemId ?? itemName, itemName, source, detail: { merchant: merchantOf(url) } })
 }

@@ -279,7 +279,7 @@ export function Shop() {
                           target="_blank"
                           rel="noopener noreferrer sponsored"
                           title={`${item.name} beim Händler ansehen (Affiliate-Link)`}
-                          onClick={() => trackOutbound(item.id, item.name, 'shop')}
+                          onClick={() => trackOutbound(item.id, item.name, 'shop', item.url)}
                         >
                           Ansehen <span aria-hidden="true">→</span>
                         </a>

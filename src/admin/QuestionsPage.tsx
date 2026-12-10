@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { isHostedVideo, sendAnswerMail, type Question, type QuestionStatus } from '../lib/questions'
+import { isHostedVideo, sendAnswerMail, type Question, type QuestionStatus, QUESTION_CATEGORIES, type QuestionCategory } from '../lib/questions'
 import styles from './Admin.module.css'
 
 type Filter = 'open' | 'answered' | 'closed' | 'all'
@@ -53,6 +53,7 @@ export function QuestionsNavLabel() {
 export function QuestionsPage() {
   const [questions, setQuestions] = useState<Question[] | null>(null)
   const [filter, setFilter] = useState<Filter>('open')
+  const [category, setCategory] = useState<QuestionCategory | 'all'>('all')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -78,6 +79,7 @@ export function QuestionsPage() {
   const visible = questions
     // Die gerade geöffnete Frage bleibt sichtbar, auch wenn sie den Status wechselt
     .filter((q) => filter === 'all' || q.status === filter || q.id === selectedId)
+    .filter((q) => category === 'all' || (q.category ?? 'bike') === category || q.id === selectedId)
     .sort((a, b) =>
       a.status === 'open' && b.status !== 'open'
         ? -1
@@ -94,6 +96,19 @@ export function QuestionsPage() {
         <div>
           <h1 className={styles.title}>Fragen</h1>
           <p className={styles.muted}>Fragen aus Tutorial und Konfigurator. Antwort als Text und/oder Video, privat oder öffentlich.</p>
+          <div className={styles.segmented} role="group" aria-label="Kategorie" style={{ marginTop: 10 }}>
+            {[{ id: 'all' as const, short: 'Alle Arten' }, ...QUESTION_CATEGORIES].map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className={`${styles.segment} ${category === c.id ? styles.segmentActive : ''}`}
+                aria-pressed={category === c.id}
+                onClick={() => setCategory(c.id)}
+              >
+                {c.short} ({c.id === 'all' ? questions.length : questions.filter((q) => (q.category ?? 'bike') === c.id).length})
+              </button>
+            ))}
+          </div>
         </div>
         <div className={styles.segmented} role="tablist">
           {FILTERS.map((f) => (
@@ -127,6 +142,9 @@ export function QuestionsPage() {
                 <span className={styles.qaMeta}>
                   <span className={`${styles.badge} ${q.status === 'open' ? styles.badgeOpen : q.status === 'closed' ? styles.badgeMuted : ''}`}>
                     {STATUS_LABEL[q.status]}
+                  </span>
+                  <span className={styles.badge}>
+                    {QUESTION_CATEGORIES.find((c) => c.id === (q.category ?? 'bike'))?.label}
                   </span>
                   <span>{q.kind === 'build' ? 'Build' : 'Tutorial'}</span>
                   <span>·</span>

@@ -38,7 +38,19 @@ const SOURCE_LABELS: Record<string, string> = {
   tools: 'Werkzeugliste',
   shop: 'Shop',
   tutorial: 'Tutorial',
+  home: 'Startseite',
+  fragen: 'Fragen',
 }
+
+const MERCHANT_LABELS: Record<string, string> = {
+  aliexpress: 'AliExpress',
+  lameda: 'Lameda',
+  velobuild: 'Velobuild',
+  bike24: 'bike24',
+  andere: 'Andere',
+  unbekannt: 'Unbekannt (alte Klicks)',
+}
+const merchantLabel = (m: string | null) => (m ? (MERCHANT_LABELS[m] ?? m) : '–')
 
 const KIND_LABELS: Record<CompletedPart['kind'], string> = {
   bikeType: 'Bike-Typ',
@@ -63,7 +75,11 @@ export function UsagePage() {
   const [days, setDays] = useState(30)
   const [summary, setSummary] = useState<UsageSummary | null>(null)
   const [funnel, setFunnel] = useState<Record<string, number>>({})
-  const [clicks, setClicks] = useState<{ item_id: string; item_name: string | null; sources: string | null; clicks: number }[]>([])
+  const [clicks, setClicks] = useState<
+    { item_id: string; item_name: string | null; merchant: string | null; sources: string | null; clicks: number }[]
+  >([])
+  const [merchants, setMerchants] = useState<{ merchant: string; clicks: number; products: number }[]>([])
+  const [merchantFilter, setMerchantFilter] = useState<string | null>(null)
   const [parts, setParts] = useState<CompletedPart[]>([])
   const [videos, setVideos] = useState<{ item_id: string; item_name: string | null; plays: number }[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -73,12 +89,13 @@ export function UsagePage() {
     Promise.all([
       supabase.rpc('admin_usage_summary', { days }),
       supabase.rpc('admin_config_funnel', { days }),
-      supabase.rpc('admin_top_clicks', { days, max_rows: 20 }),
+      supabase.rpc('admin_top_clicks', { days, max_rows: 30, only_merchant: merchantFilter }),
       supabase.rpc('admin_completed_parts', { days, max_rows: 8 }),
       supabase.rpc('admin_top_videos', { days, max_rows: 10 }),
-    ]).then(([s, f, c, p, v]) => {
+      supabase.rpc('admin_click_merchants', { days }),
+    ]).then(([s, f, c, p, v, m]) => {
       if (!active) return
-      const failed = s.error ?? f.error ?? c.error ?? p.error ?? v.error
+      const failed = s.error ?? f.error ?? c.error ?? p.error ?? v.error ?? m.error
       setError(failed ? failed.message : null)
       const row = (s.data as UsageSummary[] | null)?.[0]
       setSummary(
@@ -92,11 +109,16 @@ export function UsagePage() {
       setClicks(((c.data as typeof clicks | null) ?? []).map((r) => ({ ...r, clicks: Number(r.clicks) })))
       setParts(((p.data as CompletedPart[] | null) ?? []).map((r) => ({ ...r, completes: Number(r.completes) })))
       setVideos(((v.data as typeof videos | null) ?? []).map((r) => ({ ...r, plays: Number(r.plays) })))
+      setMerchants(
+        ((m.data as typeof merchants | null) ?? []).map((r) => ({ ...r, clicks: Number(r.clicks), products: Number(r.products) })),
+      )
     })
     return () => {
       active = false
     }
-  }, [days])
+  }, [days, merchantFilter])
+
+  const totalClicks = merchants.reduce((sum, m) => sum + m.clicks, 0)
 
   const starts = summary?.config_starts ?? 0
   const tiles = [
@@ -179,22 +201,80 @@ export function UsagePage() {
       </section>
 
       <section className={styles.card}>
-        <h2 className={styles.cardTitle}>Meistgeklickte Produkte</h2>
+        <h2 className={styles.cardTitle}>Ausgehende Klicks nach Händler</h2>
+        {totalClicks === 0 ? (
+          <p className={styles.muted}>Noch keine Händler-Klicks im Zeitraum.</p>
+        ) : (
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Händler</th>
+                <th className={styles.num}>Klicks</th>
+                <th className={styles.num}>Anteil</th>
+                <th className={styles.num}>Produkte</th>
+              </tr>
+            </thead>
+            <tbody>
+              {merchants.map((row) => (
+                <tr key={row.merchant}>
+                  <td>{merchantLabel(row.merchant)}</td>
+                  <td className={styles.num}>{fmt(row.clicks)}</td>
+                  <td className={styles.num}>{percent(row.clicks, totalClicks)}</td>
+                  <td className={styles.num}>{fmt(row.products)}</td>
+                </tr>
+              ))}
+              <tr>
+                <td>
+                  <strong>Gesamt</strong>
+                </td>
+                <td className={styles.num}>
+                  <strong>{fmt(totalClicks)}</strong>
+                </td>
+                <td className={styles.num}>100 %</td>
+                <td />
+              </tr>
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section className={styles.card}>
+        <div className={styles.pageHeader}>
+          <h2 className={styles.cardTitle}>Ranking: meistgeklickte Produkte</h2>
+          <div className={styles.segmented} role="group" aria-label="Händler">
+            {[null, 'aliexpress', 'lameda'].map((m) => (
+              <button
+                key={m ?? 'alle'}
+                type="button"
+                className={`${styles.segment} ${merchantFilter === m ? styles.segmentActive : ''}`}
+                aria-pressed={merchantFilter === m}
+                onClick={() => setMerchantFilter(m)}
+              >
+                {m ? merchantLabel(m) : 'Alle'}
+              </button>
+            ))}
+          </div>
+        </div>
         {clicks.length === 0 ? (
           <p className={styles.muted}>Noch keine Händler-Klicks im Zeitraum.</p>
         ) : (
           <table className={styles.table}>
             <thead>
               <tr>
+                <th className={styles.num}>#</th>
                 <th>Produkt</th>
+                <th>Händler</th>
                 <th>Geklickt in</th>
                 <th className={styles.num}>Klicks</th>
+                <th className={styles.num}>Anteil</th>
               </tr>
             </thead>
             <tbody>
-              {clicks.map((row) => (
+              {clicks.map((row, i) => (
                 <tr key={row.item_id}>
+                  <td className={styles.num}>{i + 1}</td>
                   <td>{row.item_name ?? row.item_id}</td>
+                  <td>{merchantLabel(row.merchant)}</td>
                   <td className={styles.muted}>
                     {(row.sources ?? '')
                       .split(', ')
@@ -203,6 +283,7 @@ export function UsagePage() {
                       .join(', ')}
                   </td>
                   <td className={styles.num}>{fmt(row.clicks)}</td>
+                  <td className={styles.num}>{percent(row.clicks, totalClicks)}</td>
                 </tr>
               ))}
             </tbody>

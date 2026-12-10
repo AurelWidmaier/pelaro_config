@@ -82,3 +82,9 @@ create policy "Admins ändern Antwort-Videos" on storage.objects
   for update to authenticated using (bucket_id = 'qa-videos' and (select private.is_admin()));
 create policy "Admins löschen Antwort-Videos" on storage.objects
   for delete to authenticated using (bucket_id = 'qa-videos' and (select private.is_admin()));
+
+-- Migration „questions_category“: Art der Nachricht
+alter table public.questions
+  add column category text not null default 'bike'
+  check (category in ('bike', 'website', 'konfigurator'));
+comment on column public.questions.category is 'bike = Frage zum Bike/Aufbau, website = Feedback zur Website, konfigurator = Verbesserungsvorschlag Konfigurator';

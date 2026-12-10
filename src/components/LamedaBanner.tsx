@@ -39,7 +39,7 @@ export function LamedaBanner({ source, compact = false }: { source: string; comp
             href={LAMEDA_PROMO.url}
             target="_blank"
             rel="noopener noreferrer sponsored"
-            onClick={() => trackOutbound('promo-lameda', LAMEDA_PROMO.brand, source)}
+            onClick={() => trackOutbound('promo-lameda', LAMEDA_PROMO.brand, source, LAMEDA_PROMO.url)}
           >
             Zu LAMEDA →
           </a>
