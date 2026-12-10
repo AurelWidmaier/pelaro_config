@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import type { BikeTypeInfo } from '../config/parts'
 import { Popover } from './InfoTip'
 import styles from './BikeTypeCard.module.css'
+import { CheckIcon } from './CheckIcon'
 
 interface BikeTypeCardProps {
   bikeType: BikeTypeInfo
@@ -29,7 +30,7 @@ export function BikeTypeCard({ bikeType, selected, onSelect }: BikeTypeCardProps
               {bikeType.hint}
             </Popover>
           </h3>
-          {selected && <span className={styles.check}>✓</span>}
+          {selected && <span className={styles.check}><CheckIcon /></span>}
         </div>
         <p className={styles.description}>{bikeType.description}</p>
       </div>

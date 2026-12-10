@@ -4,6 +4,7 @@ import type { CatalogFrame } from '../config/parts'
 import { RIDER_LIMITS, recommendFrameSize, type RiderMeasures } from '../config/frameSize'
 import { glossifyText } from '../utils/glossify'
 import styles from './FrameSizeAdvisor.module.css'
+import { CheckIcon } from './CheckIcon'
 
 interface FrameSizeAdvisorProps {
   frame: CatalogFrame
@@ -140,7 +141,7 @@ export function FrameSizeAdvisor({ frame, currentSize, rider, onRiderChange, onA
           </ul>
           <div className={styles.actions}>
             {currentSize === advice.sizeId ? (
-              <span className={styles.applied}>✓ Größe {advice.sizeId} ist ausgewählt</span>
+              <span className={styles.applied}><CheckIcon /> Größe {advice.sizeId} ist ausgewählt</span>
             ) : (
               <button type="button" className="btn btn-primary" onClick={() => onApply(advice.sizeId)}>
                 Größe {advice.sizeId} übernehmen

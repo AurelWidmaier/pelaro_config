@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { askQuestion, QUESTION_CATEGORIES, type QuestionCategory, type QuestionKind } from '../lib/questions'
 import styles from './QuestionBox.module.css'
+import { CheckIcon } from './CheckIcon'
 
 interface QuestionBoxProps {
   kind: QuestionKind
@@ -55,7 +56,7 @@ export function QuestionBox({
     return (
       <section className={styles.box} aria-live="polite">
         <h2 className={styles.title}>
-          {category === 'bike' ? 'Danke, deine Frage ist angekommen ✓' : 'Danke für dein Feedback ✓'}
+          {category === 'bike' ? 'Danke, deine Frage ist angekommen' : 'Danke für dein Feedback'} <CheckIcon />
         </h2>
         <p className={styles.intro}>
           {category === 'bike'

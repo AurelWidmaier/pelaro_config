@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { formatPrice, formatWeight } from '../utils/format'
 import { Popover } from './InfoTip'
 import styles from './OptionCard.module.css'
+import { CheckIcon } from './CheckIcon'
 
 interface OptionCardOption {
   id: string
@@ -55,7 +56,7 @@ export function OptionCard({ option, selected, onSelect, overBudget, badge, weig
               </Popover>
             )}
           </h3>
-          {selected && <span className={styles.check}>✓</span>}
+          {selected && <span className={styles.check}><CheckIcon /></span>}
         </div>
         <p className={styles.description}>{option.description}</p>
         {(badge || recommended) && (

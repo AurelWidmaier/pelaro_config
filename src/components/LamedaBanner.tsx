@@ -3,6 +3,7 @@ import { ASSET_BASE } from '../config/assets'
 import { LAMEDA_PROMO } from '../config/shop'
 import { trackOutbound } from '../lib/analytics'
 import styles from './LamedaBanner.module.css'
+import { CheckIcon } from './CheckIcon'
 
 /**
  * Werbebanner für LAMEDA mit Rabattcode. Als „Anzeige“ gekennzeichnet
@@ -32,7 +33,7 @@ export function LamedaBanner({ source, compact = false }: { source: string; comp
         <div className={styles.actions}>
           <button type="button" className={styles.code} onClick={copyCode} aria-live="polite">
             <span className={styles.codeValue}>{LAMEDA_PROMO.code}</span>
-            <span className={styles.codeHint}>{copied ? 'Kopiert ✓' : 'Code kopieren'}</span>
+            <span className={styles.codeHint}>{copied ? <>Kopiert <CheckIcon /></> : 'Code kopieren'}</span>
           </button>
           <a
             className="btn btn-primary"
