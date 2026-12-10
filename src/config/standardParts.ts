@@ -86,11 +86,12 @@ export interface StandardPartsConfig {
 
 export const DEFAULT_STANDARD_PARTS: StandardPartsConfig = {
   saddle: {
-    name: 'Elitaone Carbon-Sattel',
-    price: 17.69,
-    weight: 135,
-    url: 'https://s.click.aliexpress.com/e/_c3ySK67f',
-    shopChoice: 'keine Auswahl nötig (nur eine Variante)',
+    name: 'RYET Carbon-Sattel',
+    price: 28.79,
+    // Händler nennt kein Gewicht für die Variante; Käufer messen 108–132 g
+    weight: 120,
+    url: 'https://s.click.aliexpress.com/e/_c3sSX8lL',
+    shopChoice: '„EVA Finish“ (135 mm breit)',
   },
   timetrialSaddle: {
     name: 'BALUGOE TT-Sattel 240 × 125 mm',
