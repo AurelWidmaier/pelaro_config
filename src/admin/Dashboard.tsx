@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { VisitsChart, type DayStats } from './VisitsChart'
 import styles from './Admin.module.css'
+import { isDeviceExcluded, setDeviceExcluded } from '../lib/analytics'
 
 interface Summary {
   page_views: number
@@ -20,6 +21,11 @@ const RANGES = [
 const numberFormat = new Intl.NumberFormat('de-DE')
 
 export function Dashboard() {
+  const [excluded, setExcluded] = useState(isDeviceExcluded)
+  const toggleExcluded = (value: boolean) => {
+    setDeviceExcluded(value)
+    setExcluded(value)
+  }
   const [days, setDays] = useState(30)
   const [summary, setSummary] = useState<Summary | null>(null)
   const [daily, setDaily] = useState<DayStats[]>([])
@@ -71,6 +77,10 @@ export function Dashboard() {
         <div>
           <h1 className={styles.title}>Übersicht</h1>
           <p className={styles.muted}>Besuche der Website (ohne /admin), Zeitzone Berlin.</p>
+          <label className={styles.muted} style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8 }}>
+            <input type="checkbox" checked={excluded} onChange={(e) => toggleExcluded(e.target.checked)} />
+            Dieses Gerät nicht mitzählen (wird beim Admin-Login automatisch gesetzt, gilt pro Browser)
+          </label>
         </div>
         <div className={styles.segmented} role="group" aria-label="Zeitraum">
           {RANGES.map((range) => (

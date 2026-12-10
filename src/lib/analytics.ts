@@ -10,6 +10,8 @@ export type Consent = 'granted' | 'denied'
 const CONSENT_KEY = 'pelaro-consent'
 const VISITOR_KEY = 'pelaro-visitor-id'
 const SESSION_KEY = 'pelaro-session-id'
+/** Gerät des Admins: wird nicht mitgezählt (gesetzt beim Admin-Login, Schalter in der Übersicht). */
+const EXCLUDE_KEY = 'pelaro-exclude-from-stats'
 
 function storageGet(storage: 'local' | 'session', key: string): string | null {
   try {
@@ -24,6 +26,21 @@ function storageSet(storage: 'local' | 'session', key: string, value: string) {
     ;(storage === 'local' ? localStorage : sessionStorage).setItem(key, value)
   } catch {
     // z. B. privater Modus – dann eben ohne ID
+  }
+}
+
+export function isDeviceExcluded(): boolean {
+  return storageGet('local', EXCLUDE_KEY) === '1'
+}
+
+export function setDeviceExcluded(excluded: boolean) {
+  if (excluded) storageSet('local', EXCLUDE_KEY, '1')
+  else {
+    try {
+      localStorage.removeItem(EXCLUDE_KEY)
+    } catch {
+      // ignorieren
+    }
   }
 }
 
@@ -71,7 +88,7 @@ function persistentId(storage: 'local' | 'session', key: string): string {
 let isFirstView = true
 
 export function trackPageView(path: string) {
-  if (path.startsWith('/admin')) return
+  if (path.startsWith('/admin') || isDeviceExcluded()) return
   const consented = getConsent() === 'granted'
   const entry = isFirstView
   isFirstView = false
@@ -115,7 +132,7 @@ export interface EventData {
 const clip = (value: string | null | undefined, max: number) => (value ? value.slice(0, max) : null)
 
 export function trackEvent(name: EventName, data: EventData = {}) {
-  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) return
+  if (typeof window !== 'undefined' && (window.location.pathname.startsWith('/admin') || isDeviceExcluded())) return
   const consented = getConsent() === 'granted'
   void supabase
     .from('events')

@@ -10,6 +10,7 @@ import { ProductEditor } from './ProductEditor'
 import { StandardPartsPage } from './StandardPartsPage'
 import { QuestionsNavLabel, QuestionsPage } from './QuestionsPage'
 import styles from './Admin.module.css'
+import { setDeviceExcluded } from '../lib/analytics'
 
 type AdminState = 'loading' | 'signed-out' | 'forbidden' | 'admin'
 
@@ -34,7 +35,13 @@ export default function AdminApp() {
     supabase
       .from('admin_users')
       .select('email')
-      .then(({ data }) => active && setState(data && data.length > 0 ? 'admin' : 'forbidden'))
+      .then(({ data }) => {
+        if (!active) return
+        const isAdmin = Boolean(data && data.length > 0)
+        // Eigene Besuche nicht mitzählen: Gerät des Admins automatisch ausschließen
+        if (isAdmin) setDeviceExcluded(true)
+        setState(isAdmin ? 'admin' : 'forbidden')
+      })
     return () => {
       active = false
     }
