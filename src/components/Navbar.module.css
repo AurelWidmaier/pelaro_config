@@ -104,6 +104,14 @@
   background: rgba(251, 233, 208, 0.08);
 }
 
+/* Aktive Seite im Menü: dunkle Schrift auf hellem Grund (sonst Beige auf Beige) */
+.mobileLink.linkActive,
+.mobileLink.linkActive:hover {
+  color: var(--color-dark);
+  background: var(--color-cream);
+  font-weight: 600;
+}
+
 @media (min-width: 720px) {
   .desktopNav {
     display: flex;
