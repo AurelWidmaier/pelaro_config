@@ -16,6 +16,7 @@ import { formatPrice, SHIPPING_NOTE } from '../utils/format'
 import { buildIndex, highlight, search } from '../lib/search'
 import { Highlighted, SearchField } from '../components/SearchField'
 import { LamedaBanner } from '../components/LamedaBanner'
+import { BetaNotice } from '../components/BetaNotice'
 import { Seo } from '../components/Seo'
 import { PAGES, tutorialGroupPath } from '../seo/pages'
 import { trackOutbound } from '../lib/analytics'
@@ -148,6 +149,15 @@ export function Shop() {
           Ausgesucht passend zum Konfigurator. Alle Links sind <a href="#affiliate">Affiliate-Links</a>.
         </p>
       </header>
+
+      <BetaNotice storageKey="pelaro-shop-welcome-dismissed" badge="Willkommen" label="Willkommen im Shop">
+        <strong>Willkommen im neuen Pelaro-Shop!</strong> Der Shop ist noch in der Testphase – Auswahl, Preise und Bilder
+        werden laufend ergänzt. Fehlt dir ein Produkt, stimmt etwas nicht oder hast du eine Idee?{' '}
+        <Link to="/fragen?art=website" className={styles.welcomeLink}>
+          Gib mir gern Rückmeldung
+        </Link>
+        .
+      </BetaNotice>
 
       <div className={styles.toolbar}>
         <div className={styles.tabs} role="tablist" aria-label="Kategorien">

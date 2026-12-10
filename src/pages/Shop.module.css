@@ -438,3 +438,8 @@
     flex: 0 1 320px;
   }
 }
+
+.welcomeLink {
+  color: #b8361f;
+  font-weight: 600;
+}

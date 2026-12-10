@@ -40,24 +40,78 @@ export interface SearchHit<T> {
 
 /** Gleichwertige Begriffe – jeweils in normalisierter Form. */
 const SYNONYMS: string[][] = [
-  ['inbus', 'innensechskant', 'imbus', 'sechskant', 'allen'],
-  ['tretlager', 'innenlager'],
+  // Deutsch untereinander + Englisch, Französisch, Spanisch, Italienisch, Niederländisch –
+  // die Seite ist deutsch, die Suche versteht aber auch Begriffe aus anderen Sprachen.
+  // Jedes Wort nur in einer Gruppe (sonst überschreibt die spätere die frühere).
+  ['inbus', 'innensechskant', 'imbus', 'sechskant', 'allen', 'hex', 'inbussleutel'],
+  ['tretlager', 'innenlager', 'bottom bracket', 'bottombracket', 'bb', 'boitier', 'pedalier', 'movimiento central', 'movimento centrale', 'trapas'],
   ['tubeless', 'schlauchlos'],
-  ['drehmoment', 'nm', 'anzugsmoment'],
-  ['kettennieter', 'kettenwerkzeug', 'kettenniet'],
-  ['entluften', 'entlueftung', 'bleed', 'bleeding'],
-  ['mineralol', 'bremsflussigkeit', 'bremsol'],
-  ['schaltwerk', 'derailleur'],
-  ['umwerfer', 'frontschaltwerk'],
-  ['montagestander', 'reparaturstander', 'radstander'],
-  ['reifenheber', 'reifenhebel'],
-  ['standpumpe', 'pumpe', 'luftpumpe'],
+  ['drehmoment', 'nm', 'anzugsmoment', 'torque', 'drehmomentschlussel', 'dynamometrique', 'dinamometrica', 'momentsleutel'],
+  ['kettennieter', 'kettenwerkzeug', 'kettenniet', 'chain tool', 'chaintool', 'derive chaine', 'tronchacadenas', 'smagliacatena', 'kettingpons'],
+  ['entluften', 'entlueftung', 'bleed', 'bleeding', 'purge', 'sangrado', 'spurgo', 'ontluchten'],
+  ['mineralol', 'bremsflussigkeit', 'bremsol', 'brake fluid', 'mineral oil', 'liquide de frein', 'olio freni', 'remolie'],
+  ['schaltwerk', 'derailleur', 'rear derailleur', 'cambio', 'desviador', 'achterderailleur'],
+  ['umwerfer', 'frontschaltwerk', 'front derailleur', 'deragliatore', 'voorderailleur'],
+  ['montagestander', 'reparaturstander', 'radstander', 'repair stand', 'workstand', 'pied datelier', 'soporte', 'cavalletto', 'montagestandaard'],
+  ['reifenheber', 'reifenhebel', 'tire lever', 'tyre lever', 'demonte pneu', 'desmontable', 'leva gomme', 'bandenlichter'],
+  ['standpumpe', 'pumpe', 'luftpumpe', 'pump', 'floor pump', 'pompe', 'bomba', 'pompa', 'fietspomp'],
   ['expander', 'kralle', 'compression'],
-  ['innenverlegung', 'innenverlegt', 'intern', 'kabelverlegung'],
-  ['kassette', 'ritzelpaket', 'ritzel'],
-  ['bremsbelage', 'belage', 'bremsbelag'],
-  ['zentrieren', 'achter', 'seitenschlag'],
-  ['montagepaste', 'carbonpaste', 'carbon-paste'],
+  ['innenverlegung', 'innenverlegt', 'intern', 'kabelverlegung', 'internal routing'],
+  ['kassette', 'ritzelpaket', 'ritzel', 'cassette', 'cassetta', 'casete', 'cog', 'sprocket'],
+  ['bremsbelage', 'belage', 'bremsbelag', 'brake pads', 'pads', 'plaquettes', 'pastillas', 'pastiglie', 'remblokken'],
+  ['zentrieren', 'achter', 'seitenschlag', 'truing', 'true', 'dévoiler', 'centrare', 'richten'],
+  ['montagepaste', 'carbonpaste', 'carbon-paste', 'carbon paste', 'assembly paste', 'friction paste'],
+  ['reifen', 'mantel', 'tire', 'tires', 'tyre', 'tyres', 'pneu', 'pneus', 'neumatico', 'cubierta', 'copertone', 'gomme', 'buitenband'],
+  ['schlauch', 'schlauche', 'tube', 'inner tube', 'innertube', 'chambre', 'camara', 'camera daria', 'binnenband'],
+  ['laufrad', 'laufrader', 'laufradsatz', 'wheel', 'wheels', 'wheelset', 'roue', 'roues', 'rueda', 'ruedas', 'ruota', 'ruote', 'wiel', 'wielen', 'wielset'],
+  ['rahmen', 'rahmenset', 'frame', 'frameset', 'cadre', 'cuadro', 'telaio', 'kader'],
+  ['schaltung', 'schaltgruppe', 'groupset', 'group set', 'drivetrain', 'shifting', 'groupe', 'transmission', 'grupo', 'gruppo', 'groep', 'shifter'],
+  ['kurbel', 'kurbeln', 'kurbelgarnitur', 'crank', 'crankset', 'cranks', 'manivelle', 'biela', 'bielas', 'guarnitura', 'crankstel', 'crankset'],
+  ['bremse', 'bremsen', 'scheibenbremse', 'brake', 'brakes', 'disc brake', 'frein', 'freins', 'freno', 'frenos', 'freni', 'remmen'],
+  ['bremsscheibe', 'bremsscheiben', 'rotor', 'rotors', 'disque', 'disco', 'remschijf'],
+  ['pedale', 'pedal', 'pedals', 'klickpedale', 'clipless', 'pedales', 'pedali', 'pedalen', 'flat pedals', 'flatpedale'],
+  ['cleats', 'cleat', 'schuhplatten', 'platten', 'cales', 'calas', 'tacchette', 'schoenplaatjes'],
+  ['sattel', 'saddle', 'selle', 'sillin', 'sella', 'zadel'],
+  ['sattelstutze', 'seatpost', 'seat post', 'tige de selle', 'tija', 'reggisella', 'zadelpen'],
+  ['lenker', 'integrallenker', 'handlebar', 'handlebars', 'cockpit', 'cintre', 'manillar', 'manubrio', 'stuur'],
+  ['vorbau', 'stem', 'potence', 'potencia', 'attacco', 'stuurpen'],
+  ['griffe', 'griff', 'grips', 'grip', 'poignees', 'punos', 'manopole', 'handvatten'],
+  ['lenkerband', 'bar tape', 'bartape', 'handlebar tape', 'guidoline', 'cinta manillar', 'nastro manubrio', 'stuurlint'],
+  ['gabel', 'federgabel', 'fork', 'suspension fork', 'fourche', 'horquilla', 'forcella', 'voorvork'],
+  ['kette', 'chain', 'chaine', 'cadena', 'catena', 'ketting'],
+  ['helm', 'helmet', 'casque', 'casco'],
+  ['schuhe', 'radschuhe', 'shoes', 'shoe', 'cycling shoes', 'chaussures', 'zapatillas', 'scarpe', 'schoenen'],
+  ['trikot', 'jersey', 'maillot', 'maglia', 'fietsshirt'],
+  ['hose', 'tragerhose', 'radhose', 'shorts', 'bib', 'bibshorts', 'bib shorts', 'tights', 'cuissard', 'culotte', 'culotte', 'pantaloncini', 'fietsbroek'],
+  ['jacke', 'windjacke', 'regenjacke', 'jacket', 'veste', 'chaqueta', 'giacca', 'fietsjas'],
+  ['weste', 'gilet', 'vest', 'chaleco'],
+  ['handschuhe', 'gloves', 'gants', 'guantes', 'guanti', 'handschoenen'],
+  ['socken', 'socks', 'chaussettes', 'calcetines', 'calze', 'sokken'],
+  ['unterhemd', 'baselayer', 'base layer', 'sous-vetement', 'camiseta interior', 'maglia intima', 'ondershirt'],
+  ['sonnenbrille', 'brille', 'radbrille', 'glasses', 'sunglasses', 'eyewear', 'lunettes', 'gafas', 'occhiali', 'fietsbril'],
+  ['radcomputer', 'fahrradcomputer', 'tacho', 'computer', 'cycle computer', 'bike computer', 'gps', 'compteur', 'ciclocomputador', 'ciclocomputer', 'fietscomputer'],
+  ['pulsgurt', 'herzfrequenz', 'puls', 'heart rate', 'heartrate', 'chest strap', 'hrm', 'cardio', 'pulsometro', 'cardiofrequenzimetro', 'hartslagmeter'],
+  ['sensor', 'sensoren', 'trittfrequenz', 'cadence', 'speed sensor', 'cadencia', 'cadenza'],
+  ['rollentrainer', 'indoor', 'smarttrainer', 'smart trainer', 'trainer', 'turbo trainer', 'home trainer', 'hometrainer', 'rodillo', 'rullo', 'fietstrainer'],
+  ['werkzeug', 'werkzeuge', 'tool', 'tools', 'outil', 'outils', 'herramienta', 'herramientas', 'attrezzi', 'attrezzo', 'gereedschap'],
+  ['multitool', 'multi tool', 'minitool', 'multi-outil', 'multiherramienta', 'multiattrezzo'],
+  ['tasche', 'satteltasche', 'rahmentasche', 'bag', 'saddle bag', 'saddlebag', 'frame bag', 'sacoche', 'bolsa', 'borsa', 'fietstas'],
+  ['flaschenhalter', 'bottle cage', 'cage', 'porte-bidon', 'porte bidon', 'portabidon', 'portabidones', 'portaborraccia', 'bidonhouder'],
+  ['trinkflasche', 'flasche', 'bottle', 'water bottle', 'bidon', 'borraccia', 'drinkfles'],
+  ['licht', 'beleuchtung', 'lampe', 'rucklicht', 'frontlicht', 'light', 'lights', 'lamp', 'eclairage', 'luz', 'luce', 'verlichting', 'fietslamp'],
+  ['dichtmilch', 'sealant', 'tubeless sealant', 'preventif', 'sellante', 'liquido antiforatura', 'lattice'],
+  ['flickzeug', 'flicken', 'patch', 'patches', 'repair kit', 'rustines', 'parches', 'toppe', 'bandenplakker'],
+  ['co2', 'kartusche', 'cartridge', 'cartouche', 'cartucho', 'cartuccia'],
+  ['schlussel', 'maulschlussel', 'wrench', 'spanner', 'clé', 'llave', 'chiave', 'sleutel'],
+  ['adapter', 'bremsadapter', 'mount', 'adaptateur', 'adaptador', 'adattatore'],
+  ['winter', 'hiver', 'invierno', 'inverno'],
+  ['regen', 'rain', 'pluie', 'lluvia', 'pioggia'],
+  ['mtb', 'mountainbike', 'mountain bike', 'hardtail', 'vtt', 'btt'],
+  ['rennrad', 'road', 'roadbike', 'road bike', 'route', 'carretera', 'strada', 'racefiets'],
+  ['zeitfahren', 'zeitfahrrad', 'triathlon', 'time trial', 'tt', 'contre-la-montre', 'crono', 'tijdrit'],
+  ['aufsatzlenker', 'aero bars', 'aerobars', 'clip-on', 'clip on', 'prolongateur', 'acoples', 'appendici'],
+  ['montage', 'aufbau', 'build', 'assembly', 'installation', 'montaje', 'montaggio'],
+  ['anleitung', 'tutorial', 'guide', 'how to', 'howto', 'tuto', 'guia', 'guida', 'handleiding'],
 ]
 
 /** Kleinschreibung, Umlaute vereinheitlichen, Sonderzeichen raus. */
@@ -76,9 +130,21 @@ export function normalize(text: string): string {
 }
 
 const SYNONYM_MAP = new Map<string, string[]>()
+/** Mehrwort-Begriffe („bottom bracket“) → erstes Wort der Gruppe, längste zuerst. */
+const PHRASES: [string, string][] = []
 for (const group of SYNONYMS) {
   const norm = group.map(normalize)
-  for (const word of norm) SYNONYM_MAP.set(word, norm)
+  const words = norm.filter((w) => !w.includes(' '))
+  for (const word of words) SYNONYM_MAP.set(word, words)
+  for (const phrase of norm) if (phrase.includes(' ')) PHRASES.push([phrase, words[0]])
+}
+PHRASES.sort((a, b) => b[0].length - a[0].length)
+
+/** Ersetzt bekannte Mehrwort-Begriffe in der normalisierten Suche durch ein Einzelwort. */
+function collapsePhrases(norm: string): string {
+  let q = ` ${norm} `
+  for (const [phrase, word] of PHRASES) q = q.split(` ${phrase} `).join(` ${word} `)
+  return q.trim()
 }
 
 export function buildIndex<T>(docs: SearchDoc<T>[]): SearchIndex<T> {
@@ -146,7 +212,7 @@ function matchTerm(term: string, field: IndexedField, fuzzy: boolean): { score: 
  * werden Tippfehler toleriert – so bleiben die Treffer bei richtiger Schreibweise präzise.
  */
 export function search<T>(index: SearchIndex<T>, query: string, limit = 50): SearchHit<T>[] {
-  const terms = normalize(query).split(' ').filter(Boolean)
+  const terms = collapsePhrases(normalize(query)).split(' ').filter(Boolean)
   if (terms.length === 0) return []
   const exact = run(index, terms, false)
   return (exact.length > 0 ? exact : run(index, terms, true)).slice(0, limit)
