@@ -36,3 +36,64 @@ Groß-/Kleinschreibung ist egal. Neue Bilder einfach hier ablegen und pushen:
 Der Pages-Workflow erzeugt daraus automatisch `manifest.json`, die App
 kennt das Bild danach ohne Codeänderung. Für neue Teile einen `imageKey`
 in `parts.ts` ergänzen.
+
+## Wo die Bilder im Konfigurator erscheinen
+
+- **Schritt 1 (Bike-Typ):** je Typ ein festes Komplettbike, eingetragen in
+  `src/config/parts.ts` (`previewRennrad`, `previewGravel`, `previewTimetrial`).
+  Dateiname dort exakt wie hier im Ordner schreiben – GitHub Pages unterscheidet
+  Groß-/Kleinschreibung (die Suche über `manifest.json` nicht).
+- **Schritt Rahmen/Schaltung/Laufräder:** die Einzelteile aus `cdn/parts/`.
+- **Ergebnis:** das Bild `<rahmen>_<laufräder>_<schaltgruppe>` aus diesem Ordner,
+  per Klick/Wischen das Foto aus `jpg/`. Fehlt es, setzt die Seite das Bike aus
+  den Einzelteilen zusammen.
+
+Jede wählbare Kombination braucht beide Dateien. Wählbar sind nur Teile mit
+Händler-Link; Platzhalter-Teile (ohne Link) erscheinen nur, solange es für den
+Bike-Typ kein echtes Produkt gibt (zurzeit Hardtail – dort gibt es keine Bilder).
+
+## Neues Komplettbike mit Gemini erzeugen
+
+Rohmaterial:
+
+- Einzelteile freigestellt: `cdn/parts/frame/`, `cdn/parts/wheels/`, `cdn/parts/groupset/`
+- Vorlage mit Hintergrund: ein vorhandenes Bild aus `jpg/` mit **denselben
+  Laufrädern und derselben Schaltgruppe** (nur der Rahmen wird getauscht)
+- Format wie die Vorlagen: 1200 × 896 px, Bike seitlich, Kurbel rechts
+
+Ablauf je Kombination:
+
+1. In Gemini zwei Bilder hochladen: zuerst die Vorlage (JPG), dann den neuen Rahmen (PNG).
+2. Prompt unten einfügen, Ergebnis als `jpg/<rahmen>_<laufräder>_<schaltgruppe>.jpg` speichern.
+3. Freistellen (rembg mit Modell `birefnet-general`; `isnet` verliert Speichen)
+   und als PNG mit gleichem Namen hier ablegen.
+4. Pushen – der Pages-Workflow aktualisiert `manifest.json`.
+
+Prompt:
+
+```
+Image 1 is a photo of a complete road bike. Image 2 is a bare carbon road bike frame set (frame, fork, aero seatpost and integrated one-piece handlebar/stem cockpit).
+
+Replace ONLY the frame, fork, seatpost and handlebar/stem in image 1 with the ones from image 2. The new frame must match image 2 exactly: its tube shapes, seat stays, down tube, integrated cockpit, finish, and no visible brand logos.
+
+Keep EVERYTHING else from image 1 exactly the same and in the same position: the wheels (including rim graphics and spokes), tires, the complete drivetrain (crankset, chainrings, chain, cassette, rear derailleur, front derailleur), the brake calipers and rotors, the shift/brake levers, the saddle and the black bar tape. Same camera angle (pure side view, drivetrain facing the viewer), same scale, same lighting, same background and same image size (1200 x 896).
+
+Photorealistic product photo, sharp, no added text, no watermark, no pedals, no rider.
+```
+
+Wenn Gemini Laufräder oder Antrieb verändert:
+
+```
+The wheels and drivetrain changed. Keep them pixel-identical to image 1 and only swap the frame, fork, seatpost and cockpit.
+```
+
+Wenn der Rahmen nicht stimmt (Rahmenbild nochmal hochladen):
+
+```
+The frame does not match. Use the exact frame geometry and integrated cockpit from this image.
+```
+
+Kontrolle: Kurbel und Schaltwerk rechts, Kette sauber über Blatt und Kassette,
+Bremsscheiben vorne und hinten, keine Schrift oder Wasserzeichen.
+
+**Echte Fotos (`real/`) nie mit KI erzeugen** – die Seite zeigt sie als „in echt“.
