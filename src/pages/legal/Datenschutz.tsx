@@ -25,6 +25,7 @@ export function Datenschutz() {
         <li><a href="#statistik">Besuchs- und Nutzungsstatistik, Einwilligung</a></li>
         <li><a href="#konfigurator">Konfigurator und PDF-Export</a></li>
         <li><a href="#fragen">Fragen und Feedback an uns</a></li>
+        <li><a href="#newsletter">Newsletter</a></li>
         <li><a href="#youtube">YouTube-Videos</a></li>
         <li><a href="#affiliate">Affiliate-Links und Händler</a></li>
         <li><a href="#schriften">Schriftarten</a></li>
@@ -110,7 +111,7 @@ export function Datenschutz() {
       <p>
         Deine Entscheidung selbst speichern wir im localStorage, damit der Banner nicht bei jedem Besuch erscheint. Das
         ist dafür technisch unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Genauso merken wir uns dort, wenn du den
-        Hinweis zur Testphase im Konfigurator oder den Willkommenshinweis im Shop geschlossen hast, damit er nicht erneut erscheint.
+        Hinweis zur Testphase im Konfigurator, den Willkommenshinweis im Shop oder das Newsletter-Fenster geschlossen hast, damit er nicht erneut erscheint.
       </p>
       <p>
         Du kannst deine Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen:{' '}
@@ -160,7 +161,28 @@ export function Datenschutz() {
         wir 12 Monate nach der Bearbeitung vollständig.
       </p>
 
-      <h2 id="youtube">7. YouTube-Videos</h2>
+      <h2 id="newsletter">7. Newsletter</h2>
+      <p>
+        Über das Newsletter-Fenster oder die Seite <a href="/newsletter">Newsletter</a> kannst du dich für unseren
+        Newsletter anmelden. Darin informieren wir über neue Rahmen, Komponenten und Bike-Typen im Konfigurator,
+        Aufbau-Tipps und Rabattaktionen. Pflichtangabe ist nur deine E-Mail-Adresse.
+      </p>
+      <p>
+        Wir nutzen das Double-Opt-in-Verfahren: Nach der Anmeldung schicken wir dir eine E-Mail mit einem
+        Bestätigungslink. Erst wenn du ihn anklickst, bist du eingetragen. Als Nachweis deiner Einwilligung speichern wir
+        deine E-Mail-Adresse, den Zeitpunkt von Anmeldung und Bestätigung, wo du dich angemeldet hast (Fenster oder Seite)
+        und den Wortlaut der Einwilligung. Die Daten liegen in unserer Datenbank bei Supabase (siehe Abschnitt 2), die
+        E-Mails verschicken wir über Resend (siehe Abschnitt 6). Öffnungen und Klicks werten wir nicht aus.
+      </p>
+      <p>
+        Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 7 Abs. 2 Nr. 2 UWG). Du kannst sie jederzeit
+        mit Wirkung für die Zukunft widerrufen: über den Abmeldelink in jeder E-Mail, auf der Seite{' '}
+        <a href="/newsletter">Newsletter</a> oder per E-Mail an <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>. Bei
+        der Abmeldung löschen wir deine Adresse sofort. Bestätigst du die Anmeldung nicht, löschen wir die Adresse
+        automatisch nach 30 Tagen.
+      </p>
+
+      <h2 id="youtube">8. YouTube-Videos</h2>
       <p>
         In den Anleitungen binden wir Videos von YouTube ein, einem Dienst der Google Ireland Limited, Gordon House,
         Barrow Street, Dublin 4, Irland. Solange du nicht auf „Abspielen“ klickst, wird nichts von YouTube geladen;
@@ -175,7 +197,7 @@ export function Datenschutz() {
         .
       </p>
 
-      <h2 id="affiliate">8. Affiliate-Links und Händler</h2>
+      <h2 id="affiliate">9. Affiliate-Links und Händler</h2>
       <p>
         Links zu Händlern sind teilweise Affiliate-Links, vor allem zum Partnerprogramm von AliExpress und zu LAMEDA (über Shopify Collabs). Solange du einen
         Link nicht anklickst, werden keine Daten an den Händler übertragen. Klickst du darauf, wechselst du auf die Seite
@@ -186,13 +208,13 @@ export function Datenschutz() {
         berechtigtes Interesse an der Finanzierung dieses kostenlosen Angebots (Art. 6 Abs. 1 lit. f DSGVO).
       </p>
 
-      <h2 id="schriften">9. Schriftarten</h2>
+      <h2 id="schriften">10. Schriftarten</h2>
       <p>
         Die Schriften liegen auf unserem eigenen Server. Beim Laden der Seite wird keine Verbindung zu Google Fonts oder
         anderen Schrift-Anbietern aufgebaut.
       </p>
 
-      <h2 id="rechte">10. Deine Rechte</h2>
+      <h2 id="rechte">11. Deine Rechte</h2>
       <p>Du hast jederzeit das Recht auf:</p>
       <ul>
         <li>Auskunft über die zu dir gespeicherten Daten (Art. 15 DSGVO)</li>

@@ -1,0 +1,92 @@
+.page {
+  max-width: 680px;
+  padding-top: 40px;
+  padding-bottom: 64px;
+}
+
+.header {
+  margin-bottom: 20px;
+}
+
+.title {
+  margin: 8px 0 10px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  line-height: 1.15;
+}
+
+.intro {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.card {
+  padding: 22px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+
+.status {
+  margin-bottom: 24px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-sage-light);
+  border: 1.5px solid var(--color-sage);
+  font-weight: 600;
+}
+
+.statusError {
+  background: #fff4ef;
+  border-color: rgba(226, 83, 59, 0.4);
+  color: #b8361f;
+}
+
+.unsub {
+  margin-top: 40px;
+}
+
+.subtitle {
+  margin: 0 0 6px;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+}
+
+.small {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.error {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #b8361f;
+}
+
+.unsubForm {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.input {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1.5px solid rgba(36, 72, 85, 0.25);
+  border-radius: var(--radius-sm);
+  font: inherit;
+}
+
+.unsubButton {
+  padding: 10px 16px;
+  border: 1.5px solid rgba(36, 72, 85, 0.3);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

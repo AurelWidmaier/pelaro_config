@@ -9,6 +9,8 @@ import { TutorialOverview } from './pages/tutorial/TutorialOverview'
 import { TutorialTopic } from './pages/tutorial/TutorialTopic'
 import { Shop } from './pages/Shop'
 import { Fragen } from './pages/Fragen'
+import { Newsletter } from './pages/Newsletter'
+import { NewsletterPopup } from './components/NewsletterPopup'
 import { Impressum } from './pages/legal/Impressum'
 import { Datenschutz } from './pages/legal/Datenschutz'
 import { ConfiguratorPage } from './pages/Configurator/ConfiguratorPage'
@@ -61,6 +63,7 @@ function App() {
           <Route path={RATGEBER.schaltgruppen.path} element={<Schaltgruppen />} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/fragen" element={<Fragen />} />
+          <Route path="/newsletter" element={<Newsletter />} />
           <Route path="/impressum" element={<Impressum />} />
           <Route path="/datenschutz" element={<Datenschutz />} />
           <Route
@@ -78,6 +81,7 @@ function App() {
       </main>
       <Footer />
       <ConsentBanner />
+      <NewsletterPopup />
     </>
   )
 }

@@ -16,6 +16,7 @@ export function Footer() {
         </p>
         <nav className={styles.links} aria-label="Rechtliches">
           <Link to="/ratgeber">Ratgeber</Link>
+          <Link to="/newsletter">Newsletter</Link>
           <Link to="/impressum">Impressum</Link>
           <Link to="/datenschutz">Datenschutz</Link>
           <button type="button" className={styles.linkButton} onClick={openConsentSettings}>

@@ -9,6 +9,7 @@ import { ProductsPage } from './ProductsPage'
 import { ProductEditor } from './ProductEditor'
 import { StandardPartsPage } from './StandardPartsPage'
 import { QuestionsNavLabel, QuestionsPage } from './QuestionsPage'
+import { NewsletterPage } from './NewsletterPage'
 import styles from './Admin.module.css'
 import { setDeviceExcluded } from '../lib/analytics'
 
@@ -82,6 +83,9 @@ export default function AdminApp() {
             <NavLink to="/admin/fragen" className={navClass}>
               <QuestionsNavLabel />
             </NavLink>
+            <NavLink to="/admin/newsletter" className={navClass}>
+              Newsletter
+            </NavLink>
             <NavLink to="/admin/nutzung" className={navClass}>
               Nutzung
             </NavLink>
@@ -107,6 +111,7 @@ export default function AdminApp() {
         <Routes>
           <Route index element={<Dashboard />} />
           <Route path="fragen" element={<QuestionsPage />} />
+          <Route path="newsletter" element={<NewsletterPage />} />
           <Route path="nutzung" element={<UsagePage />} />
           <Route path="produkte" element={<ProductsPage />} />
           <Route path="produkte/neu" element={<ProductEditor />} />

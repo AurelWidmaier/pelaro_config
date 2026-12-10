@@ -82,6 +82,12 @@ export const PAGES = {
     description:
       'Du hängst beim Aufbau, bei der Schaltung oder bei der Teilewahl fest? Stell deine Frage – die Antwort kommt per E-Mail, als Text oder kurzes Video.',
   },
+  newsletter: {
+    path: '/newsletter',
+    title: 'Newsletter: neue Bike-Teile und Rahmen nicht verpassen | Pelaro',
+    description:
+      'Neue Rahmen, Komponenten und Bike-Typen im Konfigurator, Aufbau-Tipps und Rabattaktionen – ein- bis zweimal im Monat per E-Mail, jederzeit abbestellbar.',
+  },
   impressum: {
     path: '/impressum',
     title: 'Impressum | Pelaro',
@@ -124,6 +130,7 @@ export function allPages(): PageMeta[] {
     ...Object.values(RATGEBER),
     PAGES.shop,
     PAGES.fragen,
+    PAGES.newsletter,
     PAGES.impressum,
     PAGES.datenschutz,
   ]
