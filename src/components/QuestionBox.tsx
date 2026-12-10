@@ -11,6 +11,8 @@ interface QuestionBoxProps {
   contextLabel: string
   title?: string
   intro?: string
+  /** Formular gleich aufgeklappt zeigen (z. B. auf der Fragen-Seite). */
+  defaultOpen?: boolean
 }
 
 /** „Frag mich“-Formular: Frage landet im Admin-Bereich, Antwort kommt per E-Mail. */
@@ -20,8 +22,9 @@ export function QuestionBox({
   contextLabel,
   title = 'Etwas nicht verstanden?',
   intro = 'Schick mir deine Frage – ich antworte per E-Mail, als Text oder kurzes Video.',
+  defaultOpen = false,
 }: QuestionBoxProps) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(defaultOpen)
   const [question, setQuestion] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -126,9 +129,11 @@ export function QuestionBox({
           </label>
           {error && <p className={styles.error}>{error}</p>}
           <div className={styles.actions}>
-            <button type="button" className="btn btn-ghost" onClick={() => setOpen(false)}>
-              Abbrechen
-            </button>
+            {!defaultOpen && (
+              <button type="button" className="btn btn-ghost" onClick={() => setOpen(false)}>
+                Abbrechen
+              </button>
+            )}
             <button type="submit" className="btn btn-primary" disabled={state === 'sending'}>
               {state === 'sending' ? 'Wird gesendet …' : 'Frage senden'}
             </button>

@@ -52,6 +52,12 @@ export function OptionCard({ option, selected, onSelect, overBudget, badge, weig
           {selected && <span className={styles.check}>✓</span>}
         </div>
         <p className={styles.description}>{option.description}</p>
+        {(badge || recommended) && (
+          <div className={styles.chips}>
+            {recommended && <span className={styles.chipRecommended}>Empfohlen</span>}
+            {badge && <span className={styles.chip}>{badge}</span>}
+          </div>
+        )}
         <div className={styles.priceRow}>
           <span className={styles.price}>
             {formatPrice(option.price)}

@@ -76,6 +76,12 @@ export const PAGES = {
     description:
       'Rahmen, Schaltung, Laufräder und Cockpit auswählen und sehen, wie dein Bike aussieht – mit Gesamtpreis, Gewicht, Teileliste und Werkzeugliste.',
   },
+  fragen: {
+    path: '/fragen',
+    title: 'Fragen zum Rennrad- und Gravelbike-Aufbau stellen | Pelaro',
+    description:
+      'Du hängst beim Aufbau, bei der Schaltung oder bei der Teilewahl fest? Stell deine Frage – die Antwort kommt per E-Mail, als Text oder kurzes Video.',
+  },
   impressum: {
     path: '/impressum',
     title: 'Impressum | Pelaro',
@@ -117,6 +123,7 @@ export function allPages(): PageMeta[] {
     PAGES.ratgeber,
     ...Object.values(RATGEBER),
     PAGES.shop,
+    PAGES.fragen,
     PAGES.impressum,
     PAGES.datenschutz,
   ]

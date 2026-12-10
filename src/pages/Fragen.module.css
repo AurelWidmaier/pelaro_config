@@ -1,0 +1,54 @@
+.page {
+  padding-block: 40px 72px;
+  max-width: 760px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.title {
+  font-size: clamp(1.8rem, 6vw, 2.6rem);
+  color: var(--color-dark);
+}
+
+.intro {
+  color: var(--text-muted);
+}
+
+.how {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0;
+  display: grid;
+  gap: 8px;
+}
+
+.how li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.92rem;
+  color: var(--color-dark);
+}
+
+.howNumber {
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.answers {
+  margin-top: 40px;
+}

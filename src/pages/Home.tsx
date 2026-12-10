@@ -30,6 +30,53 @@ const STEPS = [
   },
 ]
 
+/** Schnellüberblick direkt unter dem Hero: was es auf Pelaro gibt */
+const SECTIONS = [
+  {
+    to: '/konfigurator',
+    title: 'Konfigurator',
+    text: 'Bike nach Budget zusammenstellen',
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="6" cy="16" r="4" />
+        <circle cx="18" cy="16" r="4" />
+        <path d="M6 16l4-8h6l2 8M10 8l2 8h-6M9 5h3" />
+      </svg>
+    ),
+  },
+  {
+    to: '/tutorial',
+    title: 'Tutorials',
+    text: 'Aufbauen & warten, Schritt für Schritt',
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M14.5 5.5a4 4 0 0 0-5 5L4 16v4h4l5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z" />
+      </svg>
+    ),
+  },
+  {
+    to: '/shop',
+    title: 'Shop',
+    text: 'Teile, Werkzeug & Zubehör',
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 8h14l-1.2 11H6.2zM9 8V6a3 3 0 0 1 6 0v2" />
+      </svg>
+    ),
+  },
+  {
+    to: '/fragen',
+    title: 'Frag mich',
+    text: 'Persönliche Antwort per E-Mail',
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 5h16v11H9l-5 4z" />
+        <path d="M10 9a2 2 0 1 1 3 1.7c-.6.4-1 .8-1 1.3M12 14h.01" />
+      </svg>
+    ),
+  },
+]
+
 const FEATURES = [
   {
     title: 'Für jeden Bike-Typ',
@@ -88,6 +135,16 @@ export function Home() {
           </div>
         </div>
       </section>
+
+      <nav className={`${styles.quick} container`} aria-label="Was es auf Pelaro gibt">
+        {SECTIONS.map((section) => (
+          <Link key={section.to} to={section.to} className={styles.quickCard}>
+            <span className={styles.quickIcon}>{section.icon}</span>
+            <span className={styles.quickTitle}>{section.title}</span>
+            <span className={styles.quickText}>{section.text}</span>
+          </Link>
+        ))}
+      </nav>
 
       <div className={`${styles.promo} container`}>
         <RevealOnScroll>

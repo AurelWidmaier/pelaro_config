@@ -8,6 +8,7 @@ const LINKS = [
   { to: '/konfigurator', label: 'Konfigurator' },
   { to: '/tutorial', label: 'Tutorial' },
   { to: '/shop', label: 'Shop' },
+  { to: '/fragen', label: 'Fragen' },
 ]
 
 export function Navbar() {

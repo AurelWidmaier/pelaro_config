@@ -853,3 +853,26 @@
   gap: 24px;
   margin-top: 36px;
 }
+
+/* Handy: Themen als kompakte Liste – Titel und Anzahl, die Details stehen auf der Themenseite */
+@media (max-width: 619px) {
+  .topicGrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .topicCard {
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+  }
+
+  .topicTitle {
+    font-size: 1rem;
+  }
+
+  .topicDesc,
+  .topicSections {
+    display: none;
+  }
+}

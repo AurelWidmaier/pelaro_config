@@ -45,11 +45,77 @@
   padding-block: 72px;
 }
 
-/* Werbebanner ragt leicht in den Hero hinein */
-.promo {
+/* Schnellüberblick ragt leicht in den Hero hinein */
+.quick {
   margin-top: -40px;
   position: relative;
   z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.quickCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+  color: var(--color-dark);
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.quickCard:hover {
+  transform: translateY(-3px);
+}
+
+.quickCard:last-child {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.quickIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(36, 72, 85, 0.08);
+  margin-bottom: 6px;
+}
+
+.quickCard:last-child .quickIcon {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.quickIcon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.quickTitle {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.quickText {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  opacity: 0.75;
+}
+
+.promo {
+  margin-top: 28px;
 }
 
 .promo + .steps {
@@ -140,7 +206,86 @@
   margin-bottom: 8px;
 }
 
+/* Handy: Hero kompakter, damit der Schnellüberblick ohne Scrollen sichtbar ist */
+@media (max-width: 679px) {
+  .hero {
+    padding-block: 32px 64px;
+  }
+
+  .heroInner {
+    gap: 20px;
+  }
+
+  .heroText {
+    gap: 14px;
+  }
+
+  .subtitle {
+    font-size: 0.95rem;
+  }
+
+  .heroVisual {
+    width: 78%;
+    margin-inline: auto;
+  }
+
+  .steps {
+    padding-block: 48px;
+  }
+
+  .sectionTitle {
+    margin-bottom: 18px;
+  }
+
+  /* „So funktioniert's“ als kompakte Liste: Nummer links, Text rechts */
+  .stepsGrid {
+    gap: 10px;
+  }
+
+  .stepCard {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    column-gap: 10px;
+    row-gap: 2px;
+    padding: 14px 16px;
+  }
+
+  .stepNumber {
+    grid-row: span 2;
+    font-size: 1.3rem;
+  }
+
+  .stepCard p {
+    font-size: 0.84rem;
+  }
+
+  .featureSection {
+    padding-block: 36px;
+  }
+
+  .featureGrid {
+    gap: 10px;
+  }
+
+  .featureCard {
+    padding: 14px 16px;
+  }
+
+  .ctaSection {
+    padding-block: 56px;
+  }
+}
+
 @media (min-width: 680px) {
+  .quick {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .quickCard {
+    padding: 20px;
+  }
+
   .stepsGrid {
     grid-template-columns: repeat(2, 1fr);
   }
