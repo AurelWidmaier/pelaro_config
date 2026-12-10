@@ -50,8 +50,8 @@ export interface AskInput {
   question: string
   allowPublic: boolean
   consent: boolean
-  /** Honeypot – bleibt bei Menschen leer */
-  website: string
+  /** Honeypot – bleibt bei Menschen leer. Bewusst kein Name, den Autofill kennt (früher „website“). */
+  hpTrap: string
 }
 
 async function callQa<T>(body: Record<string, unknown>): Promise<T> {

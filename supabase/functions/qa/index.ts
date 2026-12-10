@@ -59,8 +59,11 @@ const layout = (body: string) =>
   `<div style="font-family:system-ui,Segoe UI,Arial,sans-serif;font-size:15px;line-height:1.5;color:#1d2b33;max-width:560px">${body}<p style="color:#6b7a82;font-size:12px;margin-top:28px">Pelaro – Rennrad &amp; Gravelbike selbst aufbauen</p></div>`
 
 async function ask(body: Record<string, unknown>) {
-  // Honeypot: Bots füllen das versteckte Feld aus
-  if (typeof body.website === 'string' && body.website.trim()) return json({ ok: true })
+  // Honeypot: Bots füllen das versteckte Feld aus. Nur das neue Feld prüfen – das alte „website“ füllte Browser-Autofill bei echten Menschen aus.
+  if (typeof body.hpTrap === 'string' && body.hpTrap.trim()) {
+    console.log('honeypot hit')
+    return json({ ok: true })
+  }
 
   const kind = body.kind === 'build' ? 'build' : 'tutorial'
   const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')

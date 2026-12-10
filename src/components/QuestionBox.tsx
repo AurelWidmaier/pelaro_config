@@ -35,7 +35,7 @@ export function QuestionBox({
   const [email, setEmail] = useState('')
   const [allowPublic, setAllowPublic] = useState(false)
   const [consent, setConsent] = useState(false)
-  const [website, setWebsite] = useState('')
+  const [hpTrap, setHpTrap] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle')
   const [error, setError] = useState<string | null>(null)
 
@@ -44,7 +44,7 @@ export function QuestionBox({
     setError(null)
     setState('sending')
     try {
-      await askQuestion({ kind, category, contextId, contextLabel, name, email, question, allowPublic, consent, website })
+      await askQuestion({ kind, category, contextId, contextLabel, name, email, question, allowPublic, consent, hpTrap })
       setState('sent')
     } catch (err) {
       setError((err as Error).message)
@@ -144,11 +144,14 @@ export function QuestionBox({
           <input
             className={styles.honeypot}
             tabIndex={-1}
-            autoComplete="off"
+            autoComplete="one-time-code"
             aria-hidden="true"
-            name="website"
-            value={website}
-            onChange={(e) => setWebsite(e.target.value)}
+            name="pelaro_hp_trap"
+            data-1p-ignore
+            data-lpignore="true"
+            data-bwignore
+            value={hpTrap}
+            onChange={(e) => setHpTrap(e.target.value)}
           />
           <label className={styles.check}>
             <input type="checkbox" checked={allowPublic} onChange={(e) => setAllowPublic(e.target.checked)} />
