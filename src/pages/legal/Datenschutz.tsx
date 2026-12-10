@@ -144,7 +144,7 @@ export function Datenschutz() {
 
       <h2 id="affiliate">7. Affiliate-Links und Händler</h2>
       <p>
-        Links zu Händlern sind teilweise Affiliate-Links, vor allem zum Partnerprogramm von AliExpress. Solange du einen
+        Links zu Händlern sind teilweise Affiliate-Links, vor allem zum Partnerprogramm von AliExpress und zu LAMEDA (über Shopify Collabs). Solange du einen
         Link nicht anklickst, werden keine Daten an den Händler übertragen. Klickst du darauf, wechselst du auf die Seite
         des Händlers; ab dann gilt dessen Datenschutzerklärung. Dass ein Link angeklickt wurde, zählen wir anonym (siehe
         Abschnitt 4). Der Händler kann dabei Cookies setzen, um zu erkennen,

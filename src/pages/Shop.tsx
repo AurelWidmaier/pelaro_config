@@ -1,26 +1,40 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { TOOLS, toolImage, type Tool } from '../config/tools'
+import { BADGE_LABEL, SHOP_CATEGORIES, shopImage, type ProductBadge, type ShopCategoryId } from '../config/shop'
 import { TUTORIAL, type TutorialGroup, type TutorialSection } from '../content/tutorial'
 import { formatPrice } from '../utils/format'
 import { buildIndex, highlight, search } from '../lib/search'
 import { Highlighted, SearchField } from '../components/SearchField'
+import { LamedaBanner } from '../components/LamedaBanner'
 import { Seo } from '../components/Seo'
 import { PAGES, tutorialGroupPath } from '../seo/pages'
 import { trackOutbound } from '../lib/analytics'
 import styles from './Shop.module.css'
 
-/** Shop-Kategorien – weitere (z. B. Pedale, Zubehör) später einfach ergänzen. */
-const CATEGORIES = [
-  {
-    id: 'werkzeug',
-    label: 'Werkzeug',
-    intro:
-      'Alles, was du für den Aufbau deines Bikes brauchst. Spezialwerkzeug für Innenlager und Kurbel zeigt dir die Werkzeugliste in deinem Konfigurations-Ergebnis.',
-  },
-] as const
+/** Eine Produktkarte – Werkzeug und übriges Sortiment sehen gleich aus. */
+interface ShopItem {
+  id: string
+  name: string
+  description: string
+  image: string
+  url?: string
+  price?: number
+  variant?: string
+  tags?: string
+  badge?: ProductBadge
+  category: ShopCategoryId
+  /** Abschnitt innerhalb der Kategorie, für die Suche */
+  section: string
+  guides: { group: TutorialGroup; section: TutorialSection }[]
+}
 
-type CategoryId = (typeof CATEGORIES)[number]['id']
+interface ItemGroup {
+  id: string
+  title: string
+  intro?: string
+  items: ShopItem[]
+}
 
 /** Anleitungen, in denen ein Werkzeug verlinkt ist ([[werkzeug-id|…]] im Text). */
 function guidesFor(tool: Tool): { group: TutorialGroup; section: TutorialSection }[] {
@@ -30,31 +44,62 @@ function guidesFor(tool: Tool): { group: TutorialGroup; section: TutorialSection
   )
 }
 
-const TOOL_GUIDES = new Map(TOOLS.map((tool) => [tool.id, guidesFor(tool)]))
+function toolItem(tool: Tool, section: string): ShopItem {
+  return { ...tool, image: toolImage(tool), category: 'werkzeug', section, guides: guidesFor(tool) }
+}
 
-const TOOL_INDEX = buildIndex(
-  TOOLS.map((tool) => ({
-    item: tool,
+const TOOL_GROUPS: ItemGroup[] = [
+  { id: 'essential', title: 'Das brauchst du', items: TOOLS.filter((t) => t.essential).map((t) => toolItem(t, 'Das brauchst du')) },
+  { id: 'optional', title: 'Macht es leichter', items: TOOLS.filter((t) => !t.essential).map((t) => toolItem(t, 'Macht es leichter')) },
+]
+
+const GROUPS = new Map<ShopCategoryId, ItemGroup[]>(
+  SHOP_CATEGORIES.map((category) => [
+    category.id,
+    category.id === 'werkzeug'
+      ? TOOL_GROUPS
+      : category.sections.map((section) => ({
+          id: section.id,
+          title: section.title,
+          intro: section.intro,
+          items: section.products.map((p) => ({
+            ...p,
+            image: shopImage(p),
+            category: category.id,
+            section: section.title,
+            guides: [],
+          })),
+        })),
+  ]),
+)
+
+const ALL_ITEMS = [...GROUPS.values()].flat().flatMap((g) => g.items)
+const CATEGORY_LABEL = new Map(SHOP_CATEGORIES.map((c) => [c.id, c.label]))
+const CATEGORY_COUNT = new Map(SHOP_CATEGORIES.map((c) => [c.id, (GROUPS.get(c.id) ?? []).reduce((n, g) => n + g.items.length, 0)]))
+
+const INDEX = buildIndex(
+  ALL_ITEMS.map((item) => ({
+    item,
     fields: [
-      { text: tool.name, weight: 10 },
-      { text: tool.description, weight: 4 },
-      { text: (TOOL_GUIDES.get(tool.id) ?? []).map((g) => g.section.title).join(' '), weight: 3 },
-      { text: tool.variant ?? '', weight: 1 },
+      { text: item.name, weight: 10 },
+      { text: item.section, weight: 5 },
+      { text: item.description, weight: 4 },
+      { text: item.guides.map((g) => g.section.title).join(' '), weight: 3 },
+      { text: item.tags ?? '', weight: 3 },
+      { text: `${CATEGORY_LABEL.get(item.category)} ${item.variant ?? ''}`, weight: 1 },
     ],
   })),
 )
 
-const SUGGESTIONS = ['Drehmoment', 'Kette', 'Bremse entlüften', 'Innenlager', 'Carbon', 'Reifen']
+const SUGGESTIONS = ['Drehmoment', 'Laufräder', 'Radcomputer', 'Satteltasche', 'Schlauch', 'Winter']
 
 export function Shop() {
   const [params, setParams] = useSearchParams()
-  const categoryId = (CATEGORIES.find((c) => c.id === params.get('kategorie'))?.id ?? 'werkzeug') as CategoryId
-  const category = CATEGORIES.find((c) => c.id === categoryId)!
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
+  const category = SHOP_CATEGORIES.find((c) => c.id === params.get('kategorie')) ?? SHOP_CATEGORIES[0]
   const query = params.get('q') ?? ''
-  const hits = useMemo(() => (query.trim() ? search(TOOL_INDEX, query) : null), [query])
+  const hits = useMemo(() => (query.trim() ? search(INDEX, query) : null), [query])
   const terms = hits?.flatMap((h) => h.terms) ?? []
-  const essential = TOOLS.filter((t) => t.essential)
-  const optional = TOOLS.filter((t) => !t.essential)
 
   function setQuery(value: string) {
     const next = new URLSearchParams(params)
@@ -63,56 +108,73 @@ export function Shop() {
     setParams(next, { replace: true, preventScrollReset: true })
   }
 
-  const groups = hits
-    ? [{ title: hits.length === 1 ? '1 Treffer' : `${hits.length} Treffer`, items: hits.map((h) => h.item) }]
-    : [
-        { title: 'Das brauchst du', items: essential },
-        { title: 'Macht es leichter', items: optional },
-      ]
+  function toggle(id: string) {
+    setExpanded((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const groups: ItemGroup[] = hits
+    ? [{ id: 'treffer', title: hits.length === 1 ? '1 Treffer im ganzen Shop' : `${hits.length} Treffer im ganzen Shop`, items: hits.map((h) => h.item) }]
+    : (GROUPS.get(category.id) ?? [])
+  const visibleGroups = groups.filter((group) => group.items.length > 0)
 
   return (
     <div className={`container ${styles.page}`}>
       <Seo meta={PAGES.shop} />
       <header className={styles.header}>
-        <span className="eyebrow">Shop</span>
-        <h1 className={styles.title}>Alles für deinen Aufbau</h1>
+        <h1 className={styles.title}>Shop</h1>
         <p className={styles.intro}>
-          Unsere Empfehlungen – ausgesucht passend zu den Teilen im Konfigurator. Die Links führen zum Händler.
+          Ausgesucht passend zum Konfigurator. Alle Links sind <a href="#affiliate">Affiliate-Links</a>.
         </p>
       </header>
 
-      <div className={styles.tabs} role="tablist" aria-label="Kategorien">
-        {CATEGORIES.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            role="tab"
-            aria-selected={c.id === categoryId}
-            className={`${styles.tab} ${c.id === categoryId ? styles.tabActive : ''}`}
-            onClick={() => setParams({ kategorie: c.id, ...(query ? { q: query } : {}) })}
-          >
-            {c.label}
-          </button>
-        ))}
+      <div className={styles.toolbar}>
+        <div className={styles.tabs} role="tablist" aria-label="Kategorien">
+          {SHOP_CATEGORIES.map((c) => {
+            const active = !hits && c.id === category.id
+            return (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`${styles.tab} ${active ? styles.tabActive : ''}`}
+                onClick={() => setParams({ kategorie: c.id })}
+              >
+                {c.label}
+                <span className={styles.tabCount}>{CATEGORY_COUNT.get(c.id)}</span>
+              </button>
+            )
+          })}
+        </div>
+        <SearchField value={query} onChange={setQuery} placeholder="Suchen, z. B. „Laufräder“" label="Shop durchsuchen" />
       </div>
 
-      <p className={styles.categoryIntro}>{category.intro}</p>
-      <p className={styles.categoryIntro}>
-        Pelaro verkauft selbst nichts. Die Links führen zu Händlern und sind Affiliate-Links: Kaufst du darüber ein,
-        erhalten wir eine kleine Provision. Für dich ändert sich der Preis nicht.
-      </p>
+      {!hits && (
+        <div className={styles.subnav}>
+          <span className={styles.categoryIntro}>{category.intro}</span>
+          {visibleGroups.length > 1 && (
+            <nav className={styles.jump} aria-label="Abschnitte">
+              {visibleGroups.map((g) => (
+                <a key={g.id} href={`#${g.id}`} className={styles.jumpLink}>
+                  {g.title}
+                </a>
+              ))}
+            </nav>
+          )}
+        </div>
+      )}
 
-      <SearchField
-        value={query}
-        onChange={setQuery}
-        placeholder="Werkzeug suchen, z. B. „Drehmoment“ oder „Kette“"
-        label="Werkzeug durchsuchen"
-      />
+      {!hits && category.promo && <LamedaBanner source="shop" compact />}
 
       {hits?.length === 0 && (
         <div className={styles.noHits} role="status">
           <p>
-            Kein Werkzeug zu „{query.trim()}“ gefunden.{' '}
+            Nichts zu „{query.trim()}“ gefunden.{' '}
             <Link to={`/tutorial?q=${encodeURIComponent(query.trim())}`}>In den Anleitungen suchen →</Link>
           </p>
           <div className={styles.suggestions}>
@@ -126,70 +188,87 @@ export function Shop() {
         </div>
       )}
 
-      {groups.filter((group) => group.items.length > 0).map((group) => (
-        <section key={group.title} className={styles.section}>
+      {visibleGroups.map((group) => (
+        <section key={group.id} id={group.id} className={styles.section}>
           <h2 className={styles.sectionTitle} role={hits ? 'status' : undefined}>
             {group.title}
           </h2>
+          {group.intro && <p className={styles.sectionIntro}>{group.intro}</p>}
           <div className={styles.grid}>
-            {group.items.map((tool) => (
-              <article key={tool.id} className={styles.card}>
-                <div className={styles.imageWrap}>
-                  <img
-                    src={toolImage(tool)}
-                    alt={tool.name}
-                    loading="lazy"
-                    onError={(e) => e.currentTarget.classList.add(styles.imageMissing)}
-                  />
-                </div>
-                <div className={styles.body}>
-                  <h3 className={styles.name}>
-                    <Highlighted parts={highlight(tool.name, terms)} />
-                  </h3>
-                  <p className={styles.description}>
-                    <Highlighted parts={highlight(tool.description, terms)} />
-                  </p>
-                  {tool.variant && (
-                    <p className={styles.variant}>
-                      Beim Händler wählen: <strong>{tool.variant}</strong>
+            {group.items.map((item) => {
+              const open = expanded.has(item.id)
+              const hasMore = item.description.length > 70 || item.guides.length > 0
+              return (
+                <article key={item.id} className={`${styles.card} ${open ? styles.cardOpen : ''}`}>
+                  <div className={styles.imageWrap}>
+                    {item.badge && (
+                      <span className={`${styles.badge} ${styles[`badge_${item.badge}`]}`}>{BADGE_LABEL[item.badge]}</span>
+                    )}
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      loading="lazy"
+                      onError={(e) => e.currentTarget.classList.add(styles.imageMissing)}
+                    />
+                  </div>
+                  <div className={styles.body}>
+                    {hits && <span className={styles.itemCategory}>{CATEGORY_LABEL.get(item.category)}</span>}
+                    <h3 className={styles.name}>
+                      <Highlighted parts={highlight(item.name, terms)} />
+                    </h3>
+                    <p className={styles.description}>
+                      <Highlighted parts={highlight(item.description, terms)} />
                     </p>
-                  )}
-                  {(TOOL_GUIDES.get(tool.id)?.length ?? 0) > 0 && (
-                    <p className={styles.guides}>
-                      Anleitung:{' '}
-                      {TOOL_GUIDES.get(tool.id)!
-                        .slice(0, 2)
-                        .map(({ group, section }, i) => (
+                    {open && item.guides.length > 0 && (
+                      <p className={styles.guides}>
+                        Anleitung:{' '}
+                        {item.guides.slice(0, 2).map(({ group: g, section }, i) => (
                           <span key={section.id}>
                             {i > 0 && ' · '}
-                            <Link to={`${tutorialGroupPath(group)}#${section.id}`}>{section.title}</Link>
+                            <Link to={`${tutorialGroupPath(g)}#${section.id}`}>{section.title}</Link>
                           </span>
                         ))}
-                    </p>
-                  )}
-                  <div className={styles.footer}>
-                    {tool.price !== undefined && <span className={styles.price}>{formatPrice(tool.price)}</span>}
-                    {tool.url ? (
-                      <a
-                        className="btn btn-primary"
-                        href={tool.url}
-                        target="_blank"
-                        rel="noopener noreferrer sponsored"
-                        title={`${tool.name} beim Händler ansehen (Affiliate-Link)`}
-                        onClick={() => trackOutbound(tool.id, tool.name, 'shop')}
-                      >
-                        Zum Händler
-                      </a>
-                    ) : (
-                      <span className={styles.soon}>Link folgt</span>
+                      </p>
                     )}
+                    {hasMore && (
+                      <button type="button" className={styles.more} onClick={() => toggle(item.id)} aria-expanded={open}>
+                        {open ? 'Weniger' : 'Mehr'}
+                      </button>
+                    )}
+                    {item.variant && (
+                      <p className={styles.variant} title={`Beim Händler wählen: ${item.variant}`}>
+                        Version: <strong>{item.variant}</strong>
+                      </p>
+                    )}
+                    <div className={styles.footer}>
+                      {item.price !== undefined && <span className={styles.price}>{formatPrice(item.price)}</span>}
+                      {item.url ? (
+                        <a
+                          className={styles.cta}
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer sponsored"
+                          title={`${item.name} beim Händler ansehen (Affiliate-Link)`}
+                          onClick={() => trackOutbound(item.id, item.name, 'shop')}
+                        >
+                          Ansehen <span aria-hidden="true">→</span>
+                        </a>
+                      ) : (
+                        <span className={styles.soon}>Link folgt</span>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              )
+            })}
           </div>
         </section>
       ))}
+
+      <p id="affiliate" className={styles.disclosure}>
+        <strong>Affiliate-Links:</strong> Pelaro verkauft selbst nichts. Kaufst du über einen Link ein, bekommen wir eine
+        kleine Provision – für dich ändert sich der Preis nicht.
+      </p>
     </div>
   )
 }

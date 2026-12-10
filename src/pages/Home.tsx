@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Hero3DPlaceholder } from '../components/Hero3DPlaceholder'
+import { LamedaBanner } from '../components/LamedaBanner'
 import { RevealOnScroll } from '../components/RevealOnScroll'
 import { Seo } from '../components/Seo'
 import { PAGES, SITE_NAME } from '../seo/pages'
@@ -83,6 +84,12 @@ export function Home() {
           </div>
         </div>
       </section>
+
+      <div className={`${styles.promo} container`}>
+        <RevealOnScroll>
+          <LamedaBanner source="home" />
+        </RevealOnScroll>
+      </div>
 
       <section className={`${styles.steps} container`}>
         <RevealOnScroll>

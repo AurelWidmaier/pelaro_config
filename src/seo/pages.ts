@@ -32,9 +32,9 @@ export const PAGES = {
   },
   shop: {
     path: '/shop',
-    title: 'Fahrradwerkzeug für den Aufbau | Pelaro Shop',
+    title: 'Teile, Werkzeug und Zubehör fürs Rennrad und Gravelbike | Pelaro Shop',
     description:
-      'Das passende Werkzeug für Aufbau und Wartung deines Rennrads oder Gravelbikes – ausgesucht passend zu den Teilen im Pelaro-Konfigurator.',
+      'Rahmen, Laufräder, Werkzeug, Radcomputer, Taschen und Bekleidung – unsere Empfehlungen für Aufbau, Training und Tour, passend zum Pelaro-Konfigurator.',
   },
   configurator: {
     path: '/konfigurator',

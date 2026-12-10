@@ -45,6 +45,17 @@
   padding-block: 72px;
 }
 
+/* Werbebanner ragt leicht in den Hero hinein */
+.promo {
+  margin-top: -40px;
+  position: relative;
+  z-index: 1;
+}
+
+.promo + .steps {
+  padding-top: 56px;
+}
+
 .stepsGrid {
   display: grid;
   grid-template-columns: 1fr;
