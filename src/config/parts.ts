@@ -33,6 +33,8 @@ const cassetteShimano105 = partImage('groupset/shimano-105-cs-r7101.png')
 // Komplettbike-Bilder als Vorschau für die Bike-Typ-Auswahl
 const previewRennrad = `${ASSET_BASE}/bikes/bxtPro145_ent2_er7.png`
 const previewGravel = `${ASSET_BASE}/bikes/bxtgravel135_slr_grt12.png`
+// Dateiname exakt wie in cdn/bikes/ (GitHub Pages unterscheidet Groß-/Kleinschreibung)
+const previewTimetrial = `${ASSET_BASE}/bikes/BXTTT219_aerott_er9tt.png`
 
 /**
  * Lokale Platzhalter-Grafiken. In der Datenbank werden sie als
@@ -103,7 +105,7 @@ export const BIKE_TYPES: BikeTypeInfo[] = [
     id: 'timetrial',
     name: 'Zeitfahren / Triathlon',
     description: 'Aero-Rahmen mit Triathlon-Lenker und tiefen Felgen – für Zeitfahren, Triathlon und schnelle Solo-Kilometer.',
-    image: frameBxtTt219,
+    image: previewTimetrial,
     hint: 'Nimm das, wenn du Triathlon oder Zeitfahren fährst und jede Sekunde im Wind zählt – nicht für Gruppenfahrten gedacht.',
   },
   {
