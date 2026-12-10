@@ -103,6 +103,8 @@ select cron.schedule(
 -- Besuche = eindeutige session_id + anonyme Einstiegs-Aufrufe (is_entry, ohne session_id).
 -- Vollständige Definitionen: siehe Migration „move_is_admin_private“ im Supabase-Dashboard.
 
+-- Nutzungsstatistik (Tabelle events, Löschjob events-retention, admin_usage_*-Funktionen): siehe supabase/events.sql
+
 -- Produktbilder
 insert into storage.buckets (id, name, public) values ('product-images', 'product-images', true)
 on conflict (id) do nothing;

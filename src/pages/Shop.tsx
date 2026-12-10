@@ -7,6 +7,7 @@ import { buildIndex, highlight, search } from '../lib/search'
 import { Highlighted, SearchField } from '../components/SearchField'
 import { Seo } from '../components/Seo'
 import { PAGES, tutorialGroupPath } from '../seo/pages'
+import { trackOutbound } from '../lib/analytics'
 import styles from './Shop.module.css'
 
 /** Shop-Kategorien – weitere (z. B. Pedale, Zubehör) später einfach ergänzen. */
@@ -96,6 +97,10 @@ export function Shop() {
       </div>
 
       <p className={styles.categoryIntro}>{category.intro}</p>
+      <p className={styles.categoryIntro}>
+        Pelaro verkauft selbst nichts. Die Links führen zu Händlern und sind Affiliate-Links: Kaufst du darüber ein,
+        erhalten wir eine kleine Provision. Für dich ändert sich der Preis nicht.
+      </p>
 
       <SearchField
         value={query}
@@ -165,7 +170,14 @@ export function Shop() {
                   <div className={styles.footer}>
                     {tool.price !== undefined && <span className={styles.price}>{formatPrice(tool.price)}</span>}
                     {tool.url ? (
-                      <a className="btn btn-primary" href={tool.url} target="_blank" rel="noopener noreferrer sponsored">
+                      <a
+                        className="btn btn-primary"
+                        href={tool.url}
+                        target="_blank"
+                        rel="noopener noreferrer sponsored"
+                        title={`${tool.name} beim Händler ansehen (Affiliate-Link)`}
+                        onClick={() => trackOutbound(tool.id, tool.name, 'shop')}
+                      >
                         Zum Händler
                       </a>
                     ) : (

@@ -21,6 +21,7 @@ import { Lightbox } from '../../../components/Lightbox'
 import { ToolChecklist } from '../../../components/ToolChecklist'
 import { getToolList } from '../../../config/tools'
 import { StepShell } from '../StepShell'
+import { trackEvent, trackOutbound } from '../../../lib/analytics'
 import styles from './ResultStep.module.css'
 
 /** Innenabstand der Bildfläche in px – das Foto ragt darüber bis an den Rand. */
@@ -105,6 +106,7 @@ export function ResultStep() {
 
   async function handleExport() {
     setExporting(true)
+    trackEvent('pdf_export', { bikeType, detail: { frame: frame?.name, groupset: groupset?.name, wheels: wheels?.name } })
     try {
       const image =
         (await findExportBikeImage(frame?.imageKey, wheels?.imageKey, groupset?.imageKey)) ??
@@ -185,6 +187,10 @@ export function ResultStep() {
               : `${formatPrice(budget - totalPrice)} unter deinem Budget von ${formatPrice(budget)}`}
           </div>
           <div className={styles.budgetNote}>{SHIPPING_NOTE}</div>
+          <div className={styles.budgetNote}>
+            Die Links führen zu Händlern und sind Affiliate-Links: Kaufst du darüber ein, erhalten wir eine kleine
+            Provision. Für dich ändert sich der Preis nicht.
+          </div>
 
           <div className={styles.actions}>
             <button type="button" className="btn btn-primary" onClick={handleExport} disabled={exporting}>
@@ -247,7 +253,7 @@ function describeVariants(
 
 interface ResultRow {
   label: string
-  option?: { name: string }
+  option?: { id?: string; name: string }
   url?: string
   price?: number
   weight?: number
@@ -290,7 +296,8 @@ function renderRow({ label, option, url, price, weight, variants, shop }: Result
           target="_blank"
           rel="noopener noreferrer sponsored"
           className={`${styles.row} ${styles.rowLink}`}
-          title={`${option?.name} beim Händler ansehen`}
+          title={`${option?.name} beim Händler ansehen (Affiliate-Link)`}
+          onClick={() => trackOutbound(option?.id, option?.name, 'result')}
         >
           {content}
         </a>

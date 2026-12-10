@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   getConfiguredPrice,
   getConfiguredWeight,
@@ -14,6 +14,7 @@ import {
 import { getStandardParts } from '../config/standardParts'
 import { clampBudget, getBudgetRange } from '../config/budget'
 import type { RiderMeasures } from '../config/frameSize'
+import { trackEvent } from '../lib/analytics'
 
 export const STEP_ORDER = ['biketype', 'budget', 'frame', 'groupset', 'wheels', 'result'] as const
 export type StepId = (typeof STEP_ORDER)[number]
@@ -145,6 +146,30 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
     wheelsVariants,
   ])
 
+  // Nutzungsstatistik: jeder Schritt zählt einmal pro Durchlauf (bis „Neu starten“),
+  // das Ergebnis als abgeschlossene Konfiguration. Nur Bike-Typ und Teile, kein Budget.
+  const reachedSteps = useRef(new Set<StepId>())
+  useEffect(() => {
+    if (state.step === 'biketype' || reachedSteps.current.has(state.step)) return
+    reachedSteps.current.add(state.step)
+    trackEvent('config_step', { bikeType: state.bikeType, detail: { step: state.step } })
+    if (state.step === 'result') {
+      trackEvent('config_complete', {
+        bikeType: state.bikeType,
+        detail: {
+          frame: frame?.name,
+          frameId: frame?.id,
+          groupset: groupset?.name,
+          groupsetId: groupset?.id,
+          wheels: wheels?.name,
+          wheelsId: wheels?.id,
+        },
+      })
+    }
+    // Nur auf Schrittwechsel reagieren – die Teile stehen beim Erreichen des Schritts fest.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.step])
+
   const canGoNext = useMemo(() => {
     switch (state.step) {
       case 'biketype':
@@ -228,7 +253,10 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
         return { ...s, step: prev }
       }),
     goToStep: (step) => setState((s) => ({ ...s, step })),
-    reset: () => setState(initialState),
+    reset: () => {
+      reachedSteps.current.clear()
+      setState(initialState)
+    },
   }
 
   return <ConfiguratorContext.Provider value={value}>{children}</ConfiguratorContext.Provider>

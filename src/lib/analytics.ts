@@ -88,3 +88,52 @@ export function trackPageView(path: string) {
       if (error) console.warn('Seitenaufruf konnte nicht gezählt werden.', error.message)
     })
 }
+
+/**
+ * Nutzungsereignisse (Tabelle `events`): Händler-Klicks, Konfigurator-Schritte,
+ * abgeschlossene Konfigurationen, PDF-Downloads, Video-Starts. Gespeichert werden nur
+ * Produkt-IDs/-Namen und der Bike-Typ – nie Budget, Körpermaße, IP-Adresse oder
+ * Besucher-ID. Die Sitzungs-ID kommt wie bei den Seitenaufrufen nur mit Einwilligung dazu.
+ */
+export type EventName =
+  | 'config_step'
+  | 'config_complete'
+  | 'outbound_click'
+  | 'pdf_export'
+  | 'tools_pdf_export'
+  | 'video_play'
+
+export interface EventData {
+  itemId?: string
+  itemName?: string
+  /** Wo es passiert ist, z. B. 'result', 'shop', 'tutorial', 'tools' */
+  source?: string
+  bikeType?: string | null
+  detail?: Record<string, string | number | null | undefined>
+}
+
+const clip = (value: string | null | undefined, max: number) => (value ? value.slice(0, max) : null)
+
+export function trackEvent(name: EventName, data: EventData = {}) {
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) return
+  const consented = getConsent() === 'granted'
+  void supabase
+    .from('events')
+    .insert({
+      name,
+      item_id: clip(data.itemId, 120),
+      item_name: clip(data.itemName, 200),
+      source: clip(data.source, 40),
+      bike_type: clip(data.bikeType, 30),
+      detail: data.detail ?? null,
+      session_id: consented ? persistentId('session', SESSION_KEY) : null,
+    })
+    .then(({ error }) => {
+      if (error) console.warn('Ereignis konnte nicht gezählt werden.', error.message)
+    })
+}
+
+/** Klick auf einen Händler-Link. */
+export function trackOutbound(itemId: string | undefined, itemName: string | undefined, source: string) {
+  trackEvent('outbound_click', { itemId: itemId ?? itemName, itemName, source })
+}

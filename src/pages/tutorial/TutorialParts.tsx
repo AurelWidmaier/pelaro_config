@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ASSET_BASE } from '../../config/assets'
+import { trackEvent, trackOutbound } from '../../lib/analytics'
 import { TOOLS } from '../../config/tools'
 import type { TutorialBlock, TutorialSection, TutorialVideo } from '../../content/tutorial'
 import { glossifyText, planGlossary } from '../../utils/glossify'
@@ -18,7 +19,7 @@ function toolLinks(text: string, glossify: (text: string) => ReactNode): ReactNo
       const label = parts[i + 1]
       out.push(
         tool?.url ? (
-          <a key={i} className={styles.toolLink} href={tool.url} target="_blank" rel="noopener noreferrer sponsored" title={`${tool.name} beim Händler ansehen (Affiliate-Link)`}>
+          <a key={i} className={styles.toolLink} href={tool.url} target="_blank" rel="noopener noreferrer sponsored" title={`${tool.name} beim Händler ansehen (Affiliate-Link)`} onClick={() => trackOutbound(tool.id, tool.name, 'tutorial')}>
             {label}
             <sup aria-hidden="true">*</sup>
           </a>
@@ -306,7 +307,10 @@ function VideoCard({ video }: { video: PlayableVideo }) {
             allowFullScreen
           />
         ) : (
-          <button type="button" className={styles.preview} onClick={() => setPlaying(true)} aria-label={`Video abspielen: ${video.title}`}>
+          <button type="button" className={styles.preview} onClick={() => {
+              setPlaying(true)
+              trackEvent('video_play', { itemId: video.youtubeId, itemName: video.title })
+            }} aria-label={`Video abspielen: ${video.title}`}>
             <img
               className={styles.previewImg}
               src={`${ASSET_BASE}/videos/${video.youtubeId}.webp`}

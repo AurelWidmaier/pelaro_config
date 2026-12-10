@@ -360,3 +360,7 @@
   transform: translate(-50%, calc(-100% - 10px));
   box-shadow: var(--shadow-card);
 }
+
+.table + .table {
+  margin-top: 18px;
+}

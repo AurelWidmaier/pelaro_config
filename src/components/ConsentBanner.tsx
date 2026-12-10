@@ -27,10 +27,11 @@ export function ConsentBanner() {
   return (
     <div className={styles.banner} role="dialog" aria-label="Einwilligung Statistik">
       <p className={styles.text}>
-        Wir zählen Besuche, um die Seite zu verbessern. Mit deiner Zustimmung speichern wir dafür eine zufällige
-        Besucher-ID in deinem Browser – ohne Namen und ohne Werbung. Gespeichert wird bei unserem Hoster Supabase, nicht
-        bei Werbe- oder Analysefirmen. Du kannst deine Wahl jederzeit über „Cookie-Einstellungen“ unten auf der Seite
-        ändern. Mehr dazu in der <Link to="/datenschutz">Datenschutzerklärung</Link>.
+        Wir zählen anonym Besuche und Klicks, etwa welche Produkte angeklickt und wie viele Konfigurationen
+        abgeschlossen werden – ohne IP-Adresse, ohne Namen, ohne Werbung. Mit deiner Zustimmung speichern wir dafür
+        zusätzlich eine zufällige Besucher-ID in deinem Browser, damit wir wiederkehrende Besucher erkennen. Gespeichert
+        wird bei unserem Hoster Supabase, nicht bei Werbe- oder Analysefirmen. Du kannst deine Wahl jederzeit über
+        „Cookie-Einstellungen“ unten auf der Seite ändern. Mehr dazu in der <Link to="/datenschutz">Datenschutzerklärung</Link>.
       </p>
       {current && (
         <p className={styles.current}>

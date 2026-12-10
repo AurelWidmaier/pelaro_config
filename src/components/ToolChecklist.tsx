@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { toolImage, type Tool, type ToolList } from '../config/tools'
 import { exportToolsPdf } from '../utils/exportToolsPdf'
 import { formatPrice } from '../utils/format'
+import { trackEvent, trackOutbound } from '../lib/analytics'
 import styles from './ToolChecklist.module.css'
 
 interface ToolChecklistProps {
@@ -30,7 +31,12 @@ function ToolItem({ tool, reason }: { tool: Tool; reason?: string }) {
         )}
       </div>
       {tool.url ? (
-        <a className={styles.itemLink} href={tool.url} target="_blank" rel="noopener noreferrer sponsored">
+        <a className={styles.itemLink} href={tool.url}
+          target="_blank"
+          rel="noopener noreferrer sponsored"
+          title={`${tool.name} beim Händler ansehen (Affiliate-Link)`}
+          onClick={() => trackOutbound(tool.id, tool.name, 'tools')}
+        >
           Ansehen ↗
         </a>
       ) : (
@@ -48,6 +54,7 @@ export function ToolChecklist({ list, bikeName }: ToolChecklistProps) {
 
   async function download() {
     setExporting(true)
+    trackEvent('tools_pdf_export', { itemName: bikeName })
     try {
       await exportToolsPdf({ bikeName, list })
     } finally {
@@ -102,6 +109,10 @@ export function ToolChecklist({ list, bikeName }: ToolChecklistProps) {
                   <ToolItem key={tool.id} tool={tool} />
                 ))}
               </ul>
+              <p className={styles.affiliate}>
+                Die Links sind Affiliate-Links: Kaufst du darüber ein, erhalten wir eine kleine Provision. Für dich
+                ändert sich der Preis nicht.
+              </p>
               <div className={styles.actions}>
                 <button type="button" className="btn btn-primary" onClick={download} disabled={exporting}>
                   {exporting ? 'PDF wird erstellt …' : 'Werkzeugliste als PDF'}

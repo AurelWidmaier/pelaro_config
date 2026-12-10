@@ -15,14 +15,14 @@ export function Datenschutz() {
       <p>
         Hier erfährst du, welche Daten beim Besuch von Pelaro verarbeitet werden, wozu und welche Rechte du hast. Kurz
         gesagt: Wir brauchen keine Anmeldung, setzen keine Werbe- oder Tracking-Cookies und zählen Besuche nur auf
-        unserem eigenen Server.
+        unserem eigenen Server – ohne IP-Adresse und ohne dich wiederzuerkennen, solange du nicht zustimmst.
       </p>
 
       <ul className={styles.toc}>
         <li><a href="#verantwortlicher">Verantwortlicher</a></li>
         <li><a href="#hosting">Hosting und Server-Logfiles</a></li>
         <li><a href="#bilder">Produktbilder (GitHub Pages)</a></li>
-        <li><a href="#statistik">Besuchsstatistik und Einwilligung</a></li>
+        <li><a href="#statistik">Besuchs- und Nutzungsstatistik, Einwilligung</a></li>
         <li><a href="#konfigurator">Konfigurator und PDF-Export</a></li>
         <li><a href="#youtube">YouTube-Videos</a></li>
         <li><a href="#affiliate">Affiliate-Links und Händler</a></li>
@@ -75,20 +75,31 @@ export function Datenschutz() {
         .
       </p>
 
-      <h2 id="statistik">4. Besuchsstatistik und Einwilligung</h2>
+      <h2 id="statistik">4. Besuchs- und Nutzungsstatistik, Einwilligung</h2>
       <h3>Ohne Einwilligung</h3>
       <p>
         Wir zählen jeden Seitenaufruf in unserer eigenen Datenbank bei Supabase. Gespeichert werden nur: die aufgerufene
         Seite, der Zeitpunkt, ob es der erste Aufruf des Besuchs war, und bei diesem ersten Aufruf die Domain der Seite,
-        von der du gekommen bist (z. B. „google.com“ – ohne Pfad und Suchbegriffe). Dabei wird weder deine IP-Adresse
-        noch eine Kennung gespeichert, ein Aufruf lässt sich also keiner Person zuordnen. Rechtsgrundlage ist unser
-        berechtigtes Interesse, zu verstehen, welche Inhalte genutzt werden (Art. 6 Abs. 1 lit. f DSGVO).
+        von der du gekommen bist (z. B. „google.com“ – ohne Pfad und Suchbegriffe).
       </p>
+      <p>
+        Außerdem zählen wir, wie die Seite genutzt wird: welchen Schritt des Konfigurators du erreichst, welches Bike du
+        am Ende zusammengestellt hast (Bike-Typ, Rahmen, Schaltgruppe, Laufräder), welche Händler-Links du anklickst,
+        ob du eine PDF-Liste herunterlädst und welche Tutorial-Videos du startest. Gespeichert werden dabei nur der
+        Name des Ereignisses, das betroffene Produkt oder Video, die Stelle auf der Seite und der Zeitpunkt. Dein Budget,
+        deine Körpermaße und andere Eingaben werden nie übertragen.
+      </p>
+      <p>
+        Dabei wird weder deine IP-Adresse noch eine Kennung gespeichert, ein Aufruf oder Klick lässt sich also keiner
+        Person zuordnen. Rechtsgrundlage ist unser berechtigtes Interesse, zu verstehen, welche Inhalte und Produkte
+        genutzt werden, um das Angebot zu verbessern (Art. 6 Abs. 1 lit. f DSGVO). Auf deinem Gerät wird dafür nichts
+        gespeichert oder ausgelesen.      </p>
       <h3>Mit Einwilligung</h3>
       <p>
         Wenn du im Banner auf „Einverstanden“ klickst, speichern wir zusätzlich eine zufällig erzeugte Besucher-ID im
         lokalen Speicher deines Browsers (localStorage) und eine Sitzungs-ID, die beim Schließen des Browsers gelöscht
-        wird (sessionStorage). Damit können wir Besuche und wiederkehrende Besucher zählen. Die IDs enthalten keine
+        wird (sessionStorage). Damit können wir Besuche und wiederkehrende Besucher zählen und Klicks einem Besuch
+        zuordnen, etwa um zu sehen, wie viele Besuche eine Konfiguration abschließen. Die IDs enthalten keine
         Informationen über dich und werden nicht mit anderen Daten zusammengeführt. Rechtsgrundlage ist deine
         Einwilligung (§ 25 Abs. 1 TDDDG, Art. 6 Abs. 1 lit. a DSGVO).
       </p>
@@ -110,9 +121,10 @@ export function Datenschutz() {
 
       <h2 id="konfigurator">5. Konfigurator und PDF-Export</h2>
       <p>
-        Deine Angaben im Konfigurator – Budget, Körpergröße, Schrittlänge und die gewählten Teile – werden nur in deinem
-        Browser verarbeitet und nicht an uns übertragen. Auch die PDF-Teileliste und die Werkzeugliste werden direkt in
-        deinem Browser erzeugt. Beim Schließen der Seite sind diese Angaben weg.
+        Deine Angaben im Konfigurator – Budget, Körpergröße und Schrittlänge – werden nur in deinem Browser verarbeitet
+        und nicht an uns übertragen. Von den gewählten Teilen erfassen wir nur anonym, wie oft sie gewählt werden (siehe
+        Abschnitt 4). Die PDF-Teileliste und die Werkzeugliste werden direkt in deinem Browser erzeugt. Beim Schließen der
+        Seite sind deine Angaben weg.
       </p>
 
       <h2 id="youtube">6. YouTube-Videos</h2>
@@ -134,7 +146,8 @@ export function Datenschutz() {
       <p>
         Links zu Händlern sind teilweise Affiliate-Links, vor allem zum Partnerprogramm von AliExpress. Solange du einen
         Link nicht anklickst, werden keine Daten an den Händler übertragen. Klickst du darauf, wechselst du auf die Seite
-        des Händlers; ab dann gilt dessen Datenschutzerklärung. Der Händler kann dabei Cookies setzen, um zu erkennen,
+        des Händlers; ab dann gilt dessen Datenschutzerklärung. Dass ein Link angeklickt wurde, zählen wir anonym (siehe
+        Abschnitt 4). Der Händler kann dabei Cookies setzen, um zu erkennen,
         dass du über unseren Link gekommen bist, und uns eine Provision zuzuordnen. Wir selbst erhalten vom Händler keine
         personenbezogenen Daten, sondern nur zusammengefasste Angaben über vermittelte Käufe. Rechtsgrundlage ist unser
         berechtigtes Interesse an der Finanzierung dieses kostenlosen Angebots (Art. 6 Abs. 1 lit. f DSGVO).

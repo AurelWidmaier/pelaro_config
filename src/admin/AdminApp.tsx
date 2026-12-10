@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { LoginForm } from './LoginForm'
 import { Dashboard } from './Dashboard'
+import { UsagePage } from './UsagePage'
 import { ProductsPage } from './ProductsPage'
 import { ProductEditor } from './ProductEditor'
 import { StandardPartsPage } from './StandardPartsPage'
@@ -11,7 +12,7 @@ import styles from './Admin.module.css'
 
 type AdminState = 'loading' | 'signed-out' | 'forbidden' | 'admin'
 
-/** Admin-Bereich unter /admin: Login, Statistik, Produkte, Standardteile. */
+/** Admin-Bereich unter /admin: Login, Statistik, Nutzung, Produkte, Standardteile. */
 export default function AdminApp() {
   const [session, setSession] = useState<Session | null>(null)
   const [state, setState] = useState<AdminState>('loading')
@@ -70,6 +71,9 @@ export default function AdminApp() {
             <NavLink to="/admin" end className={navClass}>
               Übersicht
             </NavLink>
+            <NavLink to="/admin/nutzung" className={navClass}>
+              Nutzung
+            </NavLink>
             <NavLink to="/admin/produkte" className={navClass}>
               Produkte
             </NavLink>
@@ -91,6 +95,7 @@ export default function AdminApp() {
       <main className={`container ${styles.main}`}>
         <Routes>
           <Route index element={<Dashboard />} />
+          <Route path="nutzung" element={<UsagePage />} />
           <Route path="produkte" element={<ProductsPage />} />
           <Route path="produkte/neu" element={<ProductEditor />} />
           <Route path="produkte/:id" element={<ProductEditor />} />
