@@ -72,6 +72,7 @@ async function remoteEtags() {
     const args = ['r2', 'buckets', 'objects', 'list', '--bucket-name', BUCKET, '--per-page', '1000']
     if (cursor) args.push('--cursor', cursor)
     const { stdout } = await cf(args)
+    if (process.env.CI && !cursor) console.log('Bucket-Liste (Anfang):', stdout.slice(0, 200).replace(/\s+/g, ' '))
     const res = JSON.parse(stdout)
     if (!Array.isArray(res) && !res.objects && !res.result) throw new Error(`Unerwartete Antwort: ${stdout.slice(0, 300)}`)
     const items = Array.isArray(res) ? res : (res.objects ?? res.result ?? [])
@@ -108,7 +109,9 @@ async function upload(f) {
     console.log(`✓ ${key}`)
   } catch (e) {
     failed++
-    console.error(`✗ ${key}: ${(e.stderr || e.message).split('\n')[0]}`)
+    // Beim ersten Fehler alles ausgeben, danach nur noch den Dateinamen
+    if (failed === 1) console.error(`✗ ${key}\n--- stderr ---\n${e.stderr}\n--- stdout ---\n${e.stdout}\n--- ${e.message}`)
+    else console.error(`✗ ${key}`)
   }
 }
 
