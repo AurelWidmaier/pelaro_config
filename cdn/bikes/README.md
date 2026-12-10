@@ -97,3 +97,10 @@ Kontrolle: Kurbel und Schaltwerk rechts, Kette sauber über Blatt und Kassette,
 Bremsscheiben vorne und hinten, keine Schrift oder Wasserzeichen.
 
 **Echte Fotos (`real/`) nie mit KI erzeugen** – die Seite zeigt sie als „in echt“.
+
+## Lokal testen
+
+`npm run dev:local` startet die App mit den Bildern direkt aus `cdn/` – auch
+solchen, die noch nicht gepusht sind. Der Dev-Server erzeugt die
+`manifest.json`-Dateien dabei selbst. (`npm run dev` nimmt die Bilder von
+GitHub Pages.)
