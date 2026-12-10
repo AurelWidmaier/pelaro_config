@@ -81,6 +81,13 @@ const lamedaProduct = (handle: string) => `https://www.lameda.cc/products/${hand
 
 export const SHOP_CATEGORIES: ShopCategory[] = [
   {
+    id: 'werkzeug',
+    label: 'Werkzeug',
+    intro:
+      'Alles für den Aufbau – Spezialwerkzeug zeigt dir dein Konfigurations-Ergebnis.',
+    sections: [],
+  },
+  {
     id: 'teile',
     label: 'Teile',
     intro:
@@ -391,13 +398,6 @@ export const SHOP_CATEGORIES: ShopCategory[] = [
         ],
       },
     ],
-  },
-  {
-    id: 'werkzeug',
-    label: 'Werkzeug',
-    intro:
-      'Alles für den Aufbau – Spezialwerkzeug zeigt dir dein Konfigurations-Ergebnis.',
-    sections: [],
   },
   {
     id: 'elektronik',
