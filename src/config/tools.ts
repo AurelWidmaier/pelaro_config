@@ -10,6 +10,8 @@ import type { CatalogFrame, CatalogGroupset, CatalogWheelset } from './parts'
 export interface Tool {
   id: string
   name: string
+  /** Kürzerer Name für die Shop-Kachel; der volle Name bleibt für die Suche */
+  shortName?: string
   /** Wofür man es braucht – kurz und einsteigerfreundlich. */
   description: string
   /** Dateiname in cdn/tools/ */
@@ -39,6 +41,7 @@ export const TOOLS: Tool[] = [
   {
     id: 'werkzeugkoffer',
     name: 'Fahrrad-Werkzeugkoffer (44 Teile)',
+    shortName: 'Werkzeugkoffer 44 Teile',
     description:
       'Grundausstattung mit Kettennieter, Innensechskant 1,5–8 mm (8 mm für DUB-Kurbeln), Reifenhebern, Kassetten-Nuss, Speichen- und Maulschlüsseln.',
     image: 'werkzeugkoffer.webp',
@@ -50,6 +53,7 @@ export const TOOLS: Tool[] = [
   {
     id: 'inbus-set',
     name: 'Bit-Set mit T-Griff (Innensechskant + Torx)',
+    shortName: 'Bit-Set mit T-Griff',
     description: 'Für Vorbau, Sattel, Bremsen und Steckachsen – die Bits passen auch auf den Drehmomentschlüssel.',
     image: 'inbus-set.webp',
     url: `${ALI}_c3LlwjaD`,
@@ -60,6 +64,7 @@ export const TOOLS: Tool[] = [
   {
     id: 'drehmoment-set',
     name: 'Drehmomentschlüssel-Set 5–25 / 5–60 / 20–220 Nm',
+    shortName: 'Drehmomentschlüssel-Set',
     description:
       'Pflicht bei Carbon: 5–25 Nm für Vorbau, Lenker und Sattelstütze, 5–60 Nm für Innenlager, Kassette und Center-Lock-Scheiben.',
     image: 'drehmoment-set.webp',
@@ -71,6 +76,7 @@ export const TOOLS: Tool[] = [
   {
     id: 'innenlager-bsa24',
     name: 'Innenlager-Schlüssel 44 mm / 16 Zähne',
+    shortName: 'Innenlager-Schlüssel 44 mm',
     description: 'Für BSA-Innenlager mit 24-mm-Achse (Shimano Hollowtech II, SENICX BSA-24 aus dem ER7-Set).',
     image: 'innenlager-bsa24.webp',
     url: `${ALI}_c3XRe4t3`,
@@ -81,6 +87,7 @@ export const TOOLS: Tool[] = [
   {
     id: 'innenlager-dub',
     name: 'Innenlager-Schlüssel 46 mm / 24 Zähne (BSA-DUB)',
+    shortName: 'Innenlager-Schlüssel 46 mm',
     description: 'Für BSA-DUB-Innenlager mit 29-mm-Achse, wie sie bei LTWOO R9 und GRT12 (ZRACE) im Set liegen.',
     image: 'innenlager-dub.webp',
     url: `${ALI}_c3XRe4t3`,
@@ -91,6 +98,7 @@ export const TOOLS: Tool[] = [
   {
     id: 'innenlager-t47',
     name: 'T47-Innenlager-Aufsatz (MUQZI)',
+    shortName: 'T47-Innenlager-Aufsatz',
     description:
       'Aufsatz für Knarre oder Drehmomentschlüssel. Die Größe hängt vom Innenlager ab (49 mm/12 Zähne, 50 oder 52 mm/16 Zähne) – im Zweifel das Set mit allen Größen.',
     image: 'innenlager-t47.webp',
@@ -102,6 +110,7 @@ export const TOOLS: Tool[] = [
   {
     id: 'kurbel-kappe',
     name: 'Kurbelkappen-Werkzeug (Hollowtech II)',
+    shortName: 'Kurbelkappen-Werkzeug',
     description: 'Stellt bei 24-mm-Kurbeln das Lagerspiel über die Kunststoffkappe ein.',
     image: 'kurbel-kappe.webp',
     url: `${ALI}_c3T67sXr`,
@@ -112,6 +121,7 @@ export const TOOLS: Tool[] = [
   {
     id: 'kassetten-werkzeug',
     name: 'Kassetten-Werkzeug + Kettenpeitsche',
+    shortName: 'Kassetten-Werkzeug',
     description:
       'Zieht den Verschlussring der Kassette und der Center-Lock-Bremsscheiben fest (Shimano HG). Die Kettenpeitsche hält die Kassette beim Abnehmen.',
     image: 'kassetten-werkzeug.webp',
@@ -133,6 +143,7 @@ export const TOOLS: Tool[] = [
   {
     id: 'entlueftungs-kit',
     name: 'Entlüftungs-Kit für hydraulische Bremsen',
+    shortName: 'Bremsen-Entlüftungskit',
     description: 'Nach dem Kürzen der Bremsleitungen müssen die Bremsen entlüftet werden – mit Trichter, Spritzen und Adaptern.',
     image: 'entlueftungs-kit.webp',
     url: `${ALI}_c3udX5Ul`,
@@ -163,6 +174,7 @@ export const TOOLS: Tool[] = [
   {
     id: 'einpresswerkzeug',
     name: 'Einpresswerkzeug für Stützhülse + Olive',
+    shortName: 'Einpresswerkzeug Olive',
     description: 'Presst nach dem Kürzen die Stützhülse (Nadel) in die Bremsleitung, damit Olive und Anschluss dicht sitzen.',
     image: 'einpresswerkzeug.webp',
     url: `${ALI}_c3sH0Djb`,
@@ -173,6 +185,7 @@ export const TOOLS: Tool[] = [
   {
     id: 'zugschneider',
     name: 'Seilzug- und Hüllenschneider',
+    shortName: 'Seilzugschneider',
     description: 'Kürzt Schaltzüge und -hüllen der mechanischen Schaltung sauber, ohne sie zu quetschen.',
     image: 'zugschneider.webp',
     url: `${ALI}_c4UcsYs1`,
@@ -183,6 +196,7 @@ export const TOOLS: Tool[] = [
   {
     id: 'innenverlegung',
     name: 'Werkzeug für innenverlegte Leitungen (Magnet-Set)',
+    shortName: 'Magnet-Set für Leitungen',
     description: 'Fädelt Leitungen und Züge durch den Rahmen – bei voll integrierten Cockpits Gold wert.',
     image: 'innenverlegung.webp',
     url: `${ALI}_c3j6KvNJ`,
@@ -193,6 +207,7 @@ export const TOOLS: Tool[] = [
   {
     id: 'saegefuehrung',
     name: 'Sägeführung für Gabelschaft (Tube Holder)',
+    shortName: 'Sägeführung Gabelschaft',
     description: 'Hält den Carbon-Gabelschaft fest und führt die Säge gerade. Zusammen mit der Bügelsäge kaufen.',
     image: 'saegefuehrung.webp',
     url: `${ALI}_c34Dxskp`,

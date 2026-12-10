@@ -54,7 +54,15 @@ function guidesFor(tool: Tool): { group: TutorialGroup; section: TutorialSection
 }
 
 function toolItem(tool: Tool, section: string): ShopItem {
-  return { ...tool, image: toolImage(tool), category: 'werkzeug', section, guides: guidesFor(tool) }
+  return {
+    ...tool,
+    name: tool.shortName ?? tool.name,
+    tags: tool.shortName ? tool.name : undefined,
+    image: toolImage(tool),
+    category: 'werkzeug',
+    section,
+    guides: guidesFor(tool),
+  }
 }
 
 const TOOL_GROUPS: ItemGroup[] = [
