@@ -68,6 +68,9 @@ export interface ShopCategory {
   promo?: boolean
 }
 
+/** Hinweis bei Velobuild-Rahmen (Konfigurator und Shop), solange die Kooperation vorbereitet wird. */
+export const VELOBUILD_PROMO = 'Bald mit Pelaro-Rabatt: Eine Kooperation mit Velobuild ist in Vorbereitung.'
+
 export const shopImage = (product: ShopProduct) => `${ASSET_BASE}/shop/${product.id}.webp`
 
 const ALI = 'https://s.click.aliexpress.com/e/'

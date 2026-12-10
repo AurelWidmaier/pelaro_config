@@ -14,6 +14,7 @@ import {
 import { TUTORIAL, type TutorialGroup, type TutorialSection } from '../content/tutorial'
 import { formatPrice, SHIPPING_NOTE } from '../utils/format'
 import { buildIndex, highlight, search } from '../lib/search'
+import { VELOBUILD_PROMO } from '../config/shop'
 import { Highlighted, SearchField } from '../components/SearchField'
 import { LamedaBanner } from '../components/LamedaBanner'
 import { BetaNotice } from '../components/BetaNotice'
@@ -246,6 +247,7 @@ export function Shop() {
                     <p className={styles.description}>
                       <Highlighted parts={highlight(item.description, terms)} />
                     </p>
+                    {/velobuild/i.test(`${item.name} ${item.tags ?? ''}`) && <p className={styles.promo}>{VELOBUILD_PROMO}</p>}
                     {open && item.guides.length > 0 && (
                       <p className={styles.guides}>
                         Anleitung:{' '}

@@ -26,9 +26,11 @@ interface OptionCardProps {
   recommended?: boolean
   /** Passt nicht zur übrigen Auswahl – Karte ist nicht wählbar und nennt den Grund. */
   disabledReason?: string
+  /** Kurzer Hinweis auf eine Aktion, z. B. kommender Rabatt beim Händler. */
+  promo?: string
 }
 
-export function OptionCard({ option, selected, onSelect, overBudget, badge, weight, recommended: recommendedProp, disabledReason }: OptionCardProps) {
+export function OptionCard({ option, selected, onSelect, overBudget, badge, weight, recommended: recommendedProp, disabledReason, promo }: OptionCardProps) {
   // Was nicht passt, wird auch nicht empfohlen.
   const recommended = recommendedProp && !disabledReason
   return (
@@ -72,6 +74,7 @@ export function OptionCard({ option, selected, onSelect, overBudget, badge, weig
           </span>
           {overBudget && !recommended && !disabledReason && <span className={styles.warning}>sprengt dein Budget</span>}
         </div>
+        {promo && !disabledReason && <p className={styles.promo}>{promo}</p>}
         {disabledReason && <p className={styles.incompatible}>Passt nicht: {disabledReason}</p>}
       </div>
     </motion.button>

@@ -14,6 +14,7 @@ import { StepShell } from '../StepShell'
 import { FrameSizeAdvisor } from '../../../components/FrameSizeAdvisor'
 import { getFrameSizes } from '../../../config/frameSize'
 import styles from './OptionGrid.module.css'
+import { VELOBUILD_PROMO } from '../../../config/shop'
 
 const MATERIAL_LABEL = { alu: 'Alu', carbon: 'Carbon' } as const
 
@@ -92,6 +93,7 @@ export function FrameStep() {
             onSelect={selectFrame}
             weight={getConfiguredWeight(option, option.id === frameId ? frameVariants : {})}
             overBudget={otherTotal + option.price > budget}
+            promo={/velobuild/i.test(`${option.brand ?? ''} ${option.name}`) ? VELOBUILD_PROMO : undefined}
           />
         ))}
       </div>
