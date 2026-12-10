@@ -8,7 +8,7 @@ import styles from './ConsentBanner.module.css'
  * ersten Besuch und jederzeit wieder über „Cookie-Einstellungen“ im Footer.
  */
 export function ConsentBanner() {
-  const [open, setOpen] = useState(() => getConsent() === null)
+  const [open, setOpen] = useState(() => typeof window !== 'undefined' && getConsent() === null)
 
   useEffect(() => {
     const reopen = () => setOpen(true)

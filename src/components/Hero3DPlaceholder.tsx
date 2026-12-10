@@ -3,8 +3,9 @@ import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'fram
 import { ASSET_BASE } from '../config/assets'
 import styles from './Hero3DPlaceholder.module.css'
 
-/** Freigestelltes Komplettbike für den Hero (cdn/bikes/). */
-const HERO_BIKE = `${ASSET_BASE}/bikes/bxtGravel135_slr_er7.png`
+/** Freigestelltes Komplettbike für den Hero – als WebP (cdn/hero/), PNG aus cdn/bikes/ als Rückfall. */
+const HERO_BIKE = `${ASSET_BASE}/hero/bxtGravel135_slr_er7.webp`
+const HERO_BIKE_FALLBACK = `${ASSET_BASE}/bikes/bxtGravel135_slr_er7.png`
 
 /**
  * Platzhalter für den späteren 3D-Bike-Hero (z. B. via Three.js /
@@ -54,7 +55,11 @@ export function Hero3DPlaceholder() {
           className={styles.bike}
           width={1200}
           height={896}
+          fetchPriority="high"
           draggable={false}
+          onError={(e) => {
+            if (e.currentTarget.src !== HERO_BIKE_FALLBACK) e.currentTarget.src = HERO_BIKE_FALLBACK
+          }}
         />
       </motion.div>
       <div className={styles.groundShadow} />

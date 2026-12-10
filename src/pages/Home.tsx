@@ -4,7 +4,7 @@ import { LamedaBanner } from '../components/LamedaBanner'
 import { RevealOnScroll } from '../components/RevealOnScroll'
 import { Seo } from '../components/Seo'
 import { PAGES, SITE_NAME } from '../seo/pages'
-import { siteUrl } from '../seo/url'
+import { organizationLd, siteUrl } from '../seo/url'
 import styles from './Home.module.css'
 
 const STEPS = [
@@ -45,16 +45,20 @@ const FEATURES = [
   },
 ]
 
-/** Strukturierte Daten (schema.org WebSite) */
+/** Strukturierte Daten (schema.org WebSite und Organization) */
 function homeLd() {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: SITE_NAME,
-    url: siteUrl('/'),
-    description: PAGES.home.description,
-    inLanguage: 'de-DE',
-  }
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: SITE_NAME,
+      url: siteUrl('/'),
+      description: PAGES.home.description,
+      inLanguage: 'de-DE',
+      publisher: organizationLd(),
+    },
+    { '@context': 'https://schema.org', ...organizationLd() },
+  ]
 }
 
 export function Home() {

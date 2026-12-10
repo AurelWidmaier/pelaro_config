@@ -1,12 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { loadCatalog } from '../lib/catalog'
+import { isCatalogLoaded, loadCatalog } from '../lib/catalog'
 
 /** Nach so vielen ms startet der Konfigurator notfalls mit dem eingebauten Katalog. */
 const TIMEOUT_MS = 5000
 
 /** Rendert die Kinder erst, wenn der Katalog aus der Datenbank geladen ist. */
 export function CatalogGate({ children }: { children: ReactNode }) {
-  const [ready, setReady] = useState(false)
+  // Beim Vorrendern ist der Katalog schon geladen – dann gleich den Konfigurator zeigen
+  const [ready, setReady] = useState(isCatalogLoaded)
 
   useEffect(() => {
     let active = true

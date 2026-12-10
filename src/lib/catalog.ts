@@ -25,6 +25,12 @@ export function rowToProduct<T>(row: ProductRow): T {
 }
 
 let loading: Promise<void> | null = null
+let loaded = false
+
+/** Ist der Katalog aus der Datenbank schon da (z. B. beim Vorrendern)? */
+export function isCatalogLoaded(): boolean {
+  return loaded
+}
 
 /**
  * Lädt aktive Produkte und Standardkomponenten aus der Datenbank und ersetzt
@@ -49,6 +55,7 @@ export function loadCatalog(): Promise<void> {
     if (settings.data?.value) {
       applyStandardParts({ ...DEFAULT_STANDARD_PARTS, ...(settings.data.value as Partial<StandardPartsConfig>) })
     }
+    loaded = true
   })().catch((error) => {
     console.warn('Katalog konnte nicht geladen werden – nutze eingebauten Katalog.', error)
   })

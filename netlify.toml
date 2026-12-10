@@ -1,0 +1,53 @@
+# Netlify: Build und Auslieferung von https://pelaro.one
+# Die Produktbilder (cdn/) kommen weiter von GitHub Pages, Daten von Supabase.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Die *.netlify.app-Adresse dauerhaft auf die eigene Domain umleiten (Pfad bleibt erhalten).
+# TODO: "pelaro" durch den tatsächlichen Netlify-Seitennamen ersetzen, falls er anders heißt
+# (Site configuration → Site details → Site name).
+[[redirects]]
+  from = "https://pelaro.netlify.app/*"
+  to = "https://pelaro.one/:splat"
+  status = 301
+  force = true
+
+# www → ohne www (zusätzlich zu Netlifys eigener Weiterleitung auf die Hauptdomain)
+[[redirects]]
+  from = "https://www.pelaro.one/*"
+  to = "https://pelaro.one/:splat"
+  status = 301
+  force = true
+
+# Admin-Bereich: eine App-Hülle für alle Unterseiten (wird nicht indexiert)
+[[redirects]]
+  from = "/admin/*"
+  to = "/admin/index.html"
+  status = 200
+
+# Alle öffentlichen Seiten liegen als eigene, vorgerenderte HTML-Datei in dist/
+# (z. B. dist/tutorial/bremsen/index.html) und laden deshalb auch beim Neuladen
+# direkt. Für alle anderen Adressen liefert Netlify automatisch dist/404.html mit
+# echtem Status 404 aus – deshalb gibt es bewusst keine Catch-all-Regel "/* → /index.html".
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

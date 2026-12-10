@@ -2,26 +2,40 @@ import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, sta
 import { dirname, extname, join, normalize } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
-import { allPages, type PageMeta } from './src/seo/pages.ts'
+import { OG_IMAGE, PAGES, allPages, type PageMeta } from './src/seo/pages.ts'
 
 function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
-/** Titel, Beschreibung, Canonical und Open Graph einer Seite ins HTML schreiben. */
-function withMeta(template: string, page: PageMeta, siteUrl: string): string {
+/** Titel, Beschreibung, Canonical, Open Graph und Twitter-Card einer Seite ins HTML schreiben. */
+function withMeta(template: string, page: PageMeta, siteUrl: string, { noindex = false } = {}): string {
   const title = escapeHtml(page.title)
   const description = escapeHtml(page.description)
   const tags = [
+    `<meta property="og:type" content="${page.type ?? 'website'}" />`,
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,
+    `<meta name="twitter:title" content="${title}" />`,
+    `<meta name="twitter:description" content="${description}" />`,
   ]
   if (siteUrl) {
-    tags.push(`<link rel="canonical" href="${siteUrl}${page.path}" />`, `<meta property="og:url" content="${siteUrl}${page.path}" />`)
+    const image = `${siteUrl}${page.image ?? OG_IMAGE.path}`
+    tags.push(
+      `<meta property="og:image" content="${image}" />`,
+      `<meta property="og:image:width" content="${OG_IMAGE.width}" />`,
+      `<meta property="og:image:height" content="${OG_IMAGE.height}" />`,
+      `<meta property="og:image:alt" content="${escapeHtml(OG_IMAGE.alt)}" />`,
+      `<meta name="twitter:image" content="${image}" />`,
+    )
+    if (!noindex) {
+      tags.push(`<link rel="canonical" href="${siteUrl}${page.path}" />`, `<meta property="og:url" content="${siteUrl}${page.path}" />`)
+    }
   }
   return template
     .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
     .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${description}" />`)
+    .replace(/<meta name="robots" content="[^"]*" \/>/, `<meta name="robots" content="${noindex ? 'noindex, follow' : 'index, follow'}" />`)
     .replace('</head>', `  ${tags.join('\n    ')}\n  </head>`)
 }
 
@@ -34,15 +48,26 @@ function withMeta(template: string, page: PageMeta, siteUrl: string): string {
 function seoPages(): Plugin {
   let outDir = 'dist'
   let siteUrl = ''
+  let skip = false
   return {
     name: 'pelaro-seo-pages',
     apply: 'build',
     configResolved(config) {
+      // Der zweite Build fürs Vorrendern (vite build --ssr) braucht das nicht
+      skip = Boolean(config.build.ssr)
       outDir = config.build.outDir
       siteUrl = (loadEnv(config.mode, process.cwd(), 'VITE_').VITE_SITE_URL ?? '').replace(/\/$/, '')
     },
     closeBundle() {
+      if (skip) return
       const template = readFileSync(join(outDir, 'index.html'), 'utf-8')
+      // Leere App-Hülle für den Admin-Bereich (Netlify leitet /admin/* hierher) und die 404-Seite
+      mkdirSync(join(outDir, 'admin'), { recursive: true })
+      writeFileSync(
+        join(outDir, 'admin', 'index.html'),
+        withMeta(template, { path: '/admin', title: 'Pelaro Admin', description: 'Verwaltung' }, siteUrl, { noindex: true }),
+      )
+      writeFileSync(join(outDir, '404.html'), withMeta(template, PAGES.notFound, siteUrl, { noindex: true }))
       const pages = allPages()
       for (const page of pages) {
         const file = join(outDir, page.path, 'index.html')

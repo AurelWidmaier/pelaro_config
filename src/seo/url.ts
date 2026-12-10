@@ -17,3 +17,13 @@ export function breadcrumbLd(items: { name: string; path: string }[]) {
     })),
   }
 }
+
+/** Pelaro als Organisation (schema.org) – Herausgeber aller Seiten. */
+export function organizationLd() {
+  return {
+    '@type': 'Organization',
+    name: 'Pelaro',
+    url: siteUrl('/'),
+    logo: siteUrl('/logo.png'),
+  }
+}

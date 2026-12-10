@@ -1,6 +1,6 @@
 /**
  * Angaben für Impressum und Datenschutzerklärung – an einer Stelle gepflegt.
- * Vor dem Livegang `webHost` eintragen.
+ * Hoster der Website: Netlify (siehe netlify.toml).
  */
 export const LEGAL = {
   name: 'Aurel Widmaier',
@@ -20,9 +20,9 @@ export const LEGAL = {
   supabaseRegion: 'Irland (EU)',
   /**
    * Wo die Website selbst ausgeliefert wird (Hoster, z. B. „Netlify Inc., USA“).
-   * TODO vor dem Livegang eintragen – solange leer, nennt die Datenschutzerklärung nur Supabase.
+   * Solange leer, nennt die Datenschutzerklärung nur Supabase.
    */
-  webHost: '',
+  webHost: 'Netlify, Inc. (USA)',
   /** Löschfrist der Besuchsstatistik in Monaten. */
   statsRetentionMonths: 14,
   /** Stand der Datenschutzerklärung */

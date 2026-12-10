@@ -11,7 +11,41 @@ export interface PageMeta {
   path: string
   title: string
   description: string
+  /** Open-Graph-Typ, Standard „website“. */
+  type?: 'website' | 'article'
+  /** Vorschaubild (Pfad), Standard OG_IMAGE. */
+  image?: string
 }
+
+/** Vorschaubild für Social Media und Messenger (liegt in public/). */
+export const OG_IMAGE = { path: '/og-image.png', width: 1200, height: 630, alt: 'Pelaro – Rennrad & Gravelbike selbst konfigurieren' }
+
+/** Ratgeber-Artikel: Reihenfolge = Reihenfolge auf der Übersicht. */
+export const RATGEBER = {
+  rennrad1000: {
+    path: '/ratgeber/rennrad-selber-bauen-bis-1000-euro',
+    title: 'Rennrad selber bauen bis 1.000 Euro: Was geht wirklich? | Pelaro',
+    description:
+      'Was kostet ein selbst gebautes Rennrad mit Carbonrahmen? Die günstigsten Kombinationen aus unserem Teilekatalog – mit allen Teilen, Preisen und worauf du achten musst.',
+    type: 'article',
+  },
+  gravelTeileliste: {
+    path: '/ratgeber/gravelbike-teileliste-einsteiger',
+    title: 'Gravelbike selbst aufbauen: Teileliste für Einsteiger | Pelaro',
+    description:
+      'Welche Teile brauchst du für ein Gravelbike? Komplette Teileliste vom Rahmen bis zum Schlauch – mit den Teilen aus unserem Katalog und was beim Kauf zu beachten ist.',
+    type: 'article',
+  },
+  schaltgruppen: {
+    path: '/ratgeber/guenstige-schaltgruppen-rennrad',
+    title: 'Günstige Schaltgruppen fürs Rennrad im Überblick | Pelaro',
+    description:
+      'Mechanisch oder elektronisch, 2×11 oder 2×12? Die günstigen Schaltgruppen aus unserem Katalog im Vergleich – Lieferumfang, Gewicht und Preis.',
+    type: 'article',
+  },
+} satisfies Record<string, PageMeta>
+
+export type RatgeberId = keyof typeof RATGEBER
 
 export function tutorialGroupPath(group: TutorialGroup): string {
   return `/tutorial/${group.id}`
@@ -47,6 +81,17 @@ export const PAGES = {
     title: 'Impressum | Pelaro',
     description: 'Impressum von Pelaro – Anbieter, Kontakt und rechtliche Hinweise.',
   },
+  ratgeber: {
+    path: '/ratgeber',
+    title: 'Ratgeber: Rennrad & Gravelbike selbst aufbauen | Pelaro',
+    description:
+      'Teilelisten, Budgets und Schaltgruppen im Überblick: Ratgeber zum Selbstaufbau von Rennrad und Gravelbike – mit den Teilen aus dem Pelaro-Konfigurator.',
+  },
+  notFound: {
+    path: '/404',
+    title: 'Seite nicht gefunden | Pelaro',
+    description: 'Diese Seite gibt es nicht (mehr). Zum Konfigurator, zu den Tutorials oder zum Ratgeber geht es hier weiter.',
+  },
   datenschutz: {
     path: '/datenschutz',
     title: 'Datenschutzerklärung | Pelaro',
@@ -69,6 +114,8 @@ export function allPages(): PageMeta[] {
     PAGES.configurator,
     PAGES.tutorial,
     ...TUTORIAL.map(tutorialGroupMeta),
+    PAGES.ratgeber,
+    ...Object.values(RATGEBER),
     PAGES.shop,
     PAGES.impressum,
     PAGES.datenschutz,

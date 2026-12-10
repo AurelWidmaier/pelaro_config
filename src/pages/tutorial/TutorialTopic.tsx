@@ -1,4 +1,5 @@
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
+import { NotFound } from '../NotFound'
 import { PublicAnswers } from '../../components/PublicAnswers'
 import { QuestionBox } from '../../components/QuestionBox'
 import { RevealOnScroll } from '../../components/RevealOnScroll'
@@ -19,7 +20,7 @@ function plain(text: string): string {
 export function TutorialTopic() {
   const { groupId } = useParams()
   const index = TUTORIAL.findIndex((g) => g.id === groupId)
-  if (index < 0) return <Navigate to="/tutorial" replace />
+  if (index < 0) return <NotFound />
 
   const group = TUTORIAL[index]
   const meta = tutorialGroupMeta(group)

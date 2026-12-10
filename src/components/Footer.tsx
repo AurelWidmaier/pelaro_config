@@ -15,6 +15,7 @@ export function Footer() {
           dich ändert sich der Preis nicht. Alle Preise ohne Gewähr.
         </p>
         <nav className={styles.links} aria-label="Rechtliches">
+          <Link to="/ratgeber">Ratgeber</Link>
           <Link to="/impressum">Impressum</Link>
           <Link to="/datenschutz">Datenschutz</Link>
           <button type="button" className={styles.linkButton} onClick={openConsentSettings}>

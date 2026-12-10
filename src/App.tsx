@@ -11,6 +11,12 @@ import { Shop } from './pages/Shop'
 import { Impressum } from './pages/legal/Impressum'
 import { Datenschutz } from './pages/legal/Datenschutz'
 import { ConfiguratorPage } from './pages/Configurator/ConfiguratorPage'
+import { NotFound } from './pages/NotFound'
+import { RatgeberOverview } from './pages/ratgeber/RatgeberOverview'
+import { Rennrad1000 } from './pages/ratgeber/Rennrad1000'
+import { GravelTeileliste } from './pages/ratgeber/GravelTeileliste'
+import { Schaltgruppen } from './pages/ratgeber/Schaltgruppen'
+import { RATGEBER } from './seo/pages'
 import { ConfiguratorProvider } from './context/ConfiguratorContext'
 import { trackPageView } from './lib/analytics'
 
@@ -48,6 +54,10 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/tutorial" element={<TutorialOverview />} />
           <Route path="/tutorial/:groupId" element={<TutorialTopic />} />
+          <Route path="/ratgeber" element={<RatgeberOverview />} />
+          <Route path={RATGEBER.rennrad1000.path} element={<Rennrad1000 />} />
+          <Route path={RATGEBER.gravelTeileliste.path} element={<GravelTeileliste />} />
+          <Route path={RATGEBER.schaltgruppen.path} element={<Schaltgruppen />} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/impressum" element={<Impressum />} />
           <Route path="/datenschutz" element={<Datenschutz />} />
@@ -61,6 +71,7 @@ function App() {
               </CatalogGate>
             }
           />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />
