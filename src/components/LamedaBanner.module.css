@@ -43,6 +43,11 @@
   max-width: 22ch;
 }
 
+.percent {
+  color: var(--color-accent-soft);
+  white-space: nowrap;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

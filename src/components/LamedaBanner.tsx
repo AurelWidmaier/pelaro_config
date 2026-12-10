@@ -26,7 +26,9 @@ export function LamedaBanner({ source, compact = false }: { source: string; comp
       <div className={styles.text}>
         <span className={styles.ad}>Anzeige</span>
         <p className={styles.brand}>{LAMEDA_PROMO.brand} Radbekleidung</p>
-        <h2 className={styles.headline}>Trikots, Jacken &amp; Thermohosen – mit unserem Code günstiger.</h2>
+        <h2 className={styles.headline}>
+          <span className={styles.percent}>{LAMEDA_PROMO.percent} %</span> auf Trikots, Jacken &amp; Thermohosen
+        </h2>
         <div className={styles.actions}>
           <button type="button" className={styles.code} onClick={copyCode} aria-live="polite">
             <span className={styles.codeValue}>{LAMEDA_PROMO.code}</span>

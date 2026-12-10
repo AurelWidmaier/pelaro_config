@@ -73,6 +73,12 @@ export const shopImage = (product: ShopProduct) => `${ASSET_BASE}/shop/${product
 const ALI = 'https://s.click.aliexpress.com/e/'
 const COLLABS = 'https://collabs.shop/'
 
+/**
+ * LAMEDA-Produkte ohne eigenen Collabs-Link: Produktseite mit der Partner-ID,
+ * auf die auch lameda.cc/PELARO15 weiterleitet (dt_id).
+ */
+const lamedaProduct = (handle: string) => `https://www.lameda.cc/products/${handle}?dt_id=3644132`
+
 export const SHOP_CATEGORIES: ShopCategory[] = [
   {
     id: 'teile',
@@ -500,35 +506,76 @@ export const SHOP_CATEGORIES: ShopCategory[] = [
         title: 'Trikots & Jacken',
         products: [
           {
+            id: 'lameda-baselayer-damen',
+            name: 'LAMEDA Lightweave Unterhemd (Damen)',
+            description: 'Ultraleichtes Funktionsunterhemd mit Mesh – kommt unters Trikot und hält trocken.',
+            url: lamedaProduct('lightweave-women-base-layer-long-sleeve-white'),
+            price: 28.95,
+            tags: 'Baselayer Unterhemd Funktionsshirt Unterwäsche Damen Frauen women langarm',
+          },
+          {
+            id: 'lameda-kurzarmtrikot-herren',
+            name: 'LAMEDA Summit Ride Kurzarmtrikot (Herren)',
+            description: 'Eng geschnittenes Sommertrikot aus recyceltem Garn.',
+            url: lamedaProduct('summit-ride-men-cycling-jersey-cloud'),
+            price: 42.95,
+            tags: 'Trikot Jersey Radtrikot Oberteil kurzarm Sommer Herren Männer men',
+          },
+          {
+            id: 'lameda-kurzarmtrikot-damen',
+            name: 'LAMEDA Basic Kurzarmtrikot (Damen)',
+            description: 'Leichtes Sommertrikot für Frauen mit rutschfestem Saum und Reflektoren.',
+            url: lamedaProduct('basic-level-woman-jersey-2025ssxx483-yellow'),
+            price: 52.95,
+            tags: 'Trikot Jersey Radtrikot Oberteil kurzarm Sommer Damen Frauen women',
+          },
+          {
             id: 'lameda-trikot-ac',
             name: 'LAMEDA A×C Langarmtrikot (Herren)',
             description: 'Leichtes Langarmtrikot für kühle Sommermorgen und die Übergangszeit.',
             url: `${COLLABS}pg5ykn`,
             price: 60.95,
+            tags: 'Trikot Jersey Radtrikot Oberteil langarm Herbst Frühjahr Herren Männer men',
+          },
+          {
+            id: 'lameda-langarmtrikot-damen',
+            name: 'LAMEDA Wind Chaser Langarmtrikot (Damen)',
+            description: 'Langarmtrikot für Frauen, schnell trocknend – für Frühjahr und Herbst.',
+            url: lamedaProduct('wind-chaser-womens-jersey-long-sleeves-cream'),
+            price: 58.95,
+            tags: 'Trikot Jersey Radtrikot Oberteil langarm Herbst Frühjahr Damen Frauen women',
           },
           {
             id: 'lameda-windweste',
             name: 'LAMEDA Pulse Windweste (Herren)',
             description: 'Hält den Oberkörper bei Abfahrten und kühlen Morgen warm, passt gefaltet in die Trikottasche.',
             url: `${COLLABS}nn8cev`,
-            tags: 'Gilet Herbst Frühjahr',
             price: 55.95,
+            tags: 'Weste Windweste Gilet vest ärmellos Herbst Frühjahr Herren men',
           },
           {
             id: 'lameda-windjacke',
             name: 'LAMEDA Breeze Windjacke (Herren)',
             description: 'Leichte Jacke gegen Wind in der Übergangszeit.',
             url: `${COLLABS}w01ttr`,
-            tags: 'Herbst Frühjahr Regen',
             price: 69.95,
+            tags: 'Jacke Windjacke Windbreaker jacket Herbst Frühjahr Regen Herren men',
           },
           {
             id: 'lameda-thermotrikot',
             name: 'LAMEDA Phantom Thermo-Trikot (Herren)',
             description: 'Langarmtrikot mit Fleece-Innenseite für kalte Tage.',
             url: `${COLLABS}0d0vtk`,
-            tags: 'Winter kalt warm',
             price: 79.95,
+            tags: 'Trikot Jersey Radtrikot Oberteil langarm Thermo Fleece Winter kalt warm Herren men',
+          },
+          {
+            id: 'lameda-jacke-herren',
+            name: 'LAMEDA Demeanour Jacke (Herren)',
+            description: 'Winddichte Radjacke für kühle Tage von 0 bis 15 °C.',
+            url: lamedaProduct('demeanour-mens-jacket-green'),
+            price: 65.95,
+            tags: 'Jacke Winterjacke Thermojacke jacket winddicht Winter kalt warm Herren men',
           },
         ],
       },
@@ -542,6 +589,7 @@ export const SHOP_CATEGORIES: ShopCategory[] = [
             description: 'Kurze Trägerhose mit Sitzpolster für die warme Saison.',
             url: `${COLLABS}06lcge`,
             price: 64.95,
+            tags: 'Trägerhose Radhose Hose bib bibs shorts kurz Sitzpolster Polster Sommer Herren Männer men',
           },
           {
             id: 'lameda-traegerhose-damen',
@@ -549,22 +597,31 @@ export const SHOP_CATEGORIES: ShopCategory[] = [
             description: 'Kurze Trägerhose mit Sitzpolster, geschnitten für Frauen.',
             url: `${COLLABS}m3zq1n`,
             price: 75.95,
+            tags: 'Trägerhose Radhose Hose bib bibs shorts kurz Sitzpolster Polster Sommer Damen Frauen women',
           },
           {
             id: 'lameda-thermohose-herren',
             name: 'LAMEDA Thermo-Radhose lang (Herren)',
-            description: 'Lange Thermo-Radhose für kühle Tage.',
+            description: 'Lange Thermo-Radhose ohne Träger für kühle Tage.',
             url: `${COLLABS}n8h2ay`,
-            tags: 'Winter kalt warm',
             price: 60.95,
+            tags: 'Radhose Hose tights lang Thermohose Winterhose Sitzpolster Winter kalt warm Herren men',
           },
           {
             id: 'lameda-thermo-traegerhose',
             name: 'LAMEDA Thermo-Trägerhose lang (Herren)',
             description: 'Lange Trägerhose mit Thermofutter – die Hose für den Winter.',
             url: `${COLLABS}ubjt8a`,
-            tags: 'Winter kalt warm',
             price: 65.95,
+            tags: 'Trägerhose Radhose Hose bib bibs tights lang Thermohose Winterhose Sitzpolster Winter kalt warm Herren Männer men',
+          },
+          {
+            id: 'lameda-thermo-traegerhose-damen',
+            name: 'LAMEDA Basic Thermo-Trägerhose lang (Damen)',
+            description: 'Lange Trägerhose für Frauen für kühles Wetter um 10 bis 15 °C.',
+            url: lamedaProduct('basic-thermal-womens-bib-tights-t462-black'),
+            price: 64.95,
+            tags: 'Trägerhose Radhose Hose bib bibs tights lang Thermohose Winterhose Sitzpolster Herbst Winter kalt Damen Frauen women',
           },
         ],
       },
@@ -577,8 +634,8 @@ export const SHOP_CATEGORIES: ShopCategory[] = [
             name: 'KAPVOE Rad-Sonnenbrille',
             description: 'Große Scheibe gegen Wind, Insekten und Sonne.',
             url: `${ALI}_c38yCb6n`,
-            tags: 'Brille',
             price: 37.99,
+            tags: 'Brille Sonnenbrille Radbrille sunglasses',
           },
           {
             id: 'lameda-socken',
@@ -586,22 +643,39 @@ export const SHOP_CATEGORIES: ShopCategory[] = [
             description: 'Radsocken für jede Jahreszeit.',
             url: `${COLLABS}0ca5z8`,
             price: 8.95,
+            tags: 'Socken socks Strümpfe',
+          },
+          {
+            id: 'lameda-beinlinge',
+            name: 'LAMEDA Beinlinge',
+            description: 'Machen aus der kurzen Hose eine lange – für kühle Morgen, die warm werden.',
+            url: lamedaProduct('leg-warmer'),
+            price: 35.95,
+            tags: 'Beinlinge leg warmer Knielinge Herbst Frühjahr',
           },
           {
             id: 'lameda-handschuhe',
             name: 'LAMEDA Fleece-Handschuhe',
             description: 'Gefütterte Langfinger-Handschuhe für kalte Tage.',
             url: `${COLLABS}iipfi2`,
-            tags: 'Winter kalt warm',
             price: 15.95,
+            tags: 'Handschuhe gloves Langfinger Winter kalt warm',
+          },
+          {
+            id: 'lameda-sturmhaube',
+            name: 'LAMEDA Thermo-Sturmhaube',
+            description: 'Wärmt Kopf, Ohren und Hals unter dem Helm bei 0 bis 15 °C.',
+            url: lamedaProduct('thermal-cycling-balaclava'),
+            price: 10.95,
+            tags: 'Sturmhaube Mütze Balaclava Helmmütze Kopf Winter kalt warm',
           },
           {
             id: 'lameda-ueberschuhe',
             name: 'LAMEDA Überschuhe, warm',
             description: 'Halten die Füße warm und trocken.',
             url: `${COLLABS}e6mxuu`,
-            tags: 'Winter kalt',
             price: 28.95,
+            tags: 'Überschuhe shoe cover Füße Winter kalt',
           },
           {
             id: 'ueberschuhe-winter',
@@ -609,6 +683,7 @@ export const SHOP_CATEGORIES: ShopCategory[] = [
             description: 'Dicke Überschuhe für Temperaturen um 0 °C.',
             url: `${ALI}_c2RxNDLd`,
             price: 30.59,
+            tags: 'Überschuhe shoe cover Füße Winter kalt',
           },
         ],
       },
@@ -620,7 +695,15 @@ export const SHOP_CATEGORIES: ShopCategory[] = [
 export const LAMEDA_PROMO = {
   brand: 'LAMEDA',
   code: 'PELARO15',
+  /** Rabatt des Codes in Prozent */
+  percent: 15,
   url: 'https://www.lameda.cc/PELARO15',
   /** Produktbilder aus cdn/shop/ für die Collage */
   images: ['lameda-thermotrikot', 'lameda-windweste', 'lameda-thermo-traegerhose'],
 }
+
+/** Gilt der LAMEDA-Code für dieses Produkt? */
+export const isLameda = (url: string | undefined) => Boolean(url && /collabs\.shop|lameda\.cc/.test(url))
+
+/** Preis mit LAMEDA-Code, auf Cent gerundet */
+export const lamedaCodePrice = (price: number) => Math.round(price * (100 - LAMEDA_PROMO.percent)) / 100

@@ -1,7 +1,16 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { TOOLS, toolImage, type Tool } from '../config/tools'
-import { BADGE_LABEL, SHOP_CATEGORIES, shopImage, type ProductBadge, type ShopCategoryId } from '../config/shop'
+import {
+  BADGE_LABEL,
+  LAMEDA_PROMO,
+  SHOP_CATEGORIES,
+  isLameda,
+  lamedaCodePrice,
+  shopImage,
+  type ProductBadge,
+  type ShopCategoryId,
+} from '../config/shop'
 import { TUTORIAL, type TutorialGroup, type TutorialSection } from '../content/tutorial'
 import { formatPrice, SHIPPING_NOTE } from '../utils/format'
 import { buildIndex, highlight, search } from '../lib/search'
@@ -241,7 +250,20 @@ export function Shop() {
                       </p>
                     )}
                     <div className={styles.footer}>
-                      {item.price !== undefined && <span className={styles.price}>{formatPrice(item.price)}</span>}
+                      {item.price !== undefined &&
+                        (isLameda(item.url) ? (
+                          <span className={styles.priceBlock}>
+                            <span className={styles.priceRow}>
+                              <s className={styles.priceOld} aria-label={`statt ${formatPrice(item.price)}`}>
+                                {formatPrice(item.price)}
+                              </s>
+                              <span className={styles.price}>{formatPrice(lamedaCodePrice(item.price))}</span>
+                            </span>
+                            <span className={styles.priceCode}>mit Code {LAMEDA_PROMO.code}</span>
+                          </span>
+                        ) : (
+                          <span className={styles.price}>{formatPrice(item.price)}</span>
+                        ))}
                       {item.url ? (
                         <a
                           className={styles.cta}
