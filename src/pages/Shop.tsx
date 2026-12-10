@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { TOOLS, toolImage, type Tool } from '../config/tools'
 import { BADGE_LABEL, SHOP_CATEGORIES, shopImage, type ProductBadge, type ShopCategoryId } from '../config/shop'
 import { TUTORIAL, type TutorialGroup, type TutorialSection } from '../content/tutorial'
-import { formatPrice } from '../utils/format'
+import { formatPrice, SHIPPING_NOTE } from '../utils/format'
 import { buildIndex, highlight, search } from '../lib/search'
 import { Highlighted, SearchField } from '../components/SearchField'
 import { LamedaBanner } from '../components/LamedaBanner'
@@ -267,7 +267,8 @@ export function Shop() {
 
       <p id="affiliate" className={styles.disclosure}>
         <strong>Affiliate-Links:</strong> Pelaro verkauft selbst nichts. Kaufst du über einen Link ein, bekommen wir eine
-        kleine Provision – für dich ändert sich der Preis nicht.
+        kleine Provision – für dich ändert sich der Preis nicht. Preise Stand Dezember 2026; sie ändern sich beim
+        Händler laufend. {SHIPPING_NOTE}
       </p>
     </div>
   )
