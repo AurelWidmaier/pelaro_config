@@ -9,15 +9,11 @@
   NODE_VERSION = "24"
 
 # Die *.netlify.app-Adresse dauerhaft auf die eigene Domain umleiten (Pfad bleibt erhalten).
-# TODO: "pelaro" durch den tatsächlichen Netlify-Seitennamen ersetzen, falls er anders heißt
-# (Site configuration → Site details → Site name).
-# AUSGESCHALTET bis pelaro.one bei Netlify verbunden ist und per HTTPS lädt –
-# sonst würde jeder Aufruf der netlify.app-Adresse ins Leere umgeleitet.
-# [[redirects]]
-#   from = "https://pelaro.netlify.app/*"
-#   to = "https://pelaro.one/:splat"
-#   status = 301
-#   force = true
+[[redirects]]
+  from = "https://pelaro.netlify.app/*"
+  to = "https://pelaro.one/:splat"
+  status = 301
+  force = true
 
 # www → ohne www (zusätzlich zu Netlifys eigener Weiterleitung auf die Hauptdomain)
 [[redirects]]
