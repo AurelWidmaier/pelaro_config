@@ -73,6 +73,7 @@ async function remoteEtags() {
     if (cursor) args.push('--cursor', cursor)
     const { stdout } = await cf(args)
     const res = JSON.parse(stdout)
+    if (!Array.isArray(res) && !res.objects && !res.result) throw new Error(`Unerwartete Antwort: ${stdout.slice(0, 300)}`)
     const items = Array.isArray(res) ? res : (res.objects ?? res.result ?? [])
     for (const o of items) map.set(o.key, String(o.etag ?? '').replaceAll('"', ''))
     cursor = res.cursor ?? res.result_info?.cursor
