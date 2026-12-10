@@ -12,13 +12,14 @@ import {
   getWheelsById,
   type VariantSelection,
 } from '../../../config/parts'
-import { getStandardParts } from '../../../config/standardParts'
+import { SMALL_PARTS_WEIGHT, getAccessorySlots, getStandardParts } from '../../../config/standardParts'
 import { findExportBikeImage, useRealFrameImages } from '../../../config/bikeImages'
 import { exportBikePdf, type PdfPartRow } from '../../../utils/exportPdf'
 import { SHIPPING_NOTE, formatPrice, formatWeight } from '../../../utils/format'
 import { BikeCanvas } from '../../../components/BikeCanvas'
 import { Lightbox } from '../../../components/Lightbox'
 import { ToolChecklist } from '../../../components/ToolChecklist'
+import { AccessoryPicker } from '../../../components/AccessoryPicker'
 import { PublicAnswers } from '../../../components/PublicAnswers'
 import { QuestionBox } from '../../../components/QuestionBox'
 import { getToolList } from '../../../config/tools'
@@ -43,6 +44,8 @@ export function ResultStep() {
     wheelsId,
     wheelsVariants,
     tireVariants,
+    accessories,
+    setAccessory,
     goBack,
     reset,
   } = useConfigurator()
@@ -53,11 +56,13 @@ export function ResultStep() {
   const wheels = getWheelsById(wheelsId)
   const standardParts = getStandardParts(bikeType, {
     frame,
+    frameVariants,
     groupset,
     groupsetVariants,
     wheels,
     wheelsVariants,
     tireVariants,
+    accessories,
   })
   const overBudget = totalPrice > budget
   const toolList = getToolList(frame, groupset, wheels)
@@ -164,7 +169,7 @@ export function ResultStep() {
 
           {standardParts.length > 0 && (
             <>
-              <h3 className={styles.listHeading}>Immer dabei</h3>
+              <h3 className={styles.listHeading}>Dazu kommen</h3>
               <ul className={styles.list}>
                 {standardRows.map(renderRow)}
               </ul>
@@ -188,6 +193,11 @@ export function ResultStep() {
               ? `${formatPrice(totalPrice - budget)} über deinem Budget von ${formatPrice(budget)}`
               : `${formatPrice(budget - totalPrice)} unter deinem Budget von ${formatPrice(budget)}`}
           </div>
+          {bikeType && frame && (
+            <div className={styles.budgetNote}>
+              Gewicht inkl. ca. {SMALL_PARTS_WEIGHT[bikeType]} g für Züge, Leitungen und Schrauben (geschätzt).
+            </div>
+          )}
           <div className={styles.budgetNote}>{SHIPPING_NOTE}</div>
           <div className={styles.budgetNote}>
             Die Links führen zu Händlern und sind Affiliate-Links: Kaufst du darüber ein, erhalten wir eine kleine
@@ -204,6 +214,8 @@ export function ResultStep() {
           </div>
         </div>
       </div>
+
+      <AccessoryPicker slots={getAccessorySlots(bikeType)} selection={accessories} onChange={setAccessory} />
 
       <ToolChecklist
         list={toolList}

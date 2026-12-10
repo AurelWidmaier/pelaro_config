@@ -1,5 +1,6 @@
 import {
   getDefaultVariants,
+  getWheelsIncompatibility,
   getWheelsLocks,
   suggestFrames,
   suggestGroupsets,
@@ -58,9 +59,11 @@ export function getBudgetRange(bikeType: BikeType | null): BudgetRange {
   for (const frame of frames) {
     for (const groupset of groupsets) {
       for (const wheels of wheelsets) {
+        if (getWheelsIncompatibility(wheels, groupset)) continue
+        const frameVariants = getDefaultVariants(frame, bikeType)
         const groupsetVariants = getDefaultVariants(groupset, bikeType)
         const wheelsVariants = { ...getDefaultVariants(wheels, bikeType), ...getWheelsLocks(wheels, groupset) }
-        const standard = getStandardParts(bikeType, { frame, groupset, groupsetVariants, wheels, wheelsVariants })
+        const standard = getStandardParts(bikeType, { frame, frameVariants, groupset, groupsetVariants, wheels, wheelsVariants })
           .reduce((sum, p) => sum + p.price, 0)
         const [fMin, fMax] = partPriceRange(frame)
         const [gMin, gMax] = partPriceRange(groupset)

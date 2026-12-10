@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react'
 import { ASSET_BASE } from './assets'
 
 /**
- * Bilder auf GitHub Pages (cdn/):
+ * Bilder aus cdn/ (ausgeliefert über Cloudflare R2):
  * - bikes/       freigestellte Komplettbike-Vorschauen (PNG)
  * - bikes/jpg/   dieselben Builds als Foto mit Hintergrund – zweites Bild der Galerie
  * - bikes/real/  echte Fotos, nur nach Rahmen sortiert: real/<rahmen>/<datei>
  * - exports/     spezielle Bilder für den PDF-Export (optional)
- * Welche es gibt, steht jeweils in manifest.json (erzeugt vom Pages-Workflow).
+ * Welche es gibt, steht jeweils in manifest.json (erzeugt von scripts/upload-r2.mjs).
  * Ein Build-Bild wird nur genutzt, wenn `<rahmen>_<laufräder>_<schaltgruppe>`
  * exakt zu den imageKeys der Auswahl passt (Groß-/Kleinschreibung egal).
  */

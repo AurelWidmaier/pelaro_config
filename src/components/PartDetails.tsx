@@ -36,6 +36,8 @@ interface PartDetailsProps {
   onChange: (groupId: string, optionId: string) => void
   /** Von anderen Teilen festgelegte Unterauswahlen – nur die passende Option ist wählbar. */
   locked?: VariantSelection
+  /** Optionen, die nicht passen, mit Grund – sichtbar, aber nicht wählbar: { gruppe: { option: grund } }. */
+  disabled?: Record<string, Record<string, string>>
   /** Teile, die nicht im Set sind und separat dazukommen (z. B. Kurbel, Kassette). */
   extras?: ExtraPartPreview[]
 }
@@ -45,7 +47,7 @@ interface PartDetailsProps {
  * plus Unterauswahlen (Größe, Oberfläche, Felgenhöhe, …). Specs einer
  * gewählten Option (z. B. Gewicht je Felgenhöhe) werden mit angezeigt.
  */
-export function PartDetails({ part, selection, onChange, locked = {}, extras = [] }: PartDetailsProps) {
+export function PartDetails({ part, selection, onChange, locked = {}, disabled = {}, extras = [] }: PartDetailsProps) {
   const selected = getSelectedVariantOptions(part, selection)
   const optionSpecs = selected.flatMap(({ option }) => option.specs ?? [])
   const weight = getConfiguredWeight(part, selection)
@@ -105,13 +107,15 @@ export function PartDetails({ part, selection, onChange, locked = {}, extras = [
             {/* Vorgegebene Auswahl: nur die passende Option zeigen */}
             {(locked[group.id] ? [activeOption] : group.options).map((option) => {
               const active = option.id === activeOption.id
+              const reason = disabled[group.id]?.[option.id]
               return (
                 <button
                   key={option.id}
                   type="button"
-                  className={`${styles.pill} ${active ? styles.pillActive : ''}`}
+                  className={`${styles.pill} ${active ? styles.pillActive : ''} ${reason ? styles.pillDisabled : ''}`}
                   aria-pressed={active}
-                  disabled={Boolean(locked[group.id])}
+                  disabled={Boolean(locked[group.id]) || Boolean(reason)}
+                  title={reason ? `Passt nicht – ${reason}` : undefined}
                   onClick={() => onChange(group.id, option.id)}
                 >
                   {option.label}
@@ -120,6 +124,14 @@ export function PartDetails({ part, selection, onChange, locked = {}, extras = [
               )
             })}
           </div>
+          {disabled[group.id] && !locked[group.id] && (
+            <p className={styles.disabledNote}>
+              Nicht wählbar:{' '}
+              {Object.entries(disabled[group.id])
+                .map(([id, reason]) => `${group.options.find((o) => o.id === id)?.label ?? id} (${reason})`)
+                .join(', ')}
+            </p>
+          )}
         </fieldset>
       ))}
 

@@ -24,6 +24,11 @@ Die Kurznamen stehen als `imageKey` in `src/config/parts.ts`:
 | LTWOO GRT12 1x12 | `grt12` |
 | LTWOO R9 2x11 | `r9` |
 | LTWOO eR9 TT 2x12 | `er9tt` |
+| Velobuild VB-M-097 (MTB) | `vbM097` |
+| Elitewheels 29er Carbon MTB | `slrmtb` |
+| Duroc Alu-Laufräder Boost | `duroc` |
+| LTWOO AX12 1x12 (MTB) | `ax12` |
+| Shimano Deore M5100 1x11 | `deore` |
 
 ## Unterordner
 
@@ -33,7 +38,7 @@ Die Kurznamen stehen als `imageKey` in `src/config/parts.ts`:
 - `real/<rahmen>/` – echte Fotos, nur nach Rahmen sortiert (siehe `real/README.md`).
 
 Groß-/Kleinschreibung ist egal. Neue Bilder einfach hier ablegen und pushen:
-Der Pages-Workflow erzeugt daraus automatisch `manifest.json`, die App
+Das Upload-Skript (scripts/upload-r2.mjs) erzeugt daraus automatisch `manifest.json`, die App
 kennt das Bild danach ohne Codeänderung. Für neue Teile einen `imageKey`
 in `parts.ts` ergänzen.
 

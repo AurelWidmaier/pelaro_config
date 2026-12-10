@@ -20,6 +20,15 @@ export const VARIANT_HINTS: Record<string, string> = {
   bearing: 'Nimm Stahllager – sie sind günstiger und robust. Keramiklager rollen nur minimal leichter.',
   freehub: 'Wird automatisch passend zu deiner Schaltgruppe gewählt.',
   hub: 'Nimm 6 Sperrklinken, wenn du sparen willst. Die 36T-Zahnscheibe greift schneller und hält länger.',
+  frameBottomBracket:
+    'Den Rahmen gibt es mit T47 oder PF92 – wir nehmen T47 (Gewinde, leiser und leichter zu warten). Beim Händler unbedingt „T47“ wählen.',
+  forkTravel:
+    'Nimm 100 mm, wenn du schnell und leicht unterwegs sein willst (Cross-Country), 120 mm für mehr Reserven auf ruppigen Trails.',
+  rim: 'Schmalere Felgen sind leichter und passen gut zu 2,25"-Reifen, breitere geben mehr Halt bei niedrigem Luftdruck.',
+  rotorMount: 'Wird automatisch passend zu den Bremsscheiben gewählt.',
+  brake: 'Nimm X2, wenn du Touren und Cross-Country fährst, X4, wenn es steil bergab geht oder du schwerer bist.',
+  tireModel:
+    'Nimm den Rekon Race als robusten Allrounder, den Aspen ST, wenn es dir vor allem ums Tempo auf trockenen Wegen geht.',
   tireWidth:
     'Nimm 40 mm, wenn du viel auf Asphalt und festem Schotter fährst, 45 mm für mehr Komfort und Grip auf ruppigen Wegen.',
 }

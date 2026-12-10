@@ -1,4 +1,4 @@
-import { ASSET_BASE, partImage } from './assets'
+import { ASSET_BASE, LEGACY_ASSET_BASE, partImage } from './assets'
 import frameRennradAlu from '../assets/parts/frame/frame-rennrad-alu.svg'
 import frameGravelAlu from '../assets/parts/frame/frame-gravel-alu.svg'
 import frameGravelCarbon from '../assets/parts/frame/frame-gravel-carbon.svg'
@@ -15,7 +15,7 @@ import groupsetPerformance from '../assets/parts/groupset/groupset-performance.s
 import { withShopChoices } from './shopChoices'
 import type { SizeChartRow } from './sizeCharts'
 
-// Produktfotos kommen von GitHub Pages (siehe ./assets.ts)
+// Produktfotos kommen aus Cloudflare R2 (siehe ./assets.ts)
 const frameSpcycleR088 = partImage('frame/spcycle-r088.png')
 const frameBxtPro145 = partImage('frame/bxt-pro-145.png')
 const frameBxtGravel135 = partImage('frame/bxt-gravel-135.png')
@@ -33,7 +33,7 @@ const cassetteShimano105 = partImage('groupset/shimano-105-cs-r7101.png')
 // Komplettbike-Bilder als Vorschau für die Bike-Typ-Auswahl
 const previewRennrad = `${ASSET_BASE}/bikes/bxtPro145_ent2_er7.png`
 const previewGravel = `${ASSET_BASE}/bikes/bxtgravel135_slr_grt12.png`
-// Dateiname exakt wie in cdn/bikes/ (GitHub Pages unterscheidet Groß-/Kleinschreibung)
+// Dateiname exakt wie in cdn/bikes/ (R2 unterscheidet Groß-/Kleinschreibung)
 const previewTimetrial = `${ASSET_BASE}/bikes/BXTTT219_aerott_er9tt.png`
 
 /**
@@ -58,13 +58,20 @@ export const LOCAL_IMAGES: Record<string, string> = {
 
 /** `local:<key>` -> gebündelte Asset-URL, alles andere bleibt (http-URL). */
 export function resolveImage(value: string): string {
-  return value.startsWith('local:') ? (LOCAL_IMAGES[value.slice(6)] ?? '') : value
+  if (value.startsWith('local:')) return LOCAL_IMAGES[value.slice(6)] ?? ''
+  // `cdn:<pfad>` = Datei aus cdn/, die Basis-URL steht nur in ASSET_BASE
+  if (value.startsWith('cdn:')) return `${ASSET_BASE}/${value.slice(4)}`
+  if (value.startsWith(`${LEGACY_ASSET_BASE}/`)) return `${ASSET_BASE}/${value.slice(LEGACY_ASSET_BASE.length + 1)}`
+  return value
 }
 
-/** Umkehrung von resolveImage: gebündelte Asset-URL -> `local:<key>`. */
+/** Umkehrung von resolveImage: gebündelte Asset-URL -> `local:<key>`, Bild-CDN -> `cdn:<pfad>`. */
 export function toStoredImage(url: string): string {
   const key = Object.keys(LOCAL_IMAGES).find((k) => LOCAL_IMAGES[k] === url)
-  return key ? `local:${key}` : url
+  if (key) return `local:${key}`
+  if (url.startsWith(`${ASSET_BASE}/`)) return `cdn:${url.slice(ASSET_BASE.length + 1)}`
+  if (url.startsWith(`${LEGACY_ASSET_BASE}/`)) return `cdn:${url.slice(LEGACY_ASSET_BASE.length + 1)}`
+  return url
 }
 
 /**
@@ -296,14 +303,46 @@ export function hasBottomBracketInSet(groupset: CatalogGroupset | undefined, fra
   return Boolean(locked) && locked !== NOT_APPLICABLE
 }
 
-/** Unterauswahlen der Laufräder, die die Schaltgruppe vorgibt (Freilauf passend zur Kassette). */
+/** Bremsscheiben-Aufnahme, die die Laufräder zur Schaltgruppe brauchen (Scheiben aus dem Set oder Standard-Scheiben). */
+export function requiredRotorMount(groupset: CatalogGroupset | undefined): RotorMount {
+  return groupset?.rotorMount ?? 'centerlock'
+}
+
+/**
+ * Unterauswahlen der Laufräder, die die Schaltgruppe vorgibt: Freilauf passend
+ * zur Kassette, Nabe passend zu den Bremsscheiben.
+ */
 export function getWheelsLocks(
   wheels: CatalogWheelset | undefined,
   groupset: CatalogGroupset | undefined,
 ): VariantSelection {
   const locks: VariantSelection = {}
   lockIfOffered(locks, wheels, 'freehub', groupset?.freehub)
+  if (groupset) lockIfOffered(locks, wheels, 'rotorMount', requiredRotorMount(groupset))
   return locks
+}
+
+/**
+ * Grund, warum Laufräder nicht zur Schaltgruppe passen (Freilauf oder
+ * Bremsscheiben-Aufnahme nicht lieferbar) – sonst undefined.
+ */
+export function getWheelsIncompatibility(
+  wheels: CatalogWheelset | undefined,
+  groupset: CatalogGroupset | undefined,
+): string | undefined {
+  if (!wheels || !groupset) return undefined
+  const offers = (groupId: string, optionId: string | undefined) => {
+    const group = wheels.variants?.find((g) => g.id === groupId)
+    return !group || !optionId || group.options.some((o) => o.id === optionId)
+  }
+  if (!offers('freehub', groupset.freehub)) return `Freilauf passt nicht zur Kassette der ${groupset.name}`
+  const mount = requiredRotorMount(groupset)
+  if (!offers('rotorMount', mount)) {
+    return mount === '6-bolt'
+      ? `Nabe nur für Center Lock – die Bremsscheiben der ${groupset.name} sind 6-Loch`
+      : `Nabe nur für 6-Loch-Bremsscheiben – passende Scheiben fehlen für die ${groupset.name}`
+  }
+  return undefined
 }
 
 function sizeOptions(sizesCm: number[]): VariantOption[] {
@@ -346,6 +385,14 @@ export interface CatalogFrame extends ConfigurablePart {
   brakeRotors?: [number, number]
   /** Tretlager-Standard; legt bei Kurbeln mit Tretlager-Auswahl die passende Variante fest. */
   bottomBracket?: BottomBracket
+  /** Maximale Reifenbreite des Rahmens in mm – breitere Reifen sind im Konfigurator gesperrt. */
+  maxTireWidth?: number
+  /**
+   * Teile, die nicht beim Rahmen dabei sind, aber dazugehören (z. B. Federgabel,
+   * Cockpit, Bremsadapter). Sie erscheinen unter „kommt separat dazu“ und in
+   * der Teileliste und hängen von den Unterauswahlen des Rahmens ab.
+   */
+  extraParts?: ExtraPart[]
   /**
    * Größentabelle des Herstellers je Rahmengröße (Options-ID der Variante
    * „size“). Fehlt sie, nutzt der Größenrechner sizeCharts.ts bzw. Richtwerte.
@@ -605,6 +652,102 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
   },
 
   // Hardtail-MTB
+  {
+    id: 'frame-velobuild-vb-m-097',
+    imageKey: 'vbM097',
+    bikeType: 'hardtail-mtb',
+    material: 'carbon',
+    brand: 'Velobuild',
+    name: 'Velobuild VB-M-097',
+    description:
+      '29er-Carbon-Hardtail mit Boost-Hinterbau und Sattelstütze – dazu RockShox-Federgabel und Carbon-Cockpit für ein leichtes XC-Bike.',
+    // 279 USD bei velobuild.com für alle Varianten (Stand 12/2026, Kurs 0,86), ohne Versand und Einfuhrumsatzsteuer
+    price: 239.94,
+    url: 'https://www.velobuild.com/products/vb-m-097-velobuild-2023-mtb-29er-boost-carbon-fiber-frame',
+    bottomBracket: 't47',
+    brakeRotors: [160, 160],
+    // 29 × 2,3"
+    maxTireWidth: 58,
+    // Rahmen 1100 g (M, ohne Metallteile) + Sattelstütze 230 g + geschätzt 120 g für
+    // Steuersatz, Steckachse, Schaltauge und Sattelklemme
+    weight: 1450,
+    image: frameHardtailCarbon,
+    shopChoice: '„{size}“ · Bottom Bracket „T47“ · „{finish}“',
+    specs: [
+      { label: 'Einsatz', value: 'Cross-Country / Trail-Hardtail, 29"' },
+      { label: 'Material', value: 'Carbon' },
+      { label: 'Lieferumfang', value: 'Rahmen, Sattelstütze, Steuersatz, Steckachse, Sattelklemme' },
+      { label: 'Gewichtsangabe', value: 'Rahmen 1100 g (M, ohne Metallteile), Sattelstütze 230 g' },
+      { label: 'Tretlager', value: 'T47, 86 mm breit – beim Händler die Variante „T47“ wählen' },
+      { label: 'Steuerrohr', value: 'tapered, oben 1-1/8" (42 mm), unten 1-1/2" (52 mm)' },
+      { label: 'Achse hinten', value: '12 × 148 mm Boost, SRAM-UDH-Schaltauge' },
+      { label: 'Bremse hinten', value: 'Flat Mount, max. 160 mm – Adapter für MTB-Bremssättel (Post Mount) kommt dazu' },
+      { label: 'Reifenfreiheit', value: 'max. 29 × 2,3"' },
+      { label: 'Sattelstütze', value: 'Carbon, 31,6 × 400 mm, Klemme 34,9 mm' },
+    ],
+    variants: [
+      {
+        id: 'size',
+        label: 'Rahmengröße',
+        defaultOptionId: 'm',
+        options: ['S', 'M', 'L', 'XL'].map((size) => ({ id: size.toLowerCase(), label: size, shopLabel: size })),
+      },
+      // Nur T47 – PF92 bieten wir nicht an. Als feste Auswahl sichtbar, damit beim Bestellen niemand PF92 erwischt.
+      { id: 'frameBottomBracket', label: 'Tretlager', options: [{ id: 't47', label: 'T47 (86 mm)', shopLabel: 'T47' }] },
+      {
+        id: 'finish',
+        label: 'Oberfläche',
+        options: [
+          { id: 'matt', label: 'Matt', shopLabel: 'Matte' },
+          { id: 'glossy', label: 'Glänzend', shopLabel: 'Glossy' },
+        ],
+      },
+      {
+        id: 'forkTravel',
+        label: 'Federweg Gabel',
+        defaultOptionId: '120',
+        options: [
+          { id: '100', label: '100 mm (Cross-Country)' },
+          { id: '120', label: '120 mm (Trail)' },
+        ],
+      },
+    ],
+    extraParts: [
+      {
+        id: 'fork',
+        label: 'Federgabel',
+        name: 'RockShox Recon Silver RL 29"',
+        url: 'https://www.bike24.de/p1375502.html',
+        price: 279.99,
+        // RockShox-Angabe ca. 2050 g (ungekürzter Schaft)
+        weight: 2050,
+        shopChoice: 'Variante „{forkTravel}mm – 51mm Offset – Tapered – 15x110mm Boost“',
+        priceTable: [
+          { when: { forkTravel: '120' }, price: 279.99, weight: 2050 },
+          { when: { forkTravel: '100' }, price: 325.99, weight: 2030 },
+        ],
+      },
+      {
+        id: 'cockpit',
+        label: 'Cockpit',
+        name: 'Carbon-MTB-Lenker mit integriertem Vorbau',
+        url: 'https://s.click.aliexpress.com/e/_c4V7Qvmt',
+        price: 27.59,
+        weight: 260,
+        shopChoice: 'Breite × Vorbaulänge passend zur Größe, z. B. „760x80mm“ (S/M) oder „780x90mm“ (L/XL)',
+      },
+      {
+        id: 'brakeAdapter',
+        label: 'Bremsadapter hinten',
+        name: 'ZTTO Adapter Flat Mount → Post Mount',
+        url: 'https://s.click.aliexpress.com/e/_c3lYbFKp',
+        price: 6.69,
+        // geschätzt inkl. Schrauben
+        weight: 30,
+        shopChoice: '„Rear 160mm adapter“',
+      },
+    ],
+  },
   { id: 'frame-hardtail-alu-basic', bikeType: 'hardtail-mtb', material: 'alu', name: 'Alu Hardtail Einstieg', description: 'Stabiler Alu-Rahmen für den Einstieg ins Mountainbiken.', price: 219, image: frameHardtailAlu },
   { id: 'frame-hardtail-alu-sport', bikeType: 'hardtail-mtb', material: 'alu', name: 'Alu Hardtail Trail', description: 'Trail-orientierte Geometrie mit mehr Reserven bei ruppigem Terrain.', price: 379, image: frameHardtailAlu },
   { id: 'frame-hardtail-carbon-trail', bikeType: 'hardtail-mtb', material: 'carbon', name: 'Carbon Trail', description: 'Leichter Carbon-Rahmen für effizientes Bergauffahren mit Reserven im Trail.', price: 579, image: frameHardtailCarbon },
@@ -636,6 +779,11 @@ export interface CatalogGroupset extends ConfigurablePart {
   /** Bremsscheiben sind im Set – die Standard-Bremsscheiben entfallen. */
   includesRotors?: boolean
   /**
+   * Aufnahme der Bremsscheiben aus dem Set. Ohne Angabe Center Lock – so
+   * auch die Standard-Bremsscheiben. Legt bei Laufrädern mit Auswahl die Nabe fest.
+   */
+  rotorMount?: RotorMount
+  /**
    * Teile, die nicht im Set sind und separat gekauft werden (z. B. Kurbel,
    * Kassette, Kette). Sie erscheinen bei den Standardkomponenten und hängen
    * von den Unterauswahlen der Schaltgruppe ab.
@@ -661,8 +809,11 @@ export interface ExtraPart {
   when?: VariantSelection
 }
 
-/** Zusatzteile der Schaltgruppe für die gewählten Unterauswahlen, mit Preis, Gewicht und Händler-Auswahl. */
-export function getExtraParts(groupset: CatalogGroupset | undefined, selection: VariantSelection) {
+/** Zusatzteile eines Teils (Schaltgruppe, Rahmen) für die gewählten Unterauswahlen, mit Preis, Gewicht und Händler-Auswahl. */
+export function getExtraParts(
+  groupset: (ConfigurablePart & { extraParts?: ExtraPart[] }) | undefined,
+  selection: VariantSelection,
+) {
   if (!groupset?.extraParts) return []
   const chosen: VariantSelection = Object.fromEntries(
     getSelectedVariantOptions(groupset, selection).map(({ group, option }) => [group.id, option.id]),
@@ -686,6 +837,9 @@ export function getExtraParts(groupset: CatalogGroupset | undefined, selection: 
 }
 
 export type Freehub = 'shimano-hg' | 'sram-xdr' | 'shimano-ms'
+
+/** Aufnahme der Bremsscheiben an der Nabe. */
+export type RotorMount = 'centerlock' | '6-bolt'
 
 /** Preise der Shimano-105-Kurbel FC-R7100 (ohne Innenlager) je Kurbellänge und Kettenblatt. */
 const R7100_CRANK_PRICES: Record<string, [number, number]> = {
@@ -718,8 +872,9 @@ export const DEFAULT_GROUPSET_CATALOG: CatalogGroupset[] = [
     description: 'Elektronische 2x12-Gruppe mit App-Einstellung, Scheibenbremsen und 50/34-Kurbel.',
     price: 568.39,
     url: 'https://s.click.aliexpress.com/e/_c4VO1vKZ',
-    // ca. Gesamtgewicht der Gruppe
-    weight: 2300,
+    // Geschätzt aus den Einzelangaben: Hebel 500 + Bremssättel 198 + Kurbel ca. 780 + Kassette ca. 260
+    // + Kette ca. 250 + Innenlager 98 + Schaltwerk/Umwerfer ca. 450 + Akku ca. 120
+    weight: 2650,
     freehub: 'shimano-hg',
     image: groupsetLtwooEr7,
     photo: true,
@@ -760,7 +915,9 @@ export const DEFAULT_GROUPSET_CATALOG: CatalogGroupset[] = [
     description: 'Mechanische 1x12-Gravelgruppe mit hydraulischen Scheibenbremsen und großer Kassette bis 50T.',
     price: 356.99,
     url: 'https://s.click.aliexpress.com/e/_c4Nf8s9j',
-    weight: 2600,
+    // Geschätzt: Hebel ca. 500 + Sättel ca. 260 + Schaltwerk ca. 300 + Kurbel ca. 600 + Kassette ca. 450
+    // + Kette ca. 260 + Innenlager ca. 90 + 2 Scheiben ca. 260 + Leitungen ca. 100
+    weight: 2900,
     freehub: 'shimano-hg',
     includesRotors: true,
     image: groupsetLtwooGrt12,
@@ -827,6 +984,9 @@ export const DEFAULT_GROUPSET_CATALOG: CatalogGroupset[] = [
     description: 'Elektronische 2x12-Zeitfahrgruppe mit TT-Bremshebeln, Schalttasten am Aufsatz und hydraulischen Scheibenbremsen. Kurbel, Kassette und Kette kommen von Shimano 105 dazu.',
     price: 969.39,
     url: 'https://s.click.aliexpress.com/e/_c3ObDgtj',
+    // Geschätzt (Händler nennt kein Gewicht): TT-Hebel und Schalttasten ca. 400 + Schaltwerk ca. 300
+    // + Umwerfer ca. 160 + Bremssättel ca. 260 + Akku ca. 120 + Kabel/Leitungen ca. 110
+    weight: 1350,
     freehub: 'shimano-hg',
     image: groupsetLtwooEr9Tt,
     photo: true,
@@ -899,7 +1059,8 @@ export const DEFAULT_GROUPSET_CATALOG: CatalogGroupset[] = [
         when: { drivetrain: 'shimano-105' },
         priceTable: [
           { when: { cassette: '11-34' }, price: 49.39, weight: 367 },
-          { when: { cassette: '11-36' }, price: 78.39 },
+          // Shimano CS-HG710-12, ca. 380 g
+          { when: { cassette: '11-36' }, price: 78.39, weight: 380 },
         ],
       },
       {
@@ -911,6 +1072,185 @@ export const DEFAULT_GROUPSET_CATALOG: CatalogGroupset[] = [
         weight: 252,
         shopChoice: '„HG7100-12Speed(126L)“',
         when: { drivetrain: 'shimano-105' },
+      },
+    ],
+  },
+  // Hardtail-MTB – Boost-Kurbeln mit 24-mm-Achse, Kassetten mit HG-Freilauf
+  {
+    id: 'groupset-ltwoo-ax12',
+    imageKey: 'ax12',
+    bikeTypes: ['hardtail-mtb'],
+    kind: 'mechanisch-1x',
+    brand: 'LTWOO',
+    name: 'LTWOO AX12 1x12 Komplettset',
+    description:
+      'Mechanische 1x12-MTB-Gruppe mit ZRACE-Kurbel, Kassette bis 52T, Kette und hydraulischen Scheibenbremsen samt 160-mm-Scheiben – alles in einem Paket.',
+    // 141,69–148,69 € je nach Variante, ohne Versand (ca. 45 €)
+    price: 147.69,
+    url: 'https://s.click.aliexpress.com/e/_c39WJFDR',
+    // Summe der Händlerangaben: Hebel 145 + Schaltwerk 310 + Kurbel 703 + Bremshebel 2 × 115
+    // + Bremssättel 2 × 170; geschätzt: Kassette 470, Kette 260, Scheiben 2 × 120, Lager 90, Leitungen 100
+    weight: 2890,
+    freehub: 'shimano-hg',
+    includesRotors: true,
+    rotorMount: '6-bolt',
+    image: groupsetMittelklasse,
+    shopChoice: '„{cassette} Cassette“ · „{chainring}T“ · „{bottomBracket}“ · „{crankLength}mm“',
+    specs: [
+      { label: 'Typ', value: 'Mechanisch, 1 × 12-fach, MTB' },
+      {
+        label: 'Lieferumfang',
+        value: 'Schalthebel, Schaltwerk, Kurbel, Innenlager, Kassette, Kette, 2 Bremshebel, 2 Bremssättel, 2 Bremsscheiben 160 mm (6-Loch)',
+      },
+      { label: 'Schaltwerk', value: 'LTWOO AX12, max. 52T, ca. 310 g' },
+      { label: 'Kurbel', value: 'ZRACE Blade, 24-mm-Stahlachse, Direct-Mount-Blatt mit 3 mm Boost-Versatz, 703 g' },
+      { label: 'Innenlager', value: 'BSA oder BB92 im Set – für T47-Rahmen kommt ein T47-Lager dazu' },
+      { label: 'Kassette', value: 'ZRACE 12-fach, HG-Freilauf' },
+      { label: 'Bremsen', value: 'ZRACE MT-100, hydraulisch, 2 Kolben, Mineralöl, Post-Mount-Adapter dabei' },
+      { label: 'Versand', value: 'ca. 45 € extra' },
+    ],
+    variants: [
+      {
+        id: 'cassette',
+        label: 'Kassette',
+        options: [
+          { id: '11-50T', label: '11–50T' },
+          { id: '11-52T', label: '11–52T' },
+        ],
+      },
+      {
+        id: 'chainring',
+        label: 'Kettenblatt',
+        defaultOptionId: '32',
+        options: ['32', '34', '36', '38'].map((teeth) => ({ id: teeth, label: `${teeth}T` })),
+      },
+      {
+        id: 'bottomBracket',
+        label: 'Tretlager',
+        options: [
+          { id: 'bsa', label: 'BSA', shopLabel: 'BSA' },
+          { id: 'bb92', label: 'BB92', shopLabel: 'BB92' },
+        ],
+      },
+      {
+        id: 'crankLength',
+        label: 'Kurbellänge',
+        defaultOptionId: '170',
+        options: [
+          { id: '170', label: '170 mm' },
+          { id: '175', label: '175 mm' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'groupset-shimano-deore-m5100',
+    imageKey: 'deore',
+    bikeTypes: ['hardtail-mtb'],
+    kind: 'mechanisch-1x',
+    brand: 'Shimano',
+    name: 'Shimano Deore M5100 1x11',
+    description:
+      'Bewährte Shimano-1x11-Schaltung mit Sunshine-Kassette und Kette. Kurbel (GOLDIX) und Bremsen (ZRACE M1) kommen separat dazu.',
+    price: 128.99,
+    url: 'https://s.click.aliexpress.com/e/_c4sWH3eZ',
+    // Schalthebel ca. 120 + Schaltwerk 316 + Kette ca. 260 + Kassette (je nach Bandbreite)
+    weight: 1230,
+    freehub: 'shimano-hg',
+    image: groupsetEinsteiger,
+    shopChoice: '„{cassette}{color} W“ (W = mit Kette)',
+    specs: [
+      { label: 'Typ', value: 'Mechanisch, 1 × 11-fach, MTB' },
+      { label: 'Lieferumfang', value: 'Schalthebel, Schaltwerk, Kassette (Sunshine), Kette' },
+      { label: 'Nicht im Set', value: 'Kurbel, Innenlager, Bremsen, Bremsscheiben – kommen separat dazu' },
+      { label: 'Schaltwerk', value: 'Shimano Deore RD-M5100, max. 51T' },
+      { label: 'Kassette', value: 'Sunshine 11-fach, HG-Freilauf – 11–52T bieten wir nicht an, das Schaltwerk ist nur bis 51T freigegeben' },
+    ],
+    variants: [
+      {
+        id: 'cassette',
+        label: 'Kassette',
+        defaultOptionId: '11-46T',
+        options: [
+          { id: '11-42T', label: '11–42T', weight: 1150 },
+          { id: '11-46T', label: '11–46T', weight: 1230 },
+          { id: '11-50T', label: '11–50T', weight: 1290 },
+        ],
+      },
+      {
+        id: 'color',
+        label: 'Kassettenfarbe',
+        defaultOptionId: 'black',
+        options: [
+          { id: 'black', label: 'Schwarz', shopLabel: ' Black' },
+          { id: 'silver', label: 'Silber', shopLabel: '' },
+        ],
+      },
+      {
+        id: 'chainring',
+        label: 'Kettenblatt',
+        defaultOptionId: '32',
+        options: [
+          { id: '32', label: '32T' },
+          { id: '34', label: '34T' },
+        ],
+      },
+      {
+        id: 'crankLength',
+        label: 'Kurbellänge',
+        defaultOptionId: '170',
+        options: [
+          { id: '165', label: '165 mm' },
+          { id: '170', label: '170 mm' },
+          { id: '175', label: '175 mm' },
+        ],
+      },
+      {
+        id: 'brake',
+        label: 'Bremsen',
+        options: [
+          { id: 'x2', label: 'ZRACE M1 X2 (2 Kolben, XC/Trail)', shopLabel: 'X2' },
+          { id: 'x4', label: 'ZRACE M1 X4 (4 Kolben, mehr Bremskraft)', shopLabel: 'X4' },
+        ],
+      },
+    ],
+    // Preis je Kassette × Farbe, jeweils Variante „W“ (mit Kette)
+    priceTable: [
+      { when: { cassette: '11-42T', color: 'black' }, price: 120.69 },
+      { when: { cassette: '11-46T', color: 'black' }, price: 128.99 },
+      { when: { cassette: '11-50T', color: 'black' }, price: 137.39 },
+      { when: { cassette: '11-42T', color: 'silver' }, price: 126.99 },
+      { when: { cassette: '11-46T', color: 'silver' }, price: 131.69 },
+      { when: { cassette: '11-50T', color: 'silver' }, price: 126.99 },
+    ],
+    extraParts: [
+      {
+        id: 'crank',
+        label: 'Kurbel',
+        name: 'GOLDIX MTB-Kurbel, 24-mm-Achse',
+        url: 'https://s.click.aliexpress.com/e/_c33i08Az',
+        price: 52.39,
+        // geschätzt: Hohlkurbel aus Alu mit Direct-Mount-Blatt
+        weight: 680,
+        shopChoice: '„Crank {chainring}T“ (ohne BB) · „{crankLength}mm“ – Blatt mit 3 mm Versatz (Boost)',
+        priceTable: [
+          { when: { chainring: '32' }, price: 52.39, weight: 680 },
+          { when: { chainring: '34' }, price: 46.59, weight: 690 },
+        ],
+      },
+      {
+        id: 'brakes',
+        label: 'Bremsen',
+        name: 'ZRACE M1 hydraulische Scheibenbremsen',
+        url: 'https://s.click.aliexpress.com/e/_c30fV2Iz',
+        price: 90.39,
+        // Hebel je 104 g laut Händler; Sättel, Leitungen und Öl geschätzt
+        weight: 520,
+        shopChoice: '„{brake} black full set“',
+        priceTable: [
+          { when: { brake: 'x2' }, price: 90.39, weight: 520 },
+          { when: { brake: 'x4' }, price: 123.39, weight: 600 },
+        ],
       },
     ],
   },
@@ -1030,6 +1370,8 @@ export const DEFAULT_WHEELS_CATALOG: CatalogWheelset[] = [
     description: 'Zeitfahr-Kombi aus 82-mm-Vorderrad und geschlossenem Scheibenrad hinten – Achtung: nur für Felgenbremse.',
     price: 922.99,
     url: 'https://s.click.aliexpress.com/e/_c3DBVtnL',
+    // Scheibenrad 1290 g laut Händler + 82-mm-Vorderrad ca. 870 g (geschätzt, halber ENT-82-Satz)
+    weight: 2160,
     rimBrake: true,
     image: wheelsEliteAeroTt,
     photo: true,
@@ -1099,7 +1441,102 @@ export const DEFAULT_WHEELS_CATALOG: CatalogWheelset[] = [
   { id: 'wheels-gravel-alu-sport', bikeTypes: ['gravel'], material: 'alu', name: 'Alu-Laufräder Sport', description: 'Leichtere Alu-Laufräder für spürbar agileres Fahrverhalten.', price: 249, image: wheelsSport },
   { id: 'wheels-gravel-carbon-aero', bikeTypes: ['gravel'], material: 'carbon', name: 'Carbon-Laufräder Aero', description: 'Aerodynamische Carbon-Laufräder für maximale Performance.', price: 699, image: wheelsAero },
 
-
+  {
+    id: 'wheels-elitewheels-mtb-29',
+    imageKey: 'slrmtb',
+    bikeTypes: ['hardtail-mtb'],
+    material: 'carbon',
+    brand: 'Elitewheels',
+    name: 'Elitewheels 29er Carbon MTB',
+    description: 'Leichter 29er-Carbon-Laufradsatz mit 36T-Ratchet-Nabe, tubeless-ready – fünf Felgenprofile für XC bis Trail.',
+    price: 499.39,
+    url: 'https://s.click.aliexpress.com/e/_c3U4D3Yl',
+    // Händlerangabe 1406–1526 g je Felge, Boost-Naben + ca. 70 g; Basis 30 × 25 mm
+    weight: 1506,
+    image: wheelsAero,
+    shopChoice: '„{rim}“ · „{rotorMount}“ · „F15x110mm R12x148mm“ · „{freehub}“',
+    specs: [
+      { label: 'Material', value: 'Carbon, hookless' },
+      { label: 'Laufradgröße', value: '29"' },
+      { label: 'Reifen', value: 'Tubeless-ready' },
+      { label: 'Achsen VR/HR', value: '15 × 110 mm / 12 × 148 mm Boost' },
+      { label: 'Nabe', value: 'Elitewheels, 36T-Ratchet' },
+      { label: 'Versand', value: 'ca. 85 € extra, Lieferzeit ca. 10 Wochen' },
+    ],
+    variants: [
+      {
+        id: 'rim',
+        label: 'Felge (Breite × Höhe)',
+        defaultOptionId: '30x25',
+        // Gewichte inkl. Boost-Naben, zwischen den Händlerangaben gestaffelt (ca.)
+        options: [
+          { id: '28x24', label: '28 × 24 mm (XC)', shopLabel: '28mmWX24mmD', weight: 1476 },
+          { id: '30x25', label: '30 × 25 mm (XC)', shopLabel: '30mmWX25mmD', weight: 1506 },
+          { id: '33x29', label: '33 × 29 mm (Trail)', shopLabel: '33mmWX29mmD', weight: 1536 },
+          { id: '35x25', label: '35 × 25 mm (Trail)', shopLabel: '35mmWX25mmD', weight: 1566 },
+          { id: '36x24', label: '36 × 24 mm (Trail)', shopLabel: '36mmWX24mmD', weight: 1596 },
+        ],
+      },
+      {
+        id: 'rotorMount',
+        label: 'Bremsscheiben-Aufnahme',
+        options: [
+          { id: '6-bolt', label: '6-Loch', shopLabel: '6 Bolt Lock' },
+          { id: 'centerlock', label: 'Center Lock', shopLabel: 'Center Lock' },
+        ],
+      },
+      {
+        id: 'freehub',
+        label: 'Freilauf',
+        options: [
+          { id: 'shimano-hg', label: 'Shimano HG', shopLabel: 'HG 9-10-11S' },
+          { id: 'sram-xdr', label: 'SRAM XD', shopLabel: 'XD 11-12S' },
+          { id: 'shimano-ms', label: 'Shimano Micro Spline', shopLabel: 'MS 11-12S' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'wheels-duroc-boost',
+    imageKey: 'duroc',
+    bikeTypes: ['hardtail-mtb'],
+    material: 'alu',
+    brand: 'Sun Ringlé / Novatec',
+    name: 'Duroc Alu-Laufräder Boost',
+    description: 'Robuster Alu-Laufradsatz mit Sun-Ringlé-Duroc-Felgen, Novatec-Naben und 32 Speichen – tubeless-ready und günstig.',
+    price: 218.39,
+    url: 'https://s.click.aliexpress.com/e/_c3DN4lIZ',
+    weight: 2122,
+    image: wheelsSport,
+    shopChoice: '„{rim} set 29BOOST“',
+    specs: [
+      { label: 'Material', value: 'Aluminium' },
+      { label: 'Laufradgröße', value: '29"' },
+      { label: 'Reifen', value: 'Tubeless-ready' },
+      { label: 'Achsen VR/HR', value: '15 × 110 mm / 12 × 148 mm Boost' },
+      { label: 'Speichen', value: '32 je Laufrad' },
+    ],
+    variants: [
+      {
+        id: 'rim',
+        label: 'Felge',
+        defaultOptionId: '30',
+        // Duroc 40 ist zu breit für 2,3"-Reifen und nicht nach Deutschland lieferbar
+        options: [
+          { id: '30', label: 'Duroc 30 (30 mm innen)', weight: 2122, specs: [{ label: 'Empfohlene Reifen', value: '2,1–2,4"' }] },
+          {
+            id: '35',
+            label: 'Duroc 35 (35 mm innen)',
+            priceDelta: 3,
+            weight: 2194,
+            specs: [{ label: 'Empfohlene Reifen', value: 'ab ca. 2,35" – mit 2,25" etwas eckig' }],
+          },
+        ],
+      },
+      { id: 'rotorMount', label: 'Bremsscheiben-Aufnahme', options: [{ id: '6-bolt', label: '6-Loch' }] },
+      { id: 'freehub', label: 'Freilauf', options: [{ id: 'shimano-hg', label: 'Shimano HG' }] },
+    ],
+  },
   { id: 'wheels-hardtail-alu-basic', bikeTypes: ['hardtail-mtb'], material: 'alu', name: 'Alu-Laufräder Alltag', description: 'Stabile, breite Alu-Laufräder für den Alltag auf dem Trail.', price: 149, image: wheelsAlltag },
   { id: 'wheels-hardtail-alu-sport', bikeTypes: ['hardtail-mtb'], material: 'alu', name: 'Alu-Laufräder Trail', description: 'Leichtere Alu-Laufräder für spürbar agileres Fahrverhalten im Gelände.', price: 269, image: wheelsSport },
   { id: 'wheels-hardtail-carbon-trail', bikeTypes: ['hardtail-mtb'], material: 'carbon', name: 'Carbon-Laufräder Trail', description: 'Steife, leichte Carbon-Laufräder für effizienten Vortrieb im Gelände.', price: 449, image: wheelsAero },

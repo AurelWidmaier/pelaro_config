@@ -37,6 +37,19 @@
   border-color: var(--color-accent);
 }
 
+/* Passt nicht zur übrigen Auswahl */
+.cardDisabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.incompatible {
+  margin-top: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
 .imageWrap {
   position: relative;
   background: var(--bg-card-media);

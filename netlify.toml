@@ -1,5 +1,5 @@
 # Netlify: Build und Auslieferung von https://pelaro.one
-# Die Produktbilder (cdn/) kommen weiter von GitHub Pages, Daten von Supabase.
+# Die Produktbilder (cdn/) kommen aus Cloudflare R2, Daten von Supabase.
 
 [build]
   command = "npm run build"

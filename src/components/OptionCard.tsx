@@ -23,16 +23,22 @@ interface OptionCardProps {
   weight?: number
   /** Passt am besten zum Budget – wird hervorgehoben. */
   recommended?: boolean
+  /** Passt nicht zur übrigen Auswahl – Karte ist nicht wählbar und nennt den Grund. */
+  disabledReason?: string
 }
 
-export function OptionCard({ option, selected, onSelect, overBudget, badge, weight, recommended }: OptionCardProps) {
+export function OptionCard({ option, selected, onSelect, overBudget, badge, weight, recommended: recommendedProp, disabledReason }: OptionCardProps) {
+  // Was nicht passt, wird auch nicht empfohlen.
+  const recommended = recommendedProp && !disabledReason
   return (
     <motion.button
       type="button"
-      className={`${styles.card} ${recommended ? styles.cardRecommended : ''} ${selected ? styles.cardSelected : ''}`}
+      className={`${styles.card} ${recommended ? styles.cardRecommended : ''} ${selected ? styles.cardSelected : ''} ${disabledReason ? styles.cardDisabled : ''}`}
       onClick={() => onSelect(option.id)}
-      whileTap={{ scale: 0.98 }}
+      whileTap={disabledReason ? undefined : { scale: 0.98 }}
       aria-pressed={selected}
+      disabled={Boolean(disabledReason)}
+      title={disabledReason ? `Passt nicht – ${disabledReason}` : undefined}
     >
       <div className={styles.imageWrap}>
         {badge && <span className={styles.badge}>{badge}</span>}
@@ -63,8 +69,9 @@ export function OptionCard({ option, selected, onSelect, overBudget, badge, weig
             {formatPrice(option.price)}
             {weight !== undefined && <span className={styles.weight}> · {formatWeight(weight)}</span>}
           </span>
-          {overBudget && !recommended && <span className={styles.warning}>sprengt dein Budget</span>}
+          {overBudget && !recommended && !disabledReason && <span className={styles.warning}>sprengt dein Budget</span>}
         </div>
+        {disabledReason && <p className={styles.incompatible}>Passt nicht: {disabledReason}</p>}
       </div>
     </motion.button>
   )

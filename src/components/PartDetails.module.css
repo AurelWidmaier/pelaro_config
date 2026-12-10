@@ -101,6 +101,21 @@
   cursor: default;
 }
 
+/* Passt nicht zur übrigen Auswahl: durchgestrichen, nicht wählbar */
+.pillDisabled {
+  text-decoration: line-through;
+}
+
+.pillDisabled:hover {
+  border-color: rgba(36, 72, 85, 0.25);
+}
+
+.disabledNote {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
 .lockedHint {
   font-weight: 400;
   color: var(--text-muted);

@@ -23,3 +23,9 @@ dist-ssr
 *.sln
 *.sw?
 .netlify/
+
+# Rohmaterial für KI-Bilder (Prompt + Teilebilder), nach dem Erstellen löschen
+_bildprompts/
+
+# Bildlisten erzeugt scripts/upload-r2.mjs beim Hochladen
+cdn/**/manifest.json

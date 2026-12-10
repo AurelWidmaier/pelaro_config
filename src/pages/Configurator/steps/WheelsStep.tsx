@@ -1,6 +1,14 @@
 import { useConfigurator } from '../../../context/ConfiguratorContext'
-import { getConfiguredPrice, getConfiguredWeight, getPriceBracket, getWheelsById, suggestWheels } from '../../../config/parts'
-import { getGravelTire, getTireWarning } from '../../../config/standardParts'
+import {
+  getConfiguredPrice,
+  getConfiguredWeight,
+  getGroupsetById,
+  getPriceBracket,
+  getWheelsById,
+  getWheelsIncompatibility,
+  suggestWheels,
+} from '../../../config/parts'
+import { getTirePart } from '../../../config/standardParts'
 import { OptionCard } from '../../../components/OptionCard'
 import { PartDetails } from '../../../components/PartDetails'
 import { BudgetBar } from '../../../components/BudgetBar'
@@ -16,10 +24,12 @@ export function WheelsStep() {
     totalPrice,
     totalWeight,
     weightIncomplete,
+    groupsetId,
     wheelsId,
     wheelsVariants,
     wheelsLocks,
     tireVariants,
+    tireDisabled,
     selectWheels,
     setWheelsVariant,
     setTireVariant,
@@ -42,8 +52,9 @@ export function WheelsStep() {
   const { options, recommendedId } = suggestWheels(bikeType, budget)
   const bracket = getPriceBracket('wheels', budget)
   const selectedWheels = getWheelsById(wheelsId)
+  const groupset = getGroupsetById(groupsetId)
+  const tirePart = getTirePart(bikeType)
   const otherTotal = totalPrice - getConfiguredPrice(selectedWheels, wheelsVariants)
-  const tireWarning = getTireWarning(selectedWheels, wheelsVariants, tireVariants)
 
   return (
     <StepShell
@@ -85,6 +96,7 @@ export function WheelsStep() {
             onSelect={selectWheels}
             weight={getConfiguredWeight(option, option.id === wheelsId ? wheelsVariants : {})}
             overBudget={otherTotal + option.price > budget}
+            disabledReason={getWheelsIncompatibility(option, groupset)}
           />
         ))}
       </div>
@@ -105,11 +117,8 @@ export function WheelsStep() {
       {bikeType === 'timetrial' && (
         <p className={styles.note}>Fürs Zeitfahren empfehlen wir 55–82 mm Felgenhöhe.</p>
       )}
-      {bikeType === 'gravel' && (
-        <PartDetails part={getGravelTire()} selection={tireVariants} onChange={setTireVariant} />
-      )}
-      {bikeType === 'gravel' && tireWarning && (
-        <p className={styles.warning}>⚠ {tireWarning}</p>
+      {tirePart && (
+        <PartDetails part={tirePart} selection={tireVariants} onChange={setTireVariant} disabled={tireDisabled} />
       )}
     </StepShell>
   )

@@ -4,13 +4,15 @@ import { invalidateCatalog } from '../lib/catalog'
 import { supabase } from '../lib/supabase'
 import styles from './Admin.module.css'
 
-type SimpleKey = 'saddle' | 'timetrialSaddle' | 'barTape' | 'roadTire'
+type SimpleKey = 'saddle' | 'timetrialSaddle' | 'barTape' | 'grips' | 'roadTire' | 'mtbTubes'
 
 const SIMPLE_PARTS: { key: SimpleKey; label: string; hint: string }[] = [
   { key: 'saddle', label: 'Sattel', hint: '' },
   { key: 'timetrialSaddle', label: 'Sattel Zeitfahren', hint: 'Nur für Zeitfahrräder.' },
   { key: 'barTape', label: 'Lenkerband', hint: '' },
+  { key: 'grips', label: 'Griffe (MTB)', hint: 'Statt Lenkerband beim Hardtail.' },
   { key: 'roadTire', label: 'Rennrad-Reifen', hint: 'Preis und Gewicht für beide Reifen.' },
+  { key: 'mtbTubes', label: 'Schläuche MTB', hint: 'Preis und Gewicht für beide Schläuche.' },
 ]
 
 /** Standardkomponenten (Einstellung `standard_parts`). */
@@ -30,7 +32,7 @@ export function StandardPartsPage() {
         if (loadError) setError(loadError.message)
         const value = { ...DEFAULT_STANDARD_PARTS, ...((data?.value as Partial<StandardPartsConfig>) ?? {}) }
         setConfig(value)
-        setJson(JSON.stringify({ gravelTire: value.gravelTire, rotors: value.rotors, defaultRotors: value.defaultRotors, bottomBrackets: value.bottomBrackets }, null, 2))
+        setJson(JSON.stringify({ gravelTire: value.gravelTire, mtbTire: value.mtbTire, pedals: value.pedals, rotors: value.rotors, defaultRotors: value.defaultRotors, bottomBrackets: value.bottomBrackets }, null, 2))
       })
   }, [])
 
@@ -86,7 +88,7 @@ export function StandardPartsPage() {
       <div className={styles.pageHeader}>
         <div>
           <h1 className={styles.title}>Standardteile</h1>
-          <p className={styles.muted}>Teile, die bei jedem Bike automatisch dabei sind. Preise ohne Versand.</p>
+          <p className={styles.muted}>Teile, die zu jedem Bike dazukommen (Sattel, Lenkerband, Reifen, Schläuche und Pedale sind im Konfigurator abwählbar). Preise ohne Versand.</p>
         </div>
         <button type="button" className="btn btn-primary" onClick={save}>
           Speichern

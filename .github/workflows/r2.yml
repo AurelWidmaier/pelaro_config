@@ -1,0 +1,36 @@
+# Lädt die Bilder aus cdn/ in den Cloudflare-R2-Bucket „pelaro-images“
+# (nur geänderte Dateien) und erzeugt dabei die manifest.json-Listen.
+# Öffentliche Adresse: siehe ASSET_BASE in src/config/assets.ts
+#
+# Benötigte Repository-Secrets (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN   – Token mit „Workers R2 Storage: Edit“
+#   CLOUDFLARE_ACCOUNT_ID  – 22e5018f6b8da244625582faa8554ebf
+name: Upload images to Cloudflare R2
+
+on:
+  push:
+    branches: [main]
+    paths: ['cdn/**', 'scripts/upload-r2.mjs', '.github/workflows/r2.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: r2-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global cf
+      - name: Hochladen
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/upload-r2.mjs

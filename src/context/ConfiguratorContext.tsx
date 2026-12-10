@@ -7,11 +7,18 @@ import {
   getGroupsetById,
   getGroupsetLocks,
   getWheelsById,
+  getWheelsIncompatibility,
   getWheelsLocks,
   type BikeType,
   type VariantSelection,
 } from '../config/parts'
-import { getStandardParts } from '../config/standardParts'
+import {
+  SMALL_PARTS_WEIGHT,
+  fitTireVariants,
+  getStandardParts,
+  getTireDisabled,
+  type AccessorySelection,
+} from '../config/standardParts'
 import { clampBudget, getBudgetRange } from '../config/budget'
 import type { RiderMeasures } from '../config/frameSize'
 import { trackEvent } from '../lib/analytics'
@@ -36,6 +43,8 @@ interface ConfiguratorState {
   wheelsVariants: VariantSelection
   /** Unterauswahl der Gravel-Reifen (Standardkomponente), z. B. { tireWidth: '40' }. */
   tireVariants: VariantSelection
+  /** Optionale Teile: { saddle: 'off', pedals: 'spd' } – fehlende Einträge gelten als Standard. */
+  accessories: AccessorySelection
   /** Körpermaße für den Größenrechner (optional). */
   rider: RiderMeasures
 }
@@ -53,6 +62,8 @@ interface ConfiguratorContextValue extends ConfiguratorState {
   groupsetLocks: VariantSelection
   /** Von der Schaltgruppe festgelegte Unterauswahlen der Laufräder (z. B. Freilauf). */
   wheelsLocks: VariantSelection
+  /** Reifenbreiten, die nicht zu Felge oder Rahmen passen: { tireWidth: { '45': 'Grund' } }. */
+  tireDisabled: Record<string, Record<string, string>>
   setBikeType: (type: BikeType) => void
   setBudget: (value: number) => void
   selectFrame: (id: string) => void
@@ -62,6 +73,7 @@ interface ConfiguratorContextValue extends ConfiguratorState {
   setGroupsetVariant: (groupId: string, optionId: string) => void
   setWheelsVariant: (groupId: string, optionId: string) => void
   setTireVariant: (groupId: string, optionId: string) => void
+  setAccessory: (slotId: string, optionId: string) => void
   setRider: (rider: RiderMeasures) => void
   goNext: () => void
   goBack: () => void
@@ -82,6 +94,7 @@ const initialState: ConfiguratorState = {
   wheelsId: null,
   wheelsVariants: {},
   tireVariants: {},
+  accessories: {},
   rider: {},
 }
 
@@ -107,6 +120,15 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
     () => ({ ...state.wheelsVariants, ...wheelsLocks }),
     [state.wheelsVariants, wheelsLocks],
   )
+  // Reifen, die nicht zu Felge oder Rahmen passen, sind gesperrt; eine gesperrte Wahl rutscht auf die breiteste erlaubte.
+  const tireDisabled = useMemo(
+    () => getTireDisabled(state.bikeType, frame, wheels, wheelsVariants),
+    [state.bikeType, frame, wheels, wheelsVariants],
+  )
+  const tireVariants = useMemo(
+    () => fitTireVariants(state.bikeType, state.tireVariants, tireDisabled),
+    [state.bikeType, state.tireVariants, tireDisabled],
+  )
 
   const { totalPrice, totalWeight, weightIncomplete } = useMemo(() => {
     const selected = [
@@ -118,11 +140,13 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
     // Sattel, Reifen & Co. sind immer dabei und zählen von Anfang an mit.
     const standardParts = getStandardParts(state.bikeType, {
       frame,
+      frameVariants: state.frameVariants,
       groupset,
       groupsetVariants,
       wheels,
       wheelsVariants,
-      tireVariants: state.tireVariants,
+      tireVariants,
+      accessories: state.accessories,
     })
     const weights = [
       ...selected.map(({ part, variants }) => getConfiguredWeight(part, variants)),
@@ -132,13 +156,17 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
       totalPrice:
         selected.reduce((sum, { part, variants }) => sum + getConfiguredPrice(part, variants), 0) +
         standardParts.reduce((sum, p) => sum + p.price, 0),
-      totalWeight: weights.reduce<number>((sum, w) => sum + (w ?? 0), 0),
+      // Züge, Leitungen und Schrauben stehen in keiner Teileliste – geschätzt dazu.
+      totalWeight:
+        weights.reduce<number>((sum, w) => sum + (w ?? 0), 0) +
+        (frame && state.bikeType ? SMALL_PARTS_WEIGHT[state.bikeType] : 0),
       weightIncomplete: weights.some((w) => w === undefined),
     }
   }, [
     state.bikeType,
     state.frameVariants,
-    state.tireVariants,
+    state.accessories,
+    tireVariants,
     frame,
     groupset,
     wheels,
@@ -193,6 +221,8 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
     wheelsVariants,
     groupsetLocks,
     wheelsLocks,
+    tireVariants,
+    tireDisabled,
     stepIndex,
     totalSteps: STEP_ORDER.length,
     totalPrice,
@@ -214,6 +244,7 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
         wheelsId: null,
         wheelsVariants: {},
         tireVariants: {},
+        accessories: {},
       })),
     setBudget: (value) => setState((s) => ({ ...s, budget: value, budgetTouched: true })),
     // Erneutes Anklicken desselben Teils behält die Unterauswahl, ein Wechsel setzt die Defaults.
@@ -222,11 +253,18 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
         s.frameId === id ? s : { ...s, frameId: id, frameVariants: getDefaultVariants(getFrameById(id), s.bikeType) },
       ),
     selectGroupset: (id) =>
-      setState((s) =>
-        s.groupsetId === id
-          ? s
-          : { ...s, groupsetId: id, groupsetVariants: getDefaultVariants(getGroupsetById(id), s.bikeType) },
-      ),
+      setState((s) => {
+        if (s.groupsetId === id) return s
+        const next = getGroupsetById(id)
+        // Laufräder, die nicht mehr passen (Freilauf, Bremsscheiben-Aufnahme), fliegen raus.
+        const keepWheels = !getWheelsIncompatibility(getWheelsById(s.wheelsId), next)
+        return {
+          ...s,
+          groupsetId: id,
+          groupsetVariants: getDefaultVariants(next, s.bikeType),
+          ...(keepWheels ? {} : { wheelsId: null, wheelsVariants: {} }),
+        }
+      }),
     selectWheels: (id) =>
       setState((s) =>
         s.wheelsId === id ? s : { ...s, wheelsId: id, wheelsVariants: getDefaultVariants(getWheelsById(id), s.bikeType) },
@@ -240,6 +278,8 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
     setRider: (rider) => setState((s) => ({ ...s, rider })),
     setTireVariant: (groupId, optionId) =>
       setState((s) => ({ ...s, tireVariants: { ...s.tireVariants, [groupId]: optionId } })),
+    setAccessory: (slotId, optionId) =>
+      setState((s) => ({ ...s, accessories: { ...s.accessories, [slotId]: optionId } })),
     goNext: () =>
       setState((s) => {
         const idx = STEP_ORDER.indexOf(s.step)

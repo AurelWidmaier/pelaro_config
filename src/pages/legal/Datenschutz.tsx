@@ -21,7 +21,7 @@ export function Datenschutz() {
       <ul className={styles.toc}>
         <li><a href="#verantwortlicher">Verantwortlicher</a></li>
         <li><a href="#hosting">Hosting und Server-Logfiles</a></li>
-        <li><a href="#bilder">Produktbilder (GitHub Pages)</a></li>
+        <li><a href="#bilder">Produktbilder (Cloudflare R2)</a></li>
         <li><a href="#statistik">Besuchs- und Nutzungsstatistik, Einwilligung</a></li>
         <li><a href="#konfigurator">Konfigurator und PDF-Export</a></li>
         <li><a href="#youtube">YouTube-Videos</a></li>
@@ -62,15 +62,16 @@ export function Datenschutz() {
         EU-Kommission zum EU-US Data Privacy Framework oder auf EU-Standardvertragsklauseln.
       </p>
 
-      <h2 id="bilder">3. Produktbilder (GitHub Pages)</h2>
+      <h2 id="bilder">3. Produktbilder (Cloudflare R2)</h2>
       <p>
-        Fotos und Darstellungen der Bikes und Teile werden über GitHub Pages ausgeliefert, einen Dienst der GitHub Inc.,
-        88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Dein Browser lädt die Bilder direkt von dort, dabei
-        erhält GitHub deine IP-Adresse und die Daten aus Abschnitt 2. Rechtsgrundlage ist unser berechtigtes Interesse an
-        einer schnellen und zuverlässigen Auslieferung der Bilder (Art. 6 Abs. 1 lit. f DSGVO). GitHub ist nach dem
-        EU-US Data Privacy Framework zertifiziert. Mehr dazu:{' '}
-        <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">
-          Datenschutzerklärung von GitHub
+        Fotos und Darstellungen der Bikes und Teile sowie Videovorschaubilder werden aus dem Speicherdienst R2 der
+        Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA, ausgeliefert. Dein Browser lädt die Bilder direkt
+        von dort, dabei erhält Cloudflare deine IP-Adresse und die Daten aus Abschnitt 2. Rechtsgrundlage ist unser
+        berechtigtes Interesse an einer schnellen und zuverlässigen Auslieferung der Bilder (Art. 6 Abs. 1 lit. f DSGVO).
+        Mit Cloudflare besteht ein Vertrag zur Auftragsverarbeitung; Cloudflare ist nach dem EU-US Data Privacy Framework
+        zertifiziert. Mehr dazu:{' '}
+        <a href="https://www.cloudflare.com/de-de/privacypolicy/" target="_blank" rel="noopener noreferrer">
+          Datenschutzerklärung von Cloudflare
         </a>
         .
       </p>

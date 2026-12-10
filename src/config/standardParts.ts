@@ -13,9 +13,10 @@ import {
 } from './parts'
 
 /**
- * Standardkomponenten, die bei jedem Bike automatisch dabei sind (nicht
- * wählbar). Preise/Gewichte gelten für das ganze Bike, also z. B. beide
- * Reifen zusammen.
+ * Standardkomponenten, die zu jedem Bike dazukommen. Preise/Gewichte gelten
+ * für das ganze Bike, also z. B. beide Reifen zusammen. Einiges davon ist
+ * optional (Sattel, Lenkerband/Griffe, Reifen, Schläuche, Pedale) – siehe
+ * getAccessorySlots.
  */
 export interface StandardPart {
   id: string
@@ -42,6 +43,38 @@ export interface SimplePart {
   shopChoice?: string
 }
 
+/** Reifen-Option: eine Breite (Gravel) oder ein Modell (MTB), Preis/Gewicht je Reifen. */
+export interface TireOption {
+  id: string
+  label: string
+  pricePerTire: number
+  weightPerTire?: number
+  shopLabel?: string
+  /** Reifenbreite in mm; ohne Angabe gilt die ID als Breite (Gravel: „40“, „45“). */
+  width?: number
+  /** Eigenes Produkt je Option (MTB-Reifenmodelle); sonst gelten Name/Link des Reifens. */
+  name?: string
+  url?: string
+  /** Komplette Händler-Auswahl für diese Option, ersetzt Farbe/shopLabel. */
+  shopChoice?: string
+}
+
+export interface TireConfig {
+  brand: string
+  name: string
+  url: string
+  options: TireOption[]
+  /** Farbe beim Händler, z. B. „Black“. */
+  shopColor?: string
+}
+
+/** Pedale – je nach Bike-Typ wählbar, standardmäßig ohne. */
+export interface PedalPart extends SimplePart {
+  /** Kurzname für die Auswahl, z. B. „Klickpedale SPD“. */
+  label: string
+  bikeTypes: BikeType[]
+}
+
 /**
  * Pflegbare Daten der Standardkomponenten. Im Admin als Einstellung
  * `standard_parts` gespeichert; fehlt sie, gelten DEFAULT_STANDARD_PARTS.
@@ -51,17 +84,14 @@ export interface StandardPartsConfig {
   /** Sattel fürs Zeitfahrrad (kurze Nase). */
   timetrialSaddle: SimplePart
   barTape: SimplePart
+  /** Griffe fürs MTB (statt Lenkerband). */
+  grips: SimplePart
   /** Rennrad-Reifen, Preis/Gewicht für beide Reifen. */
   roadTire: SimplePart
   /** Gravel-Reifen mit wählbarer Breite, Preis/Gewicht je Reifen. */
-  gravelTire: {
-    brand: string
-    name: string
-    url: string
-    options: { id: string; label: string; pricePerTire: number; weightPerTire?: number; shopLabel?: string }[]
-    /** Farbe beim Händler, z. B. „Black“. */
-    shopColor?: string
-  }
+  gravelTire: TireConfig
+  /** MTB-Reifen mit wählbarem Modell, Preis/Gewicht je Reifen. */
+  mtbTire: TireConfig
   /** Schläuche, Preis fürs Set, Gewicht je Schlauch. */
   tubes: {
     name: string
@@ -73,6 +103,10 @@ export interface StandardPartsConfig {
     shopRoad?: string
     shopGravel?: string
   }
+  /** MTB-Schläuche, Preis/Gewicht für beide. */
+  mtbTubes: SimplePart
+  /** Pedale je ID (z. B. „spd“, „spd-sl“, „flat“). */
+  pedals: Record<string, PedalPart>
   /** Bremsscheiben je Größe in mm, Preis/Gewicht je Scheibe. */
   rotors: { name: string; url: string; sizes: Record<string, { price: number; weight: number }> }
   /** Bremsscheiben VR/HR, wenn der Rahmen nichts anderes vorgibt. */
@@ -82,6 +116,23 @@ export interface StandardPartsConfig {
    * gebraucht, wenn die Schaltgruppe kein passendes Lager mitbringt.
    */
   bottomBrackets: Record<string, SimplePart>
+}
+
+/** KOCEVLO T47 86–92 mm, je nach Kurbelachse. */
+const T47_24MM: SimplePart = {
+  name: 'KOCEVLO Innenlager T47 86–92 mm',
+  detail: 'T47 für 86-mm-Gehäuse, 24-mm-Achse',
+  shopChoice: '„86-92 24mm Axle“',
+  price: 18.99,
+  // geschätzt (Alu-Schalen mit Lagern)
+  weight: 95,
+  url: 'https://s.click.aliexpress.com/e/_c3MkQtc5',
+}
+const T47_DUB: SimplePart = {
+  ...T47_24MM,
+  detail: 'T47 für 86-mm-Gehäuse, 29-mm-Achse (DUB)',
+  shopChoice: '„86-92 29mm Axle“',
+  price: 18.89,
 }
 
 export const DEFAULT_STANDARD_PARTS: StandardPartsConfig = {
@@ -96,6 +147,8 @@ export const DEFAULT_STANDARD_PARTS: StandardPartsConfig = {
   timetrialSaddle: {
     name: 'BALUGOE TT-Sattel 240 × 125 mm',
     price: 30.99,
+    // geschätzt: Nylon-Schale mit Stahlstreben
+    weight: 260,
     url: 'https://s.click.aliexpress.com/e/_c3jbzKw9',
     shopChoice: '„Nylon“ (runde 7-mm-Streben passen in jede Klemmung)',
   },
@@ -105,6 +158,15 @@ export const DEFAULT_STANDARD_PARTS: StandardPartsConfig = {
     weight: 75,
     url: 'https://s.click.aliexpress.com/e/_c33BMsXn',
     shopChoice: 'Farbe nach Wunsch, z. B. „Black“',
+  },
+  grips: {
+    name: 'Lock-on-Griffe (ODI-Stil)',
+    detail: '22,2 mm, 135 mm lang, mit Klemmringen',
+    price: 5.29,
+    // geschätzt: Paar inkl. Alu-Klemmringe
+    weight: 120,
+    url: 'https://s.click.aliexpress.com/e/_c4bO1QN7',
+    shopChoice: '„Black OG-10“ – Klemmschrauben auf Carbon nur mit 2–3 Nm',
   },
   roadTire: {
     name: 'Continental Grand Prix',
@@ -124,6 +186,36 @@ export const DEFAULT_STANDARD_PARTS: StandardPartsConfig = {
       { id: '45', label: '700 × 45C', pricePerTire: 38.19, weightPerTire: 495, shopLabel: '700x45c' },
     ],
   },
+  mtbTire: {
+    brand: 'Maxxis',
+    name: 'Maxxis MTB-Reifen 29 × 2,25"',
+    url: 'https://s.click.aliexpress.com/e/_c34K2aaz',
+    options: [
+      {
+        id: 'rekon-race',
+        label: 'Rekon Race EXO (Allround)',
+        name: 'Maxxis Rekon Race EXO 29 × 2,25"',
+        url: 'https://s.click.aliexpress.com/e/_c34K2aaz',
+        // Doppelpack 72,69 €
+        pricePerTire: 72.69 / 2,
+        // geschätzt für die Drahtreifen-Version
+        weightPerTire: 800,
+        width: 57,
+        shopChoice: '„2PCS 29X2.25“, Menge 1 (oder „2PCS 29X2.25 b“ mit brauner Flanke)',
+      },
+      {
+        id: 'aspen-st',
+        label: 'Aspen ST (leicht, schnell rollend)',
+        name: 'Maxxis Aspen ST 29 × 2,25"',
+        url: 'https://s.click.aliexpress.com/e/_c3P35YVT',
+        pricePerTire: 48.39,
+        // geschätzt für die Faltreifen-Version mit 120 TPI
+        weightPerTire: 640,
+        width: 57,
+        shopChoice: '„29x2.25 nomal 120TPI“, Menge 2 – nicht 2.40, die passen nicht in den Rahmen',
+      },
+    ],
+  },
   tubes: {
     name: 'Ridenow 700C TPU-Schläuche',
     url: 'https://s.click.aliexpress.com/e/_c3BJpVR3',
@@ -133,8 +225,53 @@ export const DEFAULT_STANDARD_PARTS: StandardPartsConfig = {
     shopRoad: '24g 700x18-28C 2pc',
     shopGravel: '45g 700x32-47C 2pc',
   },
+  mtbTubes: {
+    name: 'CYCLAMI 29" TPU-Schläuche',
+    detail: '2 Stück, 29", Presta 45 mm',
+    // 2 × Einzelschlauch ist günstiger als der Doppelpack (17,79 €)
+    price: 2 * 7.99,
+    // geschätzt, ca. 95 g je Schlauch
+    weight: 2 * 95,
+    url: 'https://s.click.aliexpress.com/e/_c3cLUptf',
+    shopChoice: '„Presta Valve“ · „29 45mm 1pc“, Menge 2',
+  },
+  pedals: {
+    flat: {
+      label: 'Flatpedale',
+      name: 'BUCKLOS Nylon-Flatpedale',
+      detail: 'Plattformpedale, DU-Lager, für normale Schuhe',
+      price: 10.19,
+      // geschätzt (Händler nennt kein Gewicht)
+      weight: 320,
+      url: 'https://s.click.aliexpress.com/e/_c4LsAv9J',
+      shopChoice: 'Farbe nach Wunsch, z. B. „Black“',
+      bikeTypes: ['hardtail-mtb'],
+    },
+    spd: {
+      label: 'Klickpedale SPD',
+      name: 'RACEWORK X-M8100 SPD-Pedale',
+      detail: 'Shimano-SPD-kompatibel, Cleats dabei – für Schuhe mit Profilsohle',
+      price: 18.89,
+      // geschätzt (Händler nennt kein Gewicht, Shimano M8100 wiegt 310 g)
+      weight: 340,
+      url: 'https://s.click.aliexpress.com/e/_c2wV7jOZ',
+      shopChoice: '„Silver“ oder „Gold“',
+      bikeTypes: ['rennrad', 'gravel', 'timetrial', 'hardtail-mtb'],
+    },
+    'spd-sl': {
+      label: 'Rennrad-Klickpedale SPD-SL',
+      name: 'ROCKBROS Carbon-Rennradpedale',
+      detail: 'SPD-SL-kompatibel, Titanachse, Cleats dabei',
+      price: 60.69,
+      // Käufer wiegen 177–178 g fürs Paar
+      weight: 180,
+      url: 'https://s.click.aliexpress.com/e/_c4Dm2kHx',
+      shopChoice: 'einzige Variante',
+      bikeTypes: ['rennrad', 'timetrial'],
+    },
+  },
   rotors: {
-    name: 'Bremsscheiben',
+    name: 'ZRACE Bremsscheiben Center Lock',
     url: 'https://s.click.aliexpress.com/e/_c3afRncd',
     sizes: {
       '140': { price: 11, weight: 121 },
@@ -149,27 +286,9 @@ export const DEFAULT_STANDARD_PARTS: StandardPartsConfig = {
   // kommt ein T47-Lager für 86–92 mm dazu (24-mm-Achse für die ER7, DUB für GRT12/R9).
   // T47-Lager für 68/73 mm (z. B. ZRACE ZR-T47) passen dort nicht.
   bottomBrackets: {
-    'frame-bxt-pro-145|groupset-ltwoo-er7': {
-      name: 'KOCEVLO Innenlager T47 86–92 mm',
-      detail: 'T47 für 86-mm-Gehäuse, 24-mm-Achse',
-      shopChoice: '„86-92 24mm Axle“',
-      price: 18.99,
-      url: 'https://s.click.aliexpress.com/e/_c3MkQtc5',
-    },
-    'frame-bxt-pro-145|groupset-ltwoo-grt12': {
-      name: 'KOCEVLO Innenlager T47 86–92 mm',
-      detail: 'T47 für 86-mm-Gehäuse, 29-mm-Achse (DUB)',
-      shopChoice: '„86-92 29mm Axle“',
-      price: 18.89,
-      url: 'https://s.click.aliexpress.com/e/_c3MkQtc5',
-    },
-    'frame-bxt-pro-145|groupset-ltwoo-r9': {
-      name: 'KOCEVLO Innenlager T47 86–92 mm',
-      detail: 'T47 für 86-mm-Gehäuse, 29-mm-Achse (DUB)',
-      shopChoice: '„86-92 29mm Axle“',
-      price: 18.89,
-      url: 'https://s.click.aliexpress.com/e/_c3MkQtc5',
-    },
+    'frame-bxt-pro-145|groupset-ltwoo-er7': T47_24MM,
+    'frame-bxt-pro-145|groupset-ltwoo-grt12': T47_DUB,
+    'frame-bxt-pro-145|groupset-ltwoo-r9': T47_DUB,
     // Velobuild VB-R-268: Pressfit BB86. Die R9 bringt ein BB86-Lager im Set mit,
     // die ER7 nur ein BSA-Lager – dafür ein BB86-Lager mit 24-mm-Achse.
     'frame-velobuild-vb-r-268|groupset-ltwoo-er7': {
@@ -177,16 +296,15 @@ export const DEFAULT_STANDARD_PARTS: StandardPartsConfig = {
       detail: 'Pressfit BB86, verschraubte Schalen, 24-mm-Achse',
       shopChoice: '„BB86-24TL“',
       price: 17.99,
+      // geschätzt
+      weight: 100,
       url: 'https://s.click.aliexpress.com/e/_c3kjIqwv',
     },
     // BXT Triathlon-219: T47 86 mm, Shimano-105-Kurbel mit 24-mm-Achse
-    'frame-bxt-tt-219|groupset-ltwoo-er9-tt': {
-      name: 'KOCEVLO Innenlager T47 86–92 mm',
-      detail: 'T47 für 86-mm-Gehäuse, 24-mm-Achse',
-      shopChoice: '„86-92 24mm Axle“',
-      price: 18.99,
-      url: 'https://s.click.aliexpress.com/e/_c3MkQtc5',
-    },
+    'frame-bxt-tt-219|groupset-ltwoo-er9-tt': T47_24MM,
+    // Velobuild VB-M-097: nur T47 – AX12 (BSA/BB92 im Set) und GOLDIX-Kurbel haben 24-mm-Achsen
+    'frame-velobuild-vb-m-097|groupset-ltwoo-ax12': T47_24MM,
+    'frame-velobuild-vb-m-097|groupset-shimano-deore-m5100': T47_24MM,
   },
 }
 
@@ -197,21 +315,43 @@ export function applyStandardParts(value: StandardPartsConfig) {
   config = value
 }
 
-/** Bike-Typen mit Straßen-/Gravel-Ausstattung (700C, Renn- oder Zeitfahrlenker). */
-const SUPPORTED_BIKE_TYPES: BikeType[] = ['rennrad', 'gravel', 'timetrial']
+/** Bike-Typen mit Standardausstattung. */
+const SUPPORTED_BIKE_TYPES: BikeType[] = ['rennrad', 'gravel', 'timetrial', 'hardtail-mtb']
 
-/** Gravel-Reifen als wählbares Teil (Preis/Gewicht für beide Reifen). */
-export function getGravelTire() {
-  const tire = config.gravelTire
+/**
+ * Geschätztes Gewicht für Züge, Bremsleitungen, Schrauben, Endkappen usw.,
+ * die in keiner Teileliste stehen – kommt aufs Gesamtgewicht drauf.
+ */
+export const SMALL_PARTS_WEIGHT: Record<BikeType, number> = {
+  rennrad: 150,
+  gravel: 150,
+  timetrial: 200,
+  'hardtail-mtb': 200,
+}
+
+/* ------------------------------- Reifen -------------------------------- */
+
+/** Reifen mit Auswahl (Breite oder Modell) für Gravel und MTB; sonst undefined. */
+function tireConfig(bikeType: BikeType | null): { tire: TireConfig; groupId: string; groupLabel: string } | undefined {
+  if (bikeType === 'gravel') return { tire: config.gravelTire, groupId: 'tireWidth', groupLabel: 'Reifenbreite' }
+  if (bikeType === 'hardtail-mtb') return { tire: config.mtbTire, groupId: 'tireModel', groupLabel: 'Reifen' }
+  return undefined
+}
+
+/** Reifen als wählbares Teil (Preis/Gewicht für beide Reifen); undefined, wenn es nichts zu wählen gibt. */
+export function getTirePart(bikeType: BikeType | null) {
+  const choice = tireConfig(bikeType)
+  if (!choice) return undefined
+  const { tire, groupId, groupLabel } = choice
   return {
     brand: tire.brand,
-    name: tire.name,
+    name: bikeType === 'hardtail-mtb' ? 'MTB-Reifen' : tire.name,
     url: tire.url,
     price: 2 * (tire.options[0]?.pricePerTire ?? 0),
     variants: [
       {
-        id: 'tireWidth',
-        label: 'Reifenbreite',
+        id: groupId,
+        label: groupLabel,
         options: tire.options.map((o) => ({
           id: o.id,
           label: o.label,
@@ -219,13 +359,23 @@ export function getGravelTire() {
         })),
       },
     ] as VariantGroup[],
-    priceTable: tire.options.map((o) => ({ when: { tireWidth: o.id }, price: 2 * o.pricePerTire })),
+    priceTable: tire.options.map((o) => ({ when: { [groupId]: o.id }, price: 2 * o.pricePerTire })),
   }
 }
 
-function gravelTireShopChoice(tireVariants: VariantSelection): string {
-  const tire = config.gravelTire
-  const option = tire.options.find((o) => o.id === tireVariants.tireWidth) ?? tire.options[0]
+/** Gravel-Reifen als wählbares Teil – Kurzform für getTirePart('gravel'). */
+export function getGravelTire() {
+  return getTirePart('gravel')!
+}
+
+function selectedTireOption(bikeType: BikeType | null, tireVariants: VariantSelection): TireOption | undefined {
+  const choice = tireConfig(bikeType)
+  if (!choice) return undefined
+  return choice.tire.options.find((o) => o.id === tireVariants[choice.groupId]) ?? choice.tire.options[0]
+}
+
+function tireShopChoice(tire: TireConfig, option: TireOption | undefined): string {
+  if (option?.shopChoice) return option.shopChoice
   return [tire.shopColor && `„${tire.shopColor}“`, `„${option?.shopLabel ?? option?.label}“`, 'Menge 2']
     .filter(Boolean)
     .join(' · ')
@@ -249,28 +399,124 @@ function selectedRim(wheels: CatalogWheelset | undefined, wheelsVariants: Varian
   return getSelectedVariantOptions(wheels, wheelsVariants).find(({ group }) => group.id === 'rimDepth')?.option
 }
 
-/**
- * Warnung, wenn der Gravel-Reifen breiter ist, als die gewählte Felge
- * empfiehlt (z. B. ENT 2.0: max. 43C).
- */
-export function getTireWarning(
+/** Breiteste erlaubte Reifenbreite in mm: Minimum aus Felgen- und Rahmenvorgabe. */
+export function getMaxTireWidth(
+  frame: CatalogFrame | undefined,
   wheels: CatalogWheelset | undefined,
   wheelsVariants: VariantSelection,
-  tireVariants: VariantSelection,
-): string | undefined {
-  const max = selectedRim(wheels, wheelsVariants)?.maxTireWidth
-  const width = Number(getSelectedVariantOptions(getGravelTire(), tireVariants)[0]?.option.id)
-  if (!wheels || max === undefined || !(width > max)) return undefined
-  return `${wheels.name} empfiehlt Reifen bis ${max} mm – ${width} mm liegt darüber.`
+): { max: number; reason: string } | undefined {
+  const limits = [
+    { max: selectedRim(wheels, wheelsVariants)?.maxTireWidth, reason: wheels?.name },
+    { max: frame?.maxTireWidth, reason: frame?.name },
+  ].filter((l): l is { max: number; reason: string } => l.max !== undefined && Boolean(l.reason))
+  return limits.reduce<{ max: number; reason: string } | undefined>(
+    (best, l) => (!best || l.max < best.max ? l : best),
+    undefined,
+  )
 }
+
+const tireWidth = (option: TireOption) => option.width ?? Number(option.id)
+
+/**
+ * Reifen, die nicht zu Felge oder Rahmen passen, mit Begründung – sie sind
+ * im Konfigurator nicht wählbar: { tireWidth: { '45': 'Grund' } }.
+ */
+export function getTireDisabled(
+  bikeType: BikeType | null,
+  frame: CatalogFrame | undefined,
+  wheels: CatalogWheelset | undefined,
+  wheelsVariants: VariantSelection,
+): Record<string, Record<string, string>> {
+  const choice = tireConfig(bikeType)
+  const limit = getMaxTireWidth(frame, wheels, wheelsVariants)
+  if (!choice || !limit) return {}
+  const disabled: Record<string, string> = {}
+  for (const option of choice.tire.options) {
+    if (tireWidth(option) > limit.max) disabled[option.id] = `${limit.reason}: max. ${limit.max} mm`
+  }
+  return Object.keys(disabled).length > 0 ? { [choice.groupId]: disabled } : {}
+}
+
+/**
+ * Passt die Reifenauswahl an: Ist der gewählte (oder voreingestellte) Reifen
+ * gesperrt, gilt der breiteste noch erlaubte.
+ */
+export function fitTireVariants(
+  bikeType: BikeType | null,
+  tireVariants: VariantSelection,
+  disabled: Record<string, Record<string, string>>,
+): VariantSelection {
+  const choice = tireConfig(bikeType)
+  const blocked = choice && disabled[choice.groupId]
+  if (!choice || !blocked) return tireVariants
+  const options = choice.tire.options
+  const current = tireVariants[choice.groupId] ?? options[0]?.id
+  if (current && !blocked[current]) return tireVariants
+  const allowed = options.filter((o) => !blocked[o.id]).sort((a, b) => tireWidth(b) - tireWidth(a))[0]
+  return allowed ? { ...tireVariants, [choice.groupId]: allowed.id } : tireVariants
+}
+
+/* ------------------------- Optionale Ausstattung ------------------------- */
+
+/** Auswahl der optionalen Teile: { saddle: 'on' | 'off', pedals: 'none' | 'spd' | … }. */
+export type AccessorySelection = Record<string, string>
+
+export interface AccessorySlot {
+  id: string
+  label: string
+  options: { id: string; label: string }[]
+  defaultId: string
+}
+
+const ON_OFF = (offLabel: string) => [
+  { id: 'on', label: 'Mit' },
+  { id: 'off', label: offLabel },
+]
+
+/** Optionale Teile des Bike-Typs – alles, was man weglassen kann, weil man es schon hat. */
+export function getAccessorySlots(bikeType: BikeType | null): AccessorySlot[] {
+  if (!bikeType || !SUPPORTED_BIKE_TYPES.includes(bikeType)) return []
+  const mtb = bikeType === 'hardtail-mtb'
+  const pedals = Object.entries(config.pedals ?? {}).filter(([, p]) => p.bikeTypes.includes(bikeType))
+  return [
+    { id: 'saddle', label: 'Sattel', options: ON_OFF('Ohne – hab ich schon'), defaultId: 'on' },
+    mtb
+      ? { id: 'grips', label: 'Griffe', options: ON_OFF('Ohne'), defaultId: 'on' }
+      : { id: 'bartape', label: 'Lenkerband', options: ON_OFF('Ohne'), defaultId: 'on' },
+    { id: 'tires', label: 'Reifen', options: ON_OFF('Ohne – hab ich schon'), defaultId: 'on' },
+    { id: 'tubes', label: 'Schläuche', options: ON_OFF('Ohne – fahre tubeless'), defaultId: 'on' },
+    ...(pedals.length > 0
+      ? [
+          {
+            id: 'pedals',
+            label: 'Pedale',
+            options: [{ id: 'none', label: 'Ohne' }, ...pedals.map(([id, p]) => ({ id, label: p.label }))],
+            defaultId: 'none',
+          },
+        ]
+      : []),
+  ]
+}
+
+/** Gewählte Option eines optionalen Teils (ungültige Auswahl fällt auf den Default zurück). */
+function accessory(bikeType: BikeType, accessories: AccessorySelection, slotId: string): string | undefined {
+  const slot = getAccessorySlots(bikeType).find((s) => s.id === slotId)
+  if (!slot) return undefined
+  const chosen = accessories[slotId]
+  return slot.options.some((o) => o.id === chosen) ? chosen : slot.defaultId
+}
+
+/* ------------------------------ Teileliste ------------------------------ */
 
 export interface StandardPartsContext {
   frame?: CatalogFrame
+  frameVariants?: VariantSelection
   groupset?: CatalogGroupset
   groupsetVariants?: VariantSelection
   wheels?: CatalogWheelset
   wheelsVariants?: VariantSelection
   tireVariants?: VariantSelection
+  accessories?: AccessorySelection
 }
 
 function rotor(size: number) {
@@ -279,48 +525,80 @@ function rotor(size: number) {
 
 export function getStandardParts(
   bikeType: BikeType | null,
-  { frame, groupset, groupsetVariants = {}, wheels, wheelsVariants = {}, tireVariants = {} }: StandardPartsContext = {},
+  {
+    frame,
+    frameVariants = {},
+    groupset,
+    groupsetVariants = {},
+    wheels,
+    wheelsVariants = {},
+    tireVariants = {},
+    accessories = {},
+  }: StandardPartsContext = {},
 ): StandardPart[] {
   if (!bikeType || !SUPPORTED_BIKE_TYPES.includes(bikeType)) return []
 
+  const mtb = bikeType === 'hardtail-mtb'
   const gravel = bikeType === 'gravel'
+  const wants = (slotId: string) => accessory(bikeType, accessories, slotId) === 'on'
   const saddle = bikeType === 'timetrial' ? config.timetrialSaddle : config.saddle
   const rim = selectedRim(wheels, wheelsVariants)
   const [front, rear] = frame?.brakeRotors ?? config.defaultRotors
   // Bringt die Schaltgruppe ein zum Rahmen passendes Lager mit, braucht es kein zusätzliches.
   const bottomBracketInSet = hasBottomBracketInSet(groupset, frame)
   const bottomBracket = bottomBracketInSet ? undefined : config.bottomBrackets[`${frame?.id}|${groupset?.id}`]
-  const gravelTire = getGravelTire()
+  const tirePart = getTirePart(bikeType)
+  const tireOption = selectedTireOption(bikeType, tireVariants)
+  const pedalId = accessory(bikeType, accessories, 'pedals')
+  const pedals = pedalId && pedalId !== 'none' ? config.pedals?.[pedalId] : undefined
 
-  return [
-    { id: 'saddle', label: 'Sattel', ...saddle },
-    { id: 'bartape', label: 'Lenkerband', ...config.barTape },
-    gravel
+  const tires: StandardPart | undefined = !wants('tires')
+    ? undefined
+    : tirePart && tireOption
       ? {
           id: 'tires',
           label: 'Reifen',
-          name: gravelTire.name,
-          detail: `2 Stück, ${getSelectedVariantOptions(gravelTire, tireVariants)[0]?.option.label ?? ''}`,
-          shopChoice: gravelTireShopChoice(tireVariants),
-          price: getConfiguredPrice(gravelTire, tireVariants),
-          weight: getConfiguredWeight(gravelTire, tireVariants),
-          url: gravelTire.url,
+          name: tireOption.name ?? tirePart.name,
+          detail: mtb ? '2 Stück' : `2 Stück, ${tireOption.label}`,
+          shopChoice: tireShopChoice(tireConfig(bikeType)!.tire, tireOption),
+          price: getConfiguredPrice(tirePart, tireVariants),
+          weight: getConfiguredWeight(tirePart, tireVariants),
+          url: tireOption.url ?? tirePart.url,
         }
-      : { id: 'tires', label: 'Reifen', ...config.roadTire },
-    {
-      id: 'tubes',
-      label: 'Schläuche',
-      name: config.tubes.name,
-      detail: `2 Stück, ${gravel ? 'Gravel 32–47C' : 'Rennrad 18–28C'}, ${valveLength(rim ? Number(rim.id) : undefined)}`,
-      price: config.tubes.price,
-      weight: 2 * (gravel ? config.tubes.weightGravel : config.tubes.weightRoad),
-      url: config.tubes.url,
-      shopChoice: [
-        '„Presta Valve“',
-        `„${gravel ? (config.tubes.shopGravel ?? '') : (config.tubes.shopRoad ?? '')}“`,
-        shopValve(rim ? Number(rim.id) : undefined),
-      ].join(' · '),
-    },
+      : { id: 'tires', label: 'Reifen', ...config.roadTire }
+
+  const tubes: StandardPart | undefined = !wants('tubes')
+    ? undefined
+    : mtb
+      ? { id: 'tubes', label: 'Schläuche', ...config.mtbTubes }
+      : {
+          id: 'tubes',
+          label: 'Schläuche',
+          name: config.tubes.name,
+          detail: `2 Stück, ${gravel ? 'Gravel 32–47C' : 'Rennrad 18–28C'}, ${valveLength(rim ? Number(rim.id) : undefined)}`,
+          price: config.tubes.price,
+          weight: 2 * (gravel ? config.tubes.weightGravel : config.tubes.weightRoad),
+          url: config.tubes.url,
+          shopChoice: [
+            '„Presta Valve“',
+            `„${gravel ? (config.tubes.shopGravel ?? '') : (config.tubes.shopRoad ?? '')}“`,
+            shopValve(rim ? Number(rim.id) : undefined),
+          ].join(' · '),
+        }
+
+  const parts: (StandardPart | undefined)[] = [
+    // Teile, die zum Rahmen gehören, aber nicht dabei sind (z. B. Federgabel, Cockpit)
+    ...getExtraParts(frame, frameVariants),
+    wants('saddle') ? { id: 'saddle', label: 'Sattel', ...saddle } : undefined,
+    mtb
+      ? wants('grips') && config.grips
+        ? { id: 'grips', label: 'Griffe', ...config.grips }
+        : undefined
+      : wants('bartape')
+        ? { id: 'bartape', label: 'Lenkerband', ...config.barTape }
+        : undefined,
+    tires,
+    tubes,
     // Bringt die Schaltgruppe Bremsscheiben mit, braucht es keine zusätzlichen.
     ...(groupset?.includesRotors
       ? []
@@ -336,8 +614,21 @@ export function getStandardParts(
             shopChoice: front === rear ? `„${front}“, Menge 2` : `1 × „${front}“ (VR) und 1 × „${rear}“ (HR)`,
           },
         ]),
-    ...(bottomBracket ? [{ id: 'bottomBracket', label: 'Innenlager', ...bottomBracket }] : []),
+    bottomBracket ? { id: 'bottomBracket', label: 'Innenlager', ...bottomBracket } : undefined,
     // Nicht im Set enthaltene Teile der Schaltgruppe (z. B. Kurbel, Kassette, Kette)
     ...getExtraParts(groupset, groupsetVariants),
+    pedals
+      ? {
+          id: 'pedals',
+          label: 'Pedale',
+          name: pedals.name,
+          detail: pedals.detail,
+          shopChoice: pedals.shopChoice,
+          price: pedals.price,
+          weight: pedals.weight,
+          url: pedals.url,
+        }
+      : undefined,
   ]
+  return parts.filter((p): p is StandardPart => Boolean(p))
 }

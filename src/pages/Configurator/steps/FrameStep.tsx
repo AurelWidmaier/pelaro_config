@@ -1,5 +1,12 @@
 import { useConfigurator } from '../../../context/ConfiguratorContext'
-import { getConfiguredPrice, getConfiguredWeight, getFrameById, getPriceBracket, suggestFrames } from '../../../config/parts'
+import {
+  getConfiguredPrice,
+  getConfiguredWeight,
+  getExtraParts,
+  getFrameById,
+  getPriceBracket,
+  suggestFrames,
+} from '../../../config/parts'
 import { OptionCard } from '../../../components/OptionCard'
 import { PartDetails } from '../../../components/PartDetails'
 import { BudgetBar } from '../../../components/BudgetBar'
@@ -89,7 +96,12 @@ export function FrameStep() {
         ))}
       </div>
       {selectedFrame && (
-        <PartDetails part={selectedFrame} selection={frameVariants} onChange={setFrameVariant} />
+        <PartDetails
+          part={selectedFrame}
+          selection={frameVariants}
+          onChange={setFrameVariant}
+          extras={getExtraParts(selectedFrame, frameVariants)}
+        />
       )}
       {selectedFrame && getFrameSizes(selectedFrame).length > 0 && (
         <FrameSizeAdvisor
