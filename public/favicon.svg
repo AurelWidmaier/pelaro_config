@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <circle cx="32" cy="32" r="28" fill="#244855"/>
-  <circle cx="32" cy="32" r="16" fill="none" stroke="#FBE9D0" stroke-width="3"/>
-  <circle cx="32" cy="32" r="3" fill="#E64833"/>
-  <path d="M32 32 L20 44 M32 32 L44 44 M32 32 L32 16" stroke="#FBE9D0" stroke-width="2.5" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1600"><defs><clipPath id="c"><rect width="1600" height="1600" rx="360"/></clipPath></defs><rect width="1600" height="1600" rx="360" fill="#244855"/><g clip-path="url(#c)"><g transform="translate(-490.7 480.0) scale(1.33333) translate(-230 -700)"><path fill="#fbe9d0" fill-rule="evenodd" d="M1040 720H1340C1570 720 1648 782 1648 880C1648 982 1570 1040 1340 1040H1226V1166H1040ZM1226 830H1340C1440 830 1460 850 1460 879C1460 910 1440 928 1340 928H1226Z"/><path fill="#e64833" d="M680 725L1042 711V739ZM533 764L1042 750V778ZM560 802L1042 788V816ZM493 841L1042 827V855ZM443 880L1042 866V894ZM307 918L1042 904V932ZM243 957L1042 943V971ZM362 995L1042 981V1009ZM476 1034L1042 1020V1048ZM508 1073L1042 1059V1087ZM546 1111L1042 1097V1125ZM697 1150L1042 1136V1164Z"/></g></g></svg>

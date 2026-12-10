@@ -55,7 +55,7 @@ in `parts.ts` ergänzen.
 
 Jede wählbare Kombination braucht beide Dateien. Wählbar sind nur Teile mit
 Händler-Link; Platzhalter-Teile (ohne Link) erscheinen nur, solange es für den
-Bike-Typ kein echtes Produkt gibt (zurzeit Hardtail – dort gibt es keine Bilder).
+Bike-Typ kein echtes Produkt gibt (zurzeit bei keinem Bike-Typ).
 
 ## Neues Komplettbike mit Gemini erzeugen
 

@@ -20,6 +20,11 @@ const frameSpcycleR088 = partImage('frame/spcycle-r088.png')
 const frameBxtPro145 = partImage('frame/bxt-pro-145.png')
 const frameBxtGravel135 = partImage('frame/bxt-gravel-135.png')
 const frameBxtTt219 = partImage('frame/bxt-tt-219.png')
+const frameVbM097 = partImage('frame/velobuild-vb-m-097.png')
+const wheelsEliteSlrMtb = partImage('wheels/elitewheels-slr-mtb.png')
+const wheelsDurocBoost = partImage('wheels/duroc-boost.png')
+const groupsetLtwooAx12 = partImage('groupset/ltwoo-ax12.png')
+const groupsetShimanoDeore = partImage('groupset/shimano-deore-m5100.png')
 const frameVelobuildR268 = partImage('frame/velobuild-vb-r-268.png')
 const wheelsEliteEnt20 = partImage('wheels/elitewheels-ent-2-0.png')
 const wheelsEliteSlrGravel = partImage('wheels/elitewheels-slr-gravel.png')
@@ -35,6 +40,7 @@ const previewRennrad = `${ASSET_BASE}/bikes/bxtPro145_ent2_er7.png`
 const previewGravel = `${ASSET_BASE}/bikes/bxtgravel135_slr_grt12.png`
 // Dateiname exakt wie in cdn/bikes/ (R2 unterscheidet Groß-/Kleinschreibung)
 const previewTimetrial = `${ASSET_BASE}/bikes/BXTTT219_aerott_er9tt.png`
+const previewHardtail = `${ASSET_BASE}/bikes/vbM097_slrmtb_ax12.png`
 
 /**
  * Lokale Platzhalter-Grafiken. In der Datenbank werden sie als
@@ -119,7 +125,7 @@ export const BIKE_TYPES: BikeTypeInfo[] = [
     id: 'hardtail-mtb',
     name: 'Hardtail-MTB',
     description: 'Robustes Mountainbike mit Federgabel – für Trails und unebenes Gelände.',
-    image: frameHardtailAlu,
+    image: previewHardtail,
     hint: 'Nimm das, wenn du vor allem im Gelände, auf Trails und Wurzelwegen unterwegs bist.',
   },
 ]
@@ -671,7 +677,7 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
     // Rahmen 1100 g (M, ohne Metallteile) + Sattelstütze 230 g + geschätzt 120 g für
     // Steuersatz, Steckachse, Schaltauge und Sattelklemme
     weight: 1450,
-    image: frameHardtailCarbon,
+    image: frameVbM097,
     shopChoice: '„{size}“ · Bottom Bracket „T47“ · „{finish}“',
     specs: [
       { label: 'Einsatz', value: 'Cross-Country / Trail-Hardtail, 29"' },
@@ -748,10 +754,6 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
       },
     ],
   },
-  { id: 'frame-hardtail-alu-basic', bikeType: 'hardtail-mtb', material: 'alu', name: 'Alu Hardtail Einstieg', description: 'Stabiler Alu-Rahmen für den Einstieg ins Mountainbiken.', price: 219, image: frameHardtailAlu },
-  { id: 'frame-hardtail-alu-sport', bikeType: 'hardtail-mtb', material: 'alu', name: 'Alu Hardtail Trail', description: 'Trail-orientierte Geometrie mit mehr Reserven bei ruppigem Terrain.', price: 379, image: frameHardtailAlu },
-  { id: 'frame-hardtail-carbon-trail', bikeType: 'hardtail-mtb', material: 'carbon', name: 'Carbon Trail', description: 'Leichter Carbon-Rahmen für effizientes Bergauffahren mit Reserven im Trail.', price: 579, image: frameHardtailCarbon },
-  { id: 'frame-hardtail-carbon-race', bikeType: 'hardtail-mtb', material: 'carbon', name: 'Carbon Hardtail', description: 'Federleichter Carbon-Rahmen für Marathon- und Renneinsatz.', price: 929, image: frameHardtailCarbon },
 ]
 
 /* ------------------------------ Schaltung ------------------------------ */
@@ -856,10 +858,10 @@ export const DEFAULT_GROUPSET_CATALOG: CatalogGroupset[] = [
   { id: 'groupset-2x-mittelklasse', bikeTypes: ['rennrad', 'gravel'], kind: 'mechanisch-2x', name: '2x Mittelklasse-Schaltung', description: 'Präzisere Gangwechsel und geringeres Gewicht als die Einsteigerstufe.', price: 299, image: groupsetMittelklasse },
   { id: 'groupset-2x-performance', bikeTypes: ['rennrad', 'gravel'], kind: 'mechanisch-2x', name: '2x Performance-Schaltung', description: 'Leichtbau-Komponenten für schnelle, verlustarme Gangwechsel.', price: 649, image: groupsetPerformance },
 
-  // Mechanisch, 1-fach – passend für Gravel und Hardtail-MTB
-  { id: 'groupset-1x-einsteiger', bikeTypes: ['gravel', 'hardtail-mtb'], kind: 'mechanisch-1x', name: '1x Einsteiger-Schaltung', description: 'Simple 1-fach Schaltung ohne Umwerfer – weniger Technik, weniger Wartung.', price: 159, image: groupsetEinsteiger },
-  { id: 'groupset-1x-mittelklasse', bikeTypes: ['gravel', 'hardtail-mtb'], kind: 'mechanisch-1x', name: '1x Mittelklasse-Schaltung', description: 'Breite Kassette für viel Bandbreite bei nur einem Kettenblatt.', price: 329, image: groupsetMittelklasse },
-  { id: 'groupset-1x-performance', bikeTypes: ['gravel', 'hardtail-mtb'], kind: 'mechanisch-1x', name: '1x12 Performance-Schaltung', description: 'Präzises 1x12-Setup mit Clutch-Schaltwerk für ruhigen Kettenlauf.', price: 679, image: groupsetPerformance },
+  // Mechanisch, 1-fach – Gravel
+  { id: 'groupset-1x-einsteiger', bikeTypes: ['gravel'], kind: 'mechanisch-1x', name: '1x Einsteiger-Schaltung', description: 'Simple 1-fach Schaltung ohne Umwerfer – weniger Technik, weniger Wartung.', price: 159, image: groupsetEinsteiger },
+  { id: 'groupset-1x-mittelklasse', bikeTypes: ['gravel'], kind: 'mechanisch-1x', name: '1x Mittelklasse-Schaltung', description: 'Breite Kassette für viel Bandbreite bei nur einem Kettenblatt.', price: 329, image: groupsetMittelklasse },
+  { id: 'groupset-1x-performance', bikeTypes: ['gravel'], kind: 'mechanisch-1x', name: '1x12 Performance-Schaltung', description: 'Präzises 1x12-Setup mit Clutch-Schaltwerk für ruhigen Kettenlauf.', price: 679, image: groupsetPerformance },
 
   // Elektronisch – Premium-Option für Rennrad und Gravel
   {
@@ -1094,7 +1096,7 @@ export const DEFAULT_GROUPSET_CATALOG: CatalogGroupset[] = [
     freehub: 'shimano-hg',
     includesRotors: true,
     rotorMount: '6-bolt',
-    image: groupsetMittelklasse,
+    image: groupsetLtwooAx12,
     shopChoice: '„{cassette} Cassette“ · „{chainring}T“ · „{bottomBracket}“ · „{crankLength}mm“',
     specs: [
       { label: 'Typ', value: 'Mechanisch, 1 × 12-fach, MTB' },
@@ -1157,7 +1159,7 @@ export const DEFAULT_GROUPSET_CATALOG: CatalogGroupset[] = [
     // Schalthebel ca. 120 + Schaltwerk 316 + Kette ca. 260 + Kassette (je nach Bandbreite)
     weight: 1230,
     freehub: 'shimano-hg',
-    image: groupsetEinsteiger,
+    image: groupsetShimanoDeore,
     shopChoice: '„{cassette}{color} W“ (W = mit Kette)',
     specs: [
       { label: 'Typ', value: 'Mechanisch, 1 × 11-fach, MTB' },
@@ -1453,7 +1455,7 @@ export const DEFAULT_WHEELS_CATALOG: CatalogWheelset[] = [
     url: 'https://s.click.aliexpress.com/e/_c3U4D3Yl',
     // Händlerangabe 1406–1526 g je Felge, Boost-Naben + ca. 70 g; Basis 30 × 25 mm
     weight: 1506,
-    image: wheelsAero,
+    image: wheelsEliteSlrMtb,
     shopChoice: '„{rim}“ · „{rotorMount}“ · „F15x110mm R12x148mm“ · „{freehub}“',
     specs: [
       { label: 'Material', value: 'Carbon, hookless' },
@@ -1507,7 +1509,7 @@ export const DEFAULT_WHEELS_CATALOG: CatalogWheelset[] = [
     price: 218.39,
     url: 'https://s.click.aliexpress.com/e/_c3DN4lIZ',
     weight: 2122,
-    image: wheelsSport,
+    image: wheelsDurocBoost,
     shopChoice: '„{rim} set 29BOOST“',
     specs: [
       { label: 'Material', value: 'Aluminium' },
@@ -1537,10 +1539,6 @@ export const DEFAULT_WHEELS_CATALOG: CatalogWheelset[] = [
       { id: 'freehub', label: 'Freilauf', options: [{ id: 'shimano-hg', label: 'Shimano HG' }] },
     ],
   },
-  { id: 'wheels-hardtail-alu-basic', bikeTypes: ['hardtail-mtb'], material: 'alu', name: 'Alu-Laufräder Alltag', description: 'Stabile, breite Alu-Laufräder für den Alltag auf dem Trail.', price: 149, image: wheelsAlltag },
-  { id: 'wheels-hardtail-alu-sport', bikeTypes: ['hardtail-mtb'], material: 'alu', name: 'Alu-Laufräder Trail', description: 'Leichtere Alu-Laufräder für spürbar agileres Fahrverhalten im Gelände.', price: 269, image: wheelsSport },
-  { id: 'wheels-hardtail-carbon-trail', bikeTypes: ['hardtail-mtb'], material: 'carbon', name: 'Carbon-Laufräder Trail', description: 'Steife, leichte Carbon-Laufräder für effizienten Vortrieb im Gelände.', price: 449, image: wheelsAero },
-  { id: 'wheels-hardtail-carbon-race', bikeTypes: ['hardtail-mtb'], material: 'carbon', name: 'Carbon-Laufräder Race', description: 'Renntaugliche Carbon-Laufräder für maximale Effizienz im Wettkampf.', price: 719, image: wheelsAero },
 ]
 
 /* ------------------------------ Katalog -------------------------------- */
