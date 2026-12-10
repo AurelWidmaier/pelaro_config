@@ -145,8 +145,15 @@ export function Datenschutz() {
       <p>
         Hast du zugestimmt, können wir die Frage mit unserer Antwort ohne Namen und E-Mail-Adresse auf der Website
         veröffentlichen; persönliche Angaben im Fragetext entfernen wir vorher. Die E-Mails verschicken wir über den Dienst
-        Resend (Resend, Inc., USA), mit dem ein Vertrag zur Auftragsverarbeitung besteht; dabei werden deine
-        E-Mail-Adresse und der Inhalt der Nachricht in die USA übertragen (Grundlage: EU-Standardvertragsklauseln).
+        Resend (Resend, Inc., USA), mit dem ein Vertrag zur Auftragsverarbeitung besteht. Der Versand läuft über
+        Server in der EU (Irland); weil Resend ein US-Unternehmen ist, kann ein Zugriff aus den USA nicht ausgeschlossen
+        werden (Grundlage: EU-Standardvertragsklauseln). Öffnungen und Klicks in den E-Mails werten wir nicht aus.
+      </p>
+      <p>
+        Benachrichtigungen über neue Nachrichten und E-Mails, die du uns direkt schreibst, empfangen wir in einem
+        Postfach bei Google (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). E-Mails an Adressen
+        unserer Domain pelaro.one leitet Cloudflare (siehe Abschnitt 3) dorthin weiter, ohne sie zu speichern. Rechtsgrundlage
+        ist unser berechtigtes Interesse, Anfragen zu beantworten (Art. 6 Abs. 1 lit. f DSGVO).
       </p>
       <p>
         Name und E-Mail-Adresse löschen wir automatisch 6 Monate nach der Antwort. Nicht veröffentlichte Fragen löschen
