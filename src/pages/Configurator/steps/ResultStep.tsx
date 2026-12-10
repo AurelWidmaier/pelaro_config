@@ -19,6 +19,8 @@ import { SHIPPING_NOTE, formatPrice, formatWeight } from '../../../utils/format'
 import { BikeCanvas } from '../../../components/BikeCanvas'
 import { Lightbox } from '../../../components/Lightbox'
 import { ToolChecklist } from '../../../components/ToolChecklist'
+import { PublicAnswers } from '../../../components/PublicAnswers'
+import { QuestionBox } from '../../../components/QuestionBox'
 import { getToolList } from '../../../config/tools'
 import { StepShell } from '../StepShell'
 import { trackEvent, trackOutbound } from '../../../lib/analytics'
@@ -236,6 +238,19 @@ export function ResultStep() {
             title={`${frame?.name} – in echt`}
           />
         </section>
+      )}
+
+      {frame && (
+        <div className={styles.qa}>
+          <PublicAnswers kind="build" contextId={frame.id} title={`Fragen zu Builds mit dem ${frame.name}`} />
+          <QuestionBox
+            kind="build"
+            contextId={frame.id}
+            contextLabel={[frame.name, groupset?.name, wheels?.name].filter(Boolean).join(' · ')}
+            title="Fragen zu deinem Build?"
+            intro="Passt alles zusammen, welche Größe, was beim Aufbau beachten? Frag mich – ich antworte per E-Mail, als Text oder kurzes Video."
+          />
+        </div>
       )}
     </StepShell>
   )

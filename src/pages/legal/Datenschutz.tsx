@@ -127,7 +127,27 @@ export function Datenschutz() {
         Seite sind deine Angaben weg.
       </p>
 
-      <h2 id="youtube">6. YouTube-Videos</h2>
+      <h2 id="fragen">6. Fragen an uns (Tutorial und Konfigurator)</h2>
+      <p>
+        Über das Formular „Frage stellen“ kannst du uns Fragen zum Aufbau oder zu deinem Build schicken. Gespeichert
+        werden deine Frage, die E-Mail-Adresse, optional dein Name, das Thema bzw. die gewählten Teile, auf die sich die
+        Frage bezieht, und ob du einer Veröffentlichung zustimmst. Die Daten liegen in unserer Datenbank bei Supabase
+        (siehe Abschnitt 2). Wir nutzen sie nur, um deine Frage zu beantworten und dich per E-Mail über den Eingang und
+        die Antwort zu informieren. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du
+        jederzeit per E-Mail an <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> widerrufen kannst.
+      </p>
+      <p>
+        Hast du zugestimmt, können wir die Frage mit unserer Antwort ohne Namen und E-Mail-Adresse auf der Website
+        veröffentlichen; persönliche Angaben im Fragetext entfernen wir vorher. Die E-Mails verschicken wir über den Dienst
+        Resend (Resend, Inc., USA), mit dem ein Vertrag zur Auftragsverarbeitung besteht; dabei werden deine
+        E-Mail-Adresse und der Inhalt der Nachricht in die USA übertragen (Grundlage: EU-Standardvertragsklauseln).
+      </p>
+      <p>
+        Name und E-Mail-Adresse löschen wir automatisch 6 Monate nach der Antwort. Nicht veröffentlichte Fragen löschen
+        wir 12 Monate nach der Bearbeitung vollständig.
+      </p>
+
+      <h2 id="youtube">7. YouTube-Videos</h2>
       <p>
         In den Anleitungen binden wir Videos von YouTube ein, einem Dienst der Google Ireland Limited, Gordon House,
         Barrow Street, Dublin 4, Irland. Solange du nicht auf „Abspielen“ klickst, wird nichts von YouTube geladen;
@@ -142,7 +162,7 @@ export function Datenschutz() {
         .
       </p>
 
-      <h2 id="affiliate">7. Affiliate-Links und Händler</h2>
+      <h2 id="affiliate">8. Affiliate-Links und Händler</h2>
       <p>
         Links zu Händlern sind teilweise Affiliate-Links, vor allem zum Partnerprogramm von AliExpress und zu LAMEDA (über Shopify Collabs). Solange du einen
         Link nicht anklickst, werden keine Daten an den Händler übertragen. Klickst du darauf, wechselst du auf die Seite
@@ -153,13 +173,13 @@ export function Datenschutz() {
         berechtigtes Interesse an der Finanzierung dieses kostenlosen Angebots (Art. 6 Abs. 1 lit. f DSGVO).
       </p>
 
-      <h2 id="schriften">8. Schriftarten</h2>
+      <h2 id="schriften">9. Schriftarten</h2>
       <p>
         Die Schriften liegen auf unserem eigenen Server. Beim Laden der Seite wird keine Verbindung zu Google Fonts oder
         anderen Schrift-Anbietern aufgebaut.
       </p>
 
-      <h2 id="rechte">9. Deine Rechte</h2>
+      <h2 id="rechte">10. Deine Rechte</h2>
       <p>Du hast jederzeit das Recht auf:</p>
       <ul>
         <li>Auskunft über die zu dir gespeicherten Daten (Art. 15 DSGVO)</li>

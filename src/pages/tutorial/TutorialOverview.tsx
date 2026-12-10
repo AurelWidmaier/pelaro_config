@@ -1,4 +1,6 @@
 import { Link, Navigate, useLocation } from 'react-router-dom'
+import { PublicAnswers } from '../../components/PublicAnswers'
+import { QuestionBox } from '../../components/QuestionBox'
 import { RevealOnScroll } from '../../components/RevealOnScroll'
 import { Seo } from '../../components/Seo'
 import { TUTORIAL, TUTORIAL_VIDEOS } from '../../content/tutorial'
@@ -99,6 +101,17 @@ export function TutorialOverview() {
       </div>
 
       <VideoGrid videos={UNIQUE_VIDEOS} title="Videos zum Mitmachen" />
+
+      <div className={styles.qa}>
+        <PublicAnswers kind="tutorial" title="Fragen & Antworten aus der Community" showContext />
+        <QuestionBox
+          kind="tutorial"
+          contextId="allgemein"
+          contextLabel="Allgemeine Frage zum Aufbau"
+          title="Hängst du irgendwo fest?"
+          intro="Egal ob Schaltung, Bremsen oder Lager: Schick mir deine Frage – ich antworte per E-Mail, als Text oder kurzes Video."
+        />
+      </div>
     </div>
   )
 }

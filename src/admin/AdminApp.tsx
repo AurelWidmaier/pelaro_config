@@ -8,6 +8,7 @@ import { UsagePage } from './UsagePage'
 import { ProductsPage } from './ProductsPage'
 import { ProductEditor } from './ProductEditor'
 import { StandardPartsPage } from './StandardPartsPage'
+import { QuestionsNavLabel, QuestionsPage } from './QuestionsPage'
 import styles from './Admin.module.css'
 
 type AdminState = 'loading' | 'signed-out' | 'forbidden' | 'admin'
@@ -71,6 +72,9 @@ export default function AdminApp() {
             <NavLink to="/admin" end className={navClass}>
               Übersicht
             </NavLink>
+            <NavLink to="/admin/fragen" className={navClass}>
+              <QuestionsNavLabel />
+            </NavLink>
             <NavLink to="/admin/nutzung" className={navClass}>
               Nutzung
             </NavLink>
@@ -95,6 +99,7 @@ export default function AdminApp() {
       <main className={`container ${styles.main}`}>
         <Routes>
           <Route index element={<Dashboard />} />
+          <Route path="fragen" element={<QuestionsPage />} />
           <Route path="nutzung" element={<UsagePage />} />
           <Route path="produkte" element={<ProductsPage />} />
           <Route path="produkte/neu" element={<ProductEditor />} />

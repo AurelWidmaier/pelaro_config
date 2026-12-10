@@ -1,4 +1,6 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
+import { PublicAnswers } from '../../components/PublicAnswers'
+import { QuestionBox } from '../../components/QuestionBox'
 import { RevealOnScroll } from '../../components/RevealOnScroll'
 import { Seo } from '../../components/Seo'
 import { TUTORIAL, TUTORIAL_VIDEOS } from '../../content/tutorial'
@@ -84,6 +86,11 @@ export function TutorialTopic() {
       )}
 
       <VideoGrid videos={videos} title={`Alle Videos: ${group.title}`} />
+
+      <div className={styles.qa}>
+        <PublicAnswers kind="tutorial" contextId={group.id} title={`Fragen & Antworten: ${group.title}`} />
+        <QuestionBox kind="tutorial" contextId={group.id} contextLabel={group.heading} />
+      </div>
 
       <nav className={styles.pager} aria-label="Weitere Tutorials">
         {prev ? (

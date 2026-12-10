@@ -114,3 +114,6 @@ create policy "Admins ändern Produktbilder" on storage.objects
   for update to authenticated using (bucket_id = 'product-images' and (select private.is_admin()));
 create policy "Admins löschen Produktbilder" on storage.objects
   for delete to authenticated using (bucket_id = 'product-images' and (select private.is_admin()));
+
+-- Fragen & Antworten (Tabelle questions, Funktion public_qa, Bucket qa-videos, Löschjob questions-retention): siehe supabase/questions.sql
+-- Edge Function „qa“ (Fragen annehmen, E-Mails über Resend): supabase/functions/qa/index.ts

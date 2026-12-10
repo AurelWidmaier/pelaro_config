@@ -845,3 +845,11 @@
     grid-column: auto;
   }
 }
+
+/* Fragen & Antworten */
+.qa {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 36px;
+}
