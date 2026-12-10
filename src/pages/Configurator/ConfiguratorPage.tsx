@@ -3,6 +3,7 @@ import { AnimatePresence } from 'framer-motion'
 import { useConfigurator } from '../../context/ConfiguratorContext'
 import { ProgressSteps } from '../../components/ProgressSteps'
 import { Seo } from '../../components/Seo'
+import { BetaNotice } from '../../components/BetaNotice'
 import { PAGES } from '../../seo/pages'
 import { BikeTypeStep } from './steps/BikeTypeStep'
 import { BudgetStep } from './steps/BudgetStep'
@@ -25,6 +26,7 @@ export function ConfiguratorPage() {
       <Seo meta={PAGES.configurator} />
       <div className={`${styles.progressBar} container`}>
         <ProgressSteps current={step} onSelect={goToStep} />
+        {step === 'biketype' && <BetaNotice />}
       </div>
       <div className="container">
         <AnimatePresence mode="wait">

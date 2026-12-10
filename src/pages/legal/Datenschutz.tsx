@@ -109,7 +109,8 @@ export function Datenschutz() {
       </p>
       <p>
         Deine Entscheidung selbst speichern wir im localStorage, damit der Banner nicht bei jedem Besuch erscheint. Das
-        ist dafür technisch unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).
+        ist dafür technisch unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Genauso merken wir uns dort, wenn du den
+        Hinweis zur Testphase im Konfigurator geschlossen hast, damit er nicht erneut erscheint.
       </p>
       <p>
         Du kannst deine Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen:{' '}

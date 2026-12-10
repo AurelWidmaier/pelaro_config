@@ -5,7 +5,7 @@
  *
  * Läuft als Teil von `npm run build` nach dem Client- und dem SSR-Build.
  */
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -28,6 +28,14 @@ for (const page of allPages()) {
   const file = join(dist, page.path, 'index.html')
   if (!existsSync(file)) throw new Error(`Fehlt: ${file}`)
   inject(file, page.path)
+  // Unterseiten als <pfad>.html statt <pfad>/index.html ablegen: Netlify liefert dann
+  // /konfigurator direkt mit 200 aus, statt erst auf /konfigurator/ umzuleiten –
+  // passend zu Canonical-Link und Sitemap (ohne Schrägstrich am Ende).
+  if (page.path !== '/') {
+    renameSync(file, join(dist, `${page.path}.html`))
+    const dir = join(dist, page.path)
+    if (readdirSync(dir).length === 0) rmdirSync(dir)
+  }
   count++
 }
 

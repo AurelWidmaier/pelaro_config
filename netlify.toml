@@ -29,7 +29,7 @@
   status = 200
 
 # Alle öffentlichen Seiten liegen als eigene, vorgerenderte HTML-Datei in dist/
-# (z. B. dist/tutorial/bremsen/index.html) und laden deshalb auch beim Neuladen
+# (z. B. dist/tutorial/bremsen.html) und laden deshalb auch beim Neuladen
 # direkt. Für alle anderen Adressen liefert Netlify automatisch dist/404.html mit
 # echtem Status 404 aus – deshalb gibt es bewusst keine Catch-all-Regel "/* → /index.html".
 

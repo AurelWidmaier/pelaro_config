@@ -1,6 +1,7 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { PublicAnswers } from '../components/PublicAnswers'
 import { QuestionBox } from '../components/QuestionBox'
+import { QUESTION_CATEGORIES } from '../lib/questions'
 import { Seo } from '../components/Seo'
 import { PAGES } from '../seo/pages'
 import styles from './Fragen.module.css'
@@ -13,6 +14,9 @@ const HOW = [
 
 /** Eigene Seite fürs Fragen-Tool: Formular gleich offen, darunter die öffentlichen Antworten. */
 export function Fragen() {
+  // Link aus dem Konfigurator-Hinweis: /fragen?art=konfigurator wählt die Art vor
+  const [params] = useSearchParams()
+  const category = QUESTION_CATEGORIES.find((c) => c.id === params.get('art'))?.id ?? 'bike'
   return (
     <div className={`container ${styles.page}`}>
       <Seo meta={PAGES.fragen} />
@@ -33,6 +37,8 @@ export function Fragen() {
       </header>
 
       <QuestionBox
+        key={category}
+        defaultCategory={category}
         kind="tutorial"
         contextId="allgemein"
         contextLabel="Allgemeine Frage"

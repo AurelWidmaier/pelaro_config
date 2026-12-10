@@ -13,6 +13,8 @@ interface QuestionBoxProps {
   intro?: string
   /** Formular gleich aufgeklappt zeigen (z. B. auf der Fragen-Seite). */
   defaultOpen?: boolean
+  /** Vorausgewählte Art, z. B. über /fragen?art=konfigurator */
+  defaultCategory?: QuestionCategory
 }
 
 /** „Frag mich“-Formular: Frage landet im Admin-Bereich, Antwort kommt per E-Mail. */
@@ -23,9 +25,10 @@ export function QuestionBox({
   title = 'Etwas nicht verstanden?',
   intro = 'Schick mir deine Frage – ich antworte per E-Mail, als Text oder kurzes Video.',
   defaultOpen = false,
+  defaultCategory = 'bike',
 }: QuestionBoxProps) {
   const [open, setOpen] = useState(defaultOpen)
-  const [category, setCategory] = useState<QuestionCategory>('bike')
+  const [category, setCategory] = useState<QuestionCategory>(defaultCategory)
   const [question, setQuestion] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
