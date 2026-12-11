@@ -73,6 +73,53 @@ const BXT_TT_219_GEOMETRY: SizeChartRow[] = [
   { size: 'l', stack: 540.4, reach: 442 },
 ]
 
+/** Velobuild – nur Geometrie (Herstellerzeichnung, Stack K / Reach J), keine Körpergrößen. */
+const VELOBUILD_R368_GEOMETRY: SizeChartRow[] = [
+  { size: 'xs', stack: 509.5, reach: 371 },
+  { size: 's', stack: 530, reach: 381 },
+  { size: 'm', stack: 548, reach: 396 },
+  { size: 'l', stack: 568, reach: 407 },
+  { size: 'xl', stack: 591, reach: 424 },
+]
+
+const VELOBUILD_R177_GEOMETRY: SizeChartRow[] = [
+  { size: 'xs', stack: 500, reach: 386 },
+  { size: 's', stack: 515, reach: 388 },
+  { size: 'm', stack: 536, reach: 392 },
+  { size: 'l', stack: 556, reach: 395 },
+  { size: 'xl', stack: 576, reach: 403 },
+]
+
+/** VB-R-066: Zeichnung kennt XXS–L, angeboten werden XS–L. */
+const VELOBUILD_R066_GEOMETRY: SizeChartRow[] = [
+  { size: 'xs', stack: 532, reach: 370 },
+  { size: 's', stack: 556, reach: 376 },
+  { size: 'm', stack: 578, reach: 381 },
+  { size: 'l', stack: 604, reach: 389 },
+]
+
+const VELOBUILD_TT023_GEOMETRY: SizeChartRow[] = [
+  { size: 's', stack: 477, reach: 394 },
+  { size: 'm', stack: 501, reach: 411 },
+  { size: 'l', stack: 525, reach: 429 },
+]
+
+const VELOBUILD_GF003_GEOMETRY: SizeChartRow[] = [
+  { size: 'xs', stack: 531, reach: 363 },
+  { size: 's', stack: 556, reach: 372 },
+  { size: 'm', stack: 582, reach: 382 },
+  { size: 'l', stack: 608, reach: 391 },
+  { size: 'xl', stack: 633, reach: 401 },
+]
+
+/** Velobuild Impulse (GF006): Körpergrößen und Schrittlängen laut Hersteller. */
+const VELOBUILD_IMPULSE: SizeChartRow[] = [
+  { size: 'xs', minHeight: 160, maxHeight: 172, minInseam: 77, maxInseam: 80, stack: 542, reach: 375 },
+  { size: 's', minHeight: 166, maxHeight: 175, minInseam: 80, maxInseam: 83, stack: 562, reach: 394 },
+  { size: 'm', minHeight: 174, maxHeight: 185, minInseam: 82, maxInseam: 85, stack: 586, reach: 408 },
+  { size: 'l', minHeight: 180, maxHeight: 195, minInseam: 85, maxInseam: 88, stack: 610, reach: 427 },
+]
+
 /**
  * Leitet Körpergrößen über Stack + Reach von einem Rahmen mit Herstellertabelle
  * ab (gleiche Radgattung): gleiche Sitzposition ⇒ gleiche Körpergröße.
@@ -114,4 +161,10 @@ export const DEFAULT_SIZE_CHARTS: Record<string, SizeChart> = {
     source: 'derived',
     reference: 'BXT Pro-145',
   },
+  'frame-velobuild-vb-r-368': { rows: deriveHeights(VELOBUILD_R368_GEOMETRY, BXT_PRO_145), source: 'derived', reference: 'BXT Pro-145' },
+  'frame-velobuild-vb-r-177': { rows: deriveHeights(VELOBUILD_R177_GEOMETRY, BXT_PRO_145), source: 'derived', reference: 'BXT Pro-145' },
+  'frame-velobuild-vb-r-066': { rows: deriveHeights(VELOBUILD_R066_GEOMETRY, BXT_PRO_145), source: 'derived', reference: 'BXT Pro-145' },
+  'frame-velobuild-vb-tt-023': { rows: deriveHeights(VELOBUILD_TT023_GEOMETRY, BXT_PRO_145), source: 'derived', reference: 'BXT Pro-145' },
+  'frame-velobuild-gf-003': { rows: deriveHeights(VELOBUILD_GF003_GEOMETRY, BXT_GRAVEL_135), source: 'derived', reference: 'BXT Gravel-135' },
+  'frame-velobuild-impulse': { rows: VELOBUILD_IMPULSE, source: 'manufacturer' },
 }

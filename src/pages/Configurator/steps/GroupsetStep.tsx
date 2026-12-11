@@ -3,7 +3,9 @@ import {
   getConfiguredPrice,
   getConfiguredWeight,
   getExtraParts,
+  getFrameById,
   getGroupsetById,
+  getGroupsetIncompatibility,
   getPriceBracket,
   suggestGroupsets,
 } from '../../../config/parts'
@@ -26,6 +28,7 @@ export function GroupsetStep() {
     totalPrice,
     totalWeight,
     weightIncomplete,
+    frameId,
     groupsetId,
     groupsetVariants,
     groupsetLocks,
@@ -100,6 +103,7 @@ export function GroupsetStep() {
             onSelect={selectGroupset}
             weight={getConfiguredWeight(option, option.id === groupsetId ? groupsetVariants : {})}
             overBudget={otherTotal + option.price > budget}
+            disabledReason={getGroupsetIncompatibility(option, getFrameById(frameId))}
           />
         ))}
       </div>

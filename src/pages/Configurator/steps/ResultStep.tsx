@@ -12,7 +12,7 @@ import {
   getWheelsById,
   type VariantSelection,
 } from '../../../config/parts'
-import { SMALL_PARTS_WEIGHT, getAccessorySlots, getStandardParts } from '../../../config/standardParts'
+import { SMALL_PARTS, SMALL_PARTS_WEIGHT, getAccessorySlots, getStandardParts } from '../../../config/standardParts'
 import { findExportBikeImage, useRealFrameImages } from '../../../config/bikeImages'
 import { exportBikePdf, type PdfPartRow } from '../../../utils/exportPdf'
 import { SHIPPING_NOTE, formatPrice, formatWeight } from '../../../utils/format'
@@ -195,7 +195,9 @@ export function ResultStep() {
           </div>
           {bikeType && frame && (
             <div className={styles.budgetNote}>
-              Gewicht inkl. ca. {SMALL_PARTS_WEIGHT[bikeType]} g für Züge, Leitungen und Schrauben (geschätzt).
+              Gewicht inkl. ca. {SMALL_PARTS_WEIGHT[bikeType]} g Kleinteile (geschätzt):{' '}
+              {SMALL_PARTS[bikeType].map((i) => `${i.label} ${i.weight} g`).join(' · ')}. Ohne Pedale (außer du wählst
+              welche), Flaschenhalter und Computerhalter.
             </div>
           )}
           <div className={styles.budgetNote}>{SHIPPING_NOTE}</div>

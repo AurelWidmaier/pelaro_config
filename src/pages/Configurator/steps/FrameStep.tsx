@@ -1,5 +1,6 @@
 import { useConfigurator } from '../../../context/ConfiguratorContext'
 import {
+  FRAME_SEGMENTS,
   getConfiguredPrice,
   getConfiguredWeight,
   getExtraParts,
@@ -51,6 +52,15 @@ export function FrameStep() {
   const bracket = getPriceBracket('frame', budget)
   const selectedFrame = getFrameById(frameId)
   const otherTotal = totalPrice - getConfiguredPrice(selectedFrame, frameVariants)
+  // Unterkategorien (Aero, Leicht, Endurance …) nur, wenn es mehr als eine gibt
+  const order = Object.keys(FRAME_SEGMENTS)
+  const segments = [...new Set(options.map((o) => o.segment))].sort(
+    (a, b) => (a ? order.indexOf(a) : order.length) - (b ? order.indexOf(b) : order.length),
+  )
+  const groups =
+    segments.length > 1
+      ? segments.map((segment) => ({ segment, items: options.filter((o) => o.segment === segment) }))
+      : [{ segment: undefined, items: options }]
 
   return (
     <StepShell
@@ -82,21 +92,32 @@ export function FrameStep() {
           bracket={bracket}
         />
       </div>
-      <div className={styles.grid}>
-        {options.map((option) => (
-          <OptionCard
-            key={option.id}
-            option={option}
-            badge={MATERIAL_LABEL[option.material]}
-            selected={option.id === frameId}
-            recommended={option.id === recommendedId}
-            onSelect={selectFrame}
-            weight={getConfiguredWeight(option, option.id === frameId ? frameVariants : {})}
-            overBudget={otherTotal + option.price > budget}
-            promo={isVelobuild(`${option.brand ?? ''} ${option.name}`) ? VELOBUILD_PROMO_TEXT : undefined}
-          />
-        ))}
-      </div>
+      {groups.map(({ segment, items }) => (
+        <section key={segment ?? 'alle'} className={styles.segment}>
+          {segment && (
+            <div className={styles.segmentHead}>
+              <h3 className={styles.segmentTitle}>{FRAME_SEGMENTS[segment].label}</h3>
+              <p className={styles.segmentText}>{FRAME_SEGMENTS[segment].text}</p>
+            </div>
+          )}
+          {!segment && segments.length > 1 && <h3 className={styles.segmentTitle}>Weitere</h3>}
+          <div className={styles.grid}>
+            {items.map((option) => (
+              <OptionCard
+                key={option.id}
+                option={option}
+                badge={MATERIAL_LABEL[option.material]}
+                selected={option.id === frameId}
+                recommended={option.id === recommendedId}
+                onSelect={selectFrame}
+                weight={getConfiguredWeight(option, option.id === frameId ? frameVariants : {})}
+                overBudget={otherTotal + option.price > budget}
+                promo={isVelobuild(`${option.brand ?? ''} ${option.name}`) ? VELOBUILD_PROMO_TEXT : undefined}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
       {selectedFrame && (
         <PartDetails
           part={selectedFrame}

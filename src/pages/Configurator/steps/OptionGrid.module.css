@@ -31,3 +31,27 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* Unterkategorien in der Rahmenauswahl (Aero, Leicht, Endurance …) */
+.segment + .segment {
+  margin-top: 28px;
+}
+
+.segmentHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+}
+
+.segmentTitle {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.segmentText {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}

@@ -1,4 +1,7 @@
 import {
+  DEFAULT_FRAME_CATALOG,
+  DEFAULT_GROUPSET_CATALOG,
+  DEFAULT_WHEELS_CATALOG,
   applyCatalog,
   resolveImage,
   type CatalogFrame,
@@ -7,6 +10,8 @@ import {
   type ProductCategory,
 } from '../config/parts'
 import { DEFAULT_STANDARD_PARTS, applyStandardParts, type StandardPartsConfig } from '../config/standardParts'
+import { withShopChoices } from '../config/shopChoices'
+import { PENDING_PRODUCT_WEIGHTS, applyPendingStandardParts } from '../config/pendingDbChanges'
 import { supabase } from './supabase'
 
 /** Eine Zeile der Tabelle `products`; `data` enthält alle Produktfelder außer der ID. */
@@ -50,15 +55,41 @@ export function loadCatalog(): Promise<void> {
     ])
     if (products.error) throw products.error
     const rows = (products.data ?? []) as ProductRow[]
+    // Lokale Vorschau (npm run dev:local): Teile aus dem Code, die noch nicht in
+    // der Datenbank stehen, zusätzlich zeigen – live gilt nur die Datenbank.
+    const mergeLocal = import.meta.env.VITE_MERGE_LOCAL_CATALOG === '1'
+    const withLocal = <T extends { id: string }>(fromDb: T[], defaults: T[]) => {
+      if (!mergeLocal) return fromDb
+      // Neue Felder (Unterkategorie, passende Schaltgruppen) aus dem Code auch für
+      // Teile übernehmen, die schon in der Datenbank stehen.
+      const enriched = fromDb.map((p) => {
+        const d = defaults.find((x) => x.id === p.id) as Record<string, unknown> | undefined
+        if (!d) return p
+        const extra = Object.fromEntries(
+          ['segment', 'groupsetKinds'].filter((k) => d[k] !== undefined && !(k in p)).map((k) => [k, d[k]]),
+        )
+        return { ...p, ...extra }
+      }).map((p) => (PENDING_PRODUCT_WEIGHTS[p.id] ? { ...p, weight: PENDING_PRODUCT_WEIGHTS[p.id].weight } : p))
+      return [...enriched, ...withShopChoices(defaults).filter((d) => !fromDb.some((p) => p.id === d.id))]
+    }
     if (rows.length > 0) {
       applyCatalog({
-        frames: rows.filter((r) => r.category === 'frame').map((r) => rowToProduct<CatalogFrame>(r)),
-        groupsets: rows.filter((r) => r.category === 'groupset').map((r) => rowToProduct<CatalogGroupset>(r)),
-        wheels: rows.filter((r) => r.category === 'wheels').map((r) => rowToProduct<CatalogWheelset>(r)),
+        frames: withLocal(rows.filter((r) => r.category === 'frame').map((r) => rowToProduct<CatalogFrame>(r)), DEFAULT_FRAME_CATALOG),
+        groupsets: withLocal(
+          rows.filter((r) => r.category === 'groupset').map((r) => rowToProduct<CatalogGroupset>(r)),
+          DEFAULT_GROUPSET_CATALOG,
+        ),
+        wheels: withLocal(rows.filter((r) => r.category === 'wheels').map((r) => rowToProduct<CatalogWheelset>(r)), DEFAULT_WHEELS_CATALOG),
       })
     }
     if (settings.data?.value) {
-      applyStandardParts({ ...DEFAULT_STANDARD_PARTS, ...(settings.data.value as Partial<StandardPartsConfig>) })
+      const fromDb = settings.data.value as Partial<StandardPartsConfig>
+      const merged: StandardPartsConfig = {
+        ...DEFAULT_STANDARD_PARTS,
+        ...fromDb,
+        ...(mergeLocal ? { bottomBrackets: { ...DEFAULT_STANDARD_PARTS.bottomBrackets, ...fromDb.bottomBrackets } } : {}),
+      }
+      applyStandardParts(mergeLocal ? applyPendingStandardParts(merged) : merged)
     }
     loaded = true
   })().catch((error) => {

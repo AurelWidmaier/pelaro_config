@@ -4,6 +4,7 @@ import {
   getDefaultVariants,
   getGroupsetLocks,
   getWheelsIncompatibility,
+  getGroupsetIncompatibility,
   getWheelsLocks,
   suggestFrames,
   suggestGroupsets,
@@ -69,7 +70,10 @@ export function summarizeBuild(
     standardTotal,
     total: framePrice + groupsetPrice + wheelsPrice + standardTotal,
     // inkl. geschätztem Gewicht für Züge, Leitungen und Schrauben
-    weight: weights.reduce<number>((sum, w) => sum + (w ?? 0), 0) + SMALL_PARTS_WEIGHT[bikeType],
+    weight:
+      weights.reduce<number>((sum, w) => sum + (w ?? 0), 0) -
+      standardParts.reduce((sum, p) => sum + (p.weightCredit ?? 0), 0) +
+      SMALL_PARTS_WEIGHT[bikeType],
     weightIncomplete: weights.some((w) => w === undefined),
   }
 }
@@ -80,7 +84,8 @@ export function allBuilds(bikeType: BikeType): BuildSummary[] {
   for (const frame of suggestFrames(bikeType, 0).options)
     for (const groupset of suggestGroupsets(bikeType, 0).options)
       for (const wheels of suggestWheels(bikeType, 0).options)
-        if (!getWheelsIncompatibility(wheels, groupset)) builds.push(summarizeBuild(bikeType, frame, groupset, wheels))
+        if (!getWheelsIncompatibility(wheels, groupset) && !getGroupsetIncompatibility(groupset, frame))
+          builds.push(summarizeBuild(bikeType, frame, groupset, wheels))
   return builds.sort((a, b) => a.total - b.total)
 }
 

@@ -16,6 +16,12 @@ Die Kurznamen stehen als `imageKey` in `src/config/parts.ts`:
 | BXT Gravel 135 | `bxtGravel135` |
 | BXT Triathlon-219 | `bxtTt219` |
 | Velobuild VB-R-268 | `vbR268` |
+| Velobuild VB-R-368 Pro | `vbR368` |
+| Velobuild VB-R-177 | `vbR177` |
+| Velobuild VB-R-066 | `vbR066` |
+| Velobuild GF-003 | `vbGf003` |
+| Velobuild Impulse (GF006) | `vbImpulse` |
+| Velobuild VB-TT-023 | `vbTt023` |
 | Elitewheels ENT 2.0 | `ent2` |
 | Elitewheels SLR Gravel | `slr` |
 | RUJIXU RD300 Alu | `rujix` |

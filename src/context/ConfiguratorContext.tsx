@@ -8,6 +8,7 @@ import {
   getGroupsetLocks,
   getWheelsById,
   getWheelsIncompatibility,
+  getGroupsetIncompatibility,
   getWheelsLocks,
   type BikeType,
   type VariantSelection,
@@ -152,13 +153,15 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
       ...selected.map(({ part, variants }) => getConfiguredWeight(part, variants)),
       ...standardParts.map((p) => p.weight),
     ]
+    const credits = standardParts.reduce((sum, p) => sum + (p.weightCredit ?? 0), 0)
     return {
       totalPrice:
         selected.reduce((sum, { part, variants }) => sum + getConfiguredPrice(part, variants), 0) +
         standardParts.reduce((sum, p) => sum + p.price, 0),
       // Züge, Leitungen und Schrauben stehen in keiner Teileliste – geschätzt dazu.
       totalWeight:
-        weights.reduce<number>((sum, w) => sum + (w ?? 0), 0) +
+        weights.reduce<number>((sum, w) => sum + (w ?? 0), 0) -
+        credits +
         (frame && state.bikeType ? SMALL_PARTS_WEIGHT[state.bikeType] : 0),
       weightIncomplete: weights.some((w) => w === undefined),
     }
@@ -249,9 +252,18 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
     setBudget: (value) => setState((s) => ({ ...s, budget: value, budgetTouched: true })),
     // Erneutes Anklicken desselben Teils behält die Unterauswahl, ein Wechsel setzt die Defaults.
     selectFrame: (id) =>
-      setState((s) =>
-        s.frameId === id ? s : { ...s, frameId: id, frameVariants: getDefaultVariants(getFrameById(id), s.bikeType) },
-      ),
+      setState((s) => {
+        if (s.frameId === id) return s
+        const frame = getFrameById(id)
+        // Schaltgruppe, die der neue Rahmen nicht aufnimmt (z. B. 2x am 1x-Rahmen), fliegt raus.
+        const keepGroupset = !getGroupsetIncompatibility(getGroupsetById(s.groupsetId), frame)
+        return {
+          ...s,
+          frameId: id,
+          frameVariants: getDefaultVariants(frame, s.bikeType),
+          ...(keepGroupset ? {} : { groupsetId: null, groupsetVariants: {}, wheelsId: null, wheelsVariants: {} }),
+        }
+      }),
     selectGroupset: (id) =>
       setState((s) => {
         if (s.groupsetId === id) return s

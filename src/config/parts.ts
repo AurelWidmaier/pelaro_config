@@ -26,6 +26,12 @@ const wheelsDurocBoost = partImage('wheels/duroc-boost.png')
 const groupsetLtwooAx12 = partImage('groupset/ltwoo-ax12.png')
 const groupsetShimanoDeore = partImage('groupset/shimano-deore-m5100.png')
 const frameVelobuildR268 = partImage('frame/velobuild-vb-r-268.png')
+const frameVelobuildR368 = partImage('frame/velobuild-vb-r-368.png')
+const frameVelobuildR177 = partImage('frame/velobuild-vb-r-177.png')
+const frameVelobuildR066 = partImage('frame/velobuild-vb-r-066.png')
+const frameVelobuildTt023 = partImage('frame/velobuild-vb-tt-023.png')
+const frameVelobuildImpulse = partImage('frame/velobuild-impulse-gf006.png')
+const frameVelobuildGf003 = partImage('frame/velobuild-gf-003.png')
 const wheelsEliteEnt20 = partImage('wheels/elitewheels-ent-2-0.png')
 const wheelsEliteSlrGravel = partImage('wheels/elitewheels-slr-gravel.png')
 const wheelsEliteAeroTt = partImage('wheels/elitewheels-aero-tt.png')
@@ -351,6 +357,17 @@ export function getWheelsIncompatibility(
   return undefined
 }
 
+/** Passt die Schaltgruppe zum Rahmen? Gibt sonst den Grund zurück. */
+export function getGroupsetIncompatibility(
+  groupset: CatalogGroupset | undefined,
+  frame: CatalogFrame | undefined,
+): string | undefined {
+  if (!groupset || !frame?.groupsetKinds || frame.groupsetKinds.includes(groupset.kind)) return undefined
+  if (frame.groupsetKinds.every((k) => k === 'elektronisch')) return `${frame.name} ist nur für elektronische Schaltungen`
+  if (frame.groupsetKinds.every((k) => k !== 'mechanisch-2x')) return `${frame.name} hat keine Umwerfer-Aufnahme – nur 1-fach-Antrieb`
+  return `passt nicht zum ${frame.name}`
+}
+
 function sizeOptions(sizesCm: number[]): VariantOption[] {
   return sizesCm.map((cm) => ({ id: `${cm}`, label: `${cm} cm` }))
 }
@@ -370,9 +387,31 @@ export type FrameMaterial = 'alu' | 'carbon'
 
 export type BottomBracket = 'bsa' | 'bb86' | 'pf30' | 'bb30' | 't47'
 
+/**
+ * Einsatzbereich eines Rahmens innerhalb des Bike-Typs – gruppiert die
+ * Rahmenauswahl in Unterkategorien.
+ */
+export type FrameSegment = 'aero' | 'leicht' | 'endurance' | 'race-gravel' | 'allround-gravel' | 'adventure-gravel'
+
+export const FRAME_SEGMENTS: Record<FrameSegment, { label: string; text: string }> = {
+  aero: { label: 'Aero', text: 'Kantige, windschnittige Rohre – am schnellsten in der Ebene und im Wind, etwas schwerer.' },
+  leicht: { label: 'Leicht', text: 'Möglichst wenig Gewicht, runde Rohre – fürs Klettern und für agiles Fahren.' },
+  endurance: { label: 'Endurance', text: 'Aufrechtere Sitzposition, ruhigeres Fahrverhalten – für lange Touren ohne Rückenschmerzen.' },
+  'race-gravel': { label: 'Race-Gravel', text: 'Sportlich und schnell auf Schotter, Reifen bis etwa 45–47 mm.' },
+  'allround-gravel': { label: 'Allround-Gravel', text: 'Für Alltag, Touren und Schotter – mit Ösen für Schutzbleche und Gepäck.' },
+  'adventure-gravel': { label: 'Adventure / Bikepacking', text: 'Sehr breite Reifen bis 57 mm oder MTB-Reifen – für grobes Gelände und Mehrtagestouren.' },
+}
+
 export interface CatalogFrame extends ConfigurablePart {
   id: string
   bikeType: BikeType
+  /** Unterkategorie in der Rahmenauswahl (z. B. Aero, Leicht, Endurance). */
+  segment?: FrameSegment
+  /**
+   * Erlaubte Schaltgruppen-Arten, wenn der Rahmen nicht alle aufnimmt
+   * (z. B. nur 1x ohne Umwerfer-Aufnahme, oder nur elektronisch).
+   */
+  groupsetKinds?: GroupsetKind[]
   material: FrameMaterial
   /** Hersteller, nur bei echten Katalogprodukten gesetzt. */
   brand?: string
@@ -406,6 +445,59 @@ export interface CatalogFrame extends ConfigurablePart {
   sizeChart?: SizeChartRow[]
 }
 
+/** Velobuild-Größen XS–XL (Händler-Label = Options-Label). */
+function vbSizes(sizes: string[], defaultSize = 'm'): VariantGroup {
+  return {
+    id: 'size',
+    label: 'Rahmengröße',
+    defaultOptionId: defaultSize,
+    options: sizes.map((size) => ({ id: size.toLowerCase(), label: size, shopLabel: size })),
+  }
+}
+
+/** Cockpit-Wahl bei Velobuild-Rennrad- und Gravelrahmen. */
+const VB_COCKPIT_GROUP: VariantGroup = {
+  id: 'cockpit',
+  label: 'Cockpit',
+  defaultOptionId: 'integrated',
+  options: [
+    {
+      id: 'integrated',
+      label: 'Integriert',
+      shopLabel: 'Integrated bar size passend zur Schulterbreite (z. B. „400/100“), Bar Size und Stem Length „Integrated Bar“',
+    },
+    {
+      id: 'separate',
+      label: 'Klassisch (Vorbau + Lenker)',
+      shopLabel: '„Separate Bar Stem“, Bar Size und Stem Length passend zur Schulterbreite',
+    },
+  ],
+}
+
+/** Lackierungen bei Velobuild – Aufpreise laut velobuild.com (USD × 0,86). */
+const VB_COLOR_GROUP: VariantGroup = {
+  id: 'color',
+  label: 'Lackierung',
+  options: [
+    { id: 'ud-carbon', label: 'UD Carbon', shopLabel: 'UD Carbon' },
+    { id: 'black', label: 'Schwarz', shopLabel: 'Black' },
+    { id: 'one-color', label: 'Einfarbig', priceDelta: 43, shopLabel: 'one color' },
+    { id: 'two-colors', label: 'Zweifarbig', priceDelta: 51.6, shopLabel: 'two colors' },
+    { id: 'three-colors', label: 'Dreifarbig', priceDelta: 60.2, shopLabel: 'three colors' },
+    { id: 'chameleon', label: 'Chameleon', priceDelta: 60.2, shopLabel: 'chameleon …' },
+    { id: 'ice-break', label: 'Ice-break', priceDelta: 86, shopLabel: 'Ice-break …' },
+  ],
+}
+
+const VB_FINISH_GROUP: VariantGroup = {
+  id: 'finish',
+  label: 'Oberfläche',
+  options: [
+    { id: 'matt', label: 'Matt', shopLabel: 'Matte' },
+    { id: 'glossy', label: 'Glänzend', shopLabel: 'Glossy' },
+  ],
+}
+
 export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
   // Rennrad
   { id: 'frame-rennrad-alu-basic', bikeType: 'rennrad', material: 'alu', name: 'Alu Race Einstieg', description: 'Leichter Alu-Rennradrahmen für den unkomplizierten Einstieg.', price: 199, image: frameRennradAlu },
@@ -414,6 +506,8 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
     id: 'frame-bxt-pro-145',
     imageKey: 'bxtPro145',
     bikeType: 'rennrad',
+    segment: 'aero',
+    hint: 'Nimm den, wenn du ein Aero-Rennrad willst und das passende T47-Innenlager gleich dabei sein soll. Schnell in der Ebene, klassische Rennrad-Geometrie mit Größen in cm.',
     material: 'carbon',
     brand: 'BXT',
     name: 'BXT Pro-145 Aero',
@@ -443,6 +537,8 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
     id: 'frame-spcycle-r088',
     imageKey: 'spcycleR088',
     bikeType: 'rennrad',
+    segment: 'leicht',
+    hint: 'Nimm den, wenn jedes Gramm zählt: das leichteste Set im Konfigurator (Rahmen ca. 780 g). Dazu ein BSA-Gewindetretlager – knarzt nicht und ist leicht zu warten. Steuersatz, Achsen und Klemme sind dabei.',
     material: 'carbon',
     brand: 'Spcycle',
     name: 'Spcycle R088',
@@ -489,6 +585,8 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
     id: 'frame-velobuild-vb-r-268',
     imageKey: 'vbR268',
     bikeType: 'rennrad',
+    segment: 'aero',
+    hint: 'Nimm den, wenn du ein Aero-Rennrad zum fairen Preis willst: schnell in der Ebene und im Wind, alle Leitungen innen. Leichter und günstiger als der VB-R-368, dafür etwas weniger steif.',
     material: 'carbon',
     brand: 'Velobuild',
     name: 'Velobuild VB-R-268',
@@ -563,6 +661,109 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
     ],
   },
 
+  {
+    id: 'frame-velobuild-vb-r-368',
+    imageKey: 'vbR368',
+    bikeType: 'rennrad',
+    segment: 'aero',
+    material: 'carbon',
+    brand: 'Velobuild',
+    name: 'Velobuild VB-R-368 Pro',
+    description: 'Neuester Velobuild-Aero-Rahmen (2026) aus T1000-Carbon mit UDH-Schaltauge und Aero-Stütze – Leitungen komplett innen.',
+    hint: 'Nimm den, wenn maximale Geschwindigkeit in der Ebene zählt: das aerodynamischste und steifste Rennrad hier, mit UDH-Schaltauge (passt zu neuen Schaltwerken). Dafür ca. 300 g schwerer als der VB-R-268.',
+    // 579 USD bei velobuild.com (Stand 12/2026, Kurs 0,86), ohne Versand und Einfuhrumsatzsteuer
+    price: 497.94,
+    url: 'https://www.velobuild.com/products/2026-vb-r-368-pro-aerotrace-carbon-fiber-aero-road-bike-frame-disc-brake-toray-1000-carbon-fiber',
+    bottomBracket: 't47',
+    maxTireWidth: 32,
+    // Herstellerangaben: Rahmen M 1230 g (± 20) + Gabel 490 + Sattelstütze 230 + Lenker HB-050 380, ohne Kleinteile
+    weight: 2330,
+    image: frameVelobuildR368,
+    photo: true,
+    shopChoice: '„{size}“ · {cockpit} · „{finish}“ · „{color}“ (bei Chameleon/Ice-break Farbton nach Wunsch)',
+    specs: [
+      { label: 'Einsatz', value: 'Aero-Rennrad' },
+      { label: 'Material', value: 'Carbon T1000 (Lenker T800), EPS-Fertigung' },
+      { label: 'Lieferumfang', value: 'Rahmen, Gabel, Aero-Sattelstütze, Cockpit, Steuersatz, Steckachsen, Sattelklemme, Akkuhalter, Sattelrohr-Abdeckung' },
+      { label: 'Gewichtsangabe', value: 'Rahmen 1230 g (M, unlackiert, ohne Metallteile), Gabel 490 g, Stütze 230 g, Lenker 380 g' },
+      { label: 'Tretlager', value: 'T47-Gewinde, 86,5 mm breit' },
+      { label: 'Achsen VR/HR', value: '12 × 100 mm / 12 × 142 mm Steckachse, UDH-Schaltauge' },
+      { label: 'Bremsen', value: 'Flat Mount, Scheiben bis 160 mm' },
+      { label: 'Schaltung', value: 'mechanisch und elektronisch (Di2, eTap)' },
+      { label: 'Reifenfreiheit', value: 'max. 700 × 32C' },
+      { label: 'Steuersatz', value: 'oben 1-1/2" × 8 mm, unten 1-1/2" × 7 mm' },
+    ],
+    variants: [vbSizes(['XS', 'S', 'M', 'L', 'XL']), VB_COCKPIT_GROUP, VB_FINISH_GROUP, VB_COLOR_GROUP],
+  },
+  {
+    id: 'frame-velobuild-vb-r-177',
+    imageKey: 'vbR177',
+    bikeType: 'rennrad',
+    segment: 'leicht',
+    material: 'carbon',
+    brand: 'Velobuild',
+    name: 'Velobuild VB-R-177',
+    description: 'Superleichter Rennradrahmen aus T1000-Carbon (920 g) mit runden Rohren – Leitungen komplett innen.',
+    hint: 'Nimm den, wenn du viele Höhenmeter fährst und ein günstiges Leichtgewicht willst: klassische Rennrad-Optik ohne Aero-Profile, agil und leicht. Pressfit-Tretlager (BB86) – sauber einpressen lassen.',
+    // 399 USD bei velobuild.com (Stand 12/2026, Kurs 0,86), ohne Versand und Einfuhrumsatzsteuer
+    price: 343.14,
+    url: 'https://www.velobuild.com/products/2023-vb-r-177-super-light-carbon-fiber-road-frame-disc-version-hidden-cables',
+    bottomBracket: 'bb86',
+    maxTireWidth: 32,
+    // Herstellerangaben: Rahmen M 920 g + Gabel 380 + Sattelstütze 230 + Lenker 380, ohne Kleinteile
+    weight: 1910,
+    image: frameVelobuildR177,
+    photo: true,
+    shopChoice: '„{size}“ · {cockpit} · „{finish}“ · „{color}“ (bei Chameleon/Ice-break Farbton nach Wunsch)',
+    specs: [
+      { label: 'Einsatz', value: 'Leichtes Rennrad (Berge, Allround)' },
+      { label: 'Material', value: 'Carbon T1000 (Lenker T800), EPS-Fertigung' },
+      { label: 'Lieferumfang', value: 'Rahmen, Gabel, Sattelstütze, Cockpit, Steuersatz, Steckachsen, Sattelklemme' },
+      { label: 'Gewichtsangabe', value: 'Rahmen 920 g (M, unlackiert, ohne Metallteile), Gabel 380 g, Stütze 230 g, Lenker 380 g' },
+      { label: 'Tretlager', value: 'Pressfit BB86, 86,5 mm breit' },
+      { label: 'Achsen VR/HR', value: '12 × 100 mm / 12 × 142 mm Steckachse' },
+      { label: 'Bremsen', value: 'Flat Mount, Scheiben bis 160 mm' },
+      { label: 'Schaltung', value: 'mechanisch und elektronisch (Di2, eTap)' },
+      { label: 'Reifenfreiheit', value: 'max. 700 × 32C' },
+      { label: 'Sattelstütze', value: 'Carbon, 27,2 mm rund, 400 mm' },
+    ],
+    variants: [vbSizes(['XS', 'S', 'M', 'L', 'XL']), VB_COCKPIT_GROUP, VB_FINISH_GROUP, VB_COLOR_GROUP],
+  },
+  {
+    id: 'frame-velobuild-vb-r-066',
+    imageKey: 'vbR066',
+    bikeType: 'rennrad',
+    segment: 'endurance',
+    material: 'carbon',
+    brand: 'Velobuild',
+    name: 'Velobuild VB-R-066',
+    description: 'Endurance-Rennradrahmen aus T800-Carbon mit höherem Lenker und T47-Gewindetretlager – Leitungen innen.',
+    hint: 'Nimm den, wenn du lange Touren fährst oder Rücken und Nacken schonen willst: höhere Front und aufrechtere Sitzposition als die Aero- und Leicht-Rahmen. Robustes T47-Gewindetretlager.',
+    // 479 USD bei velobuild.com (Stand 12/2026, Kurs 0,86), ohne Versand und Einfuhrumsatzsteuer
+    price: 411.94,
+    url: 'https://www.velobuild.com/products/2023-vb-r-066-carbon-fiber-endurance-road-racing-bike-frame-disc-version',
+    bottomBracket: 't47',
+    maxTireWidth: 30,
+    // Herstellerangaben: Rahmen M 1000 g + Gabel 410 + Sattelstütze 230 + Lenker 380, ohne Kleinteile
+    weight: 2020,
+    image: frameVelobuildR066,
+    photo: true,
+    shopChoice: '„{size}“ · {cockpit} · „{finish}“ · „{color}“ (bei Chameleon/Ice-break Farbton nach Wunsch)',
+    specs: [
+      { label: 'Einsatz', value: 'Endurance-Rennrad (Touren, Komfort)' },
+      { label: 'Material', value: 'Carbon T800, EPS-Fertigung' },
+      { label: 'Lieferumfang', value: 'Rahmen, Gabel, Sattelstütze, Cockpit, Sattelrohr-Abdeckung, Steuersatz, Steckachsen, Sattelklemme' },
+      { label: 'Gewichtsangabe', value: 'Rahmen 1000 g (M, unlackiert, ohne Metallteile), Gabel 410 g, Stütze 230 g, Lenker 380 g' },
+      { label: 'Tretlager', value: 'T47-Gewinde, 86,5 mm breit' },
+      { label: 'Achsen VR/HR', value: '12 × 100 mm / 12 × 142 mm Steckachse' },
+      { label: 'Bremsen', value: 'Flat Mount, Scheiben bis 160 mm' },
+      { label: 'Schaltung', value: 'mechanisch und elektronisch (Di2, eTap)' },
+      { label: 'Reifenfreiheit', value: 'max. 700 × 30C' },
+      { label: 'Sattelstütze', value: 'Carbon, 27,2 mm rund, 400 mm' },
+    ],
+    variants: [vbSizes(['XS', 'S', 'M', 'L']), VB_COCKPIT_GROUP, VB_FINISH_GROUP, VB_COLOR_GROUP],
+  },
+
   // Gravel
   { id: 'frame-gravel-alu-basic', bikeType: 'gravel', material: 'alu', name: 'Alu Gravel Einstieg', description: 'Robuster Alu-Gravelrahmen mit entspannter Sitzposition für lange Touren.', price: 229, image: frameGravelAlu },
   { id: 'frame-gravel-alu-sport', bikeType: 'gravel', material: 'alu', name: 'Alu Gravel Allround', description: 'Vielseitiger Alu-Rahmen mit viel Reifenfreiheit für Schotter und Asphalt.', price: 399, image: frameGravelAlu },
@@ -570,6 +771,8 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
     id: 'frame-bxt-gravel-135',
     imageKey: 'bxtGravel135',
     bikeType: 'gravel',
+    segment: 'race-gravel',
+    hint: 'Nimm den, wenn du sportlich und schnell auf Schotter unterwegs sein willst: T1000-Carbon, Reifen bis 47 mm, Cockpit dabei. 1x oder 2x möglich.',
     material: 'carbon',
     brand: 'BXT',
     name: 'BXT Gravel-135',
@@ -604,11 +807,100 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
   },
   { id: 'frame-gravel-carbon-race', bikeType: 'gravel', material: 'carbon', name: 'Carbon Gravel', description: 'Leichter Carbon-Rahmen mit gedämpfter Fahrt über groben Untergrund.', price: 949, image: frameGravelCarbon },
 
+  {
+    id: 'frame-velobuild-gf-003',
+    imageKey: 'vbGf003',
+    bikeType: 'gravel',
+    segment: 'allround-gravel',
+    material: 'carbon',
+    brand: 'Velobuild',
+    name: 'Velobuild GF-003',
+    description: 'Vielseitiger Carbon-Gravelrahmen mit Platz für 45 mm, Ösen für Schutzbleche und integriertem Cockpit.',
+    hint: 'Nimm den, wenn dein Gravelbike alles können soll – Pendeln, Touren, Schotter: Reifen bis 45 mm, Schutzbleche montierbar, 1x oder 2x. Der günstigste Gravelrahmen hier.',
+    // 479 USD bei velobuild.com (Stand 12/2026, Kurs 0,86), ohne Versand und Einfuhrumsatzsteuer
+    price: 411.94,
+    url: 'https://www.velobuild.com/products/gf-003-carbon-fiber-gravel-frameset',
+    // Herstellerangabe: T47 Thread BB
+    bottomBracket: 't47',
+    brakeRotors: [160, 160],
+    maxTireWidth: 45,
+    // Herstellerangabe Rahmen 1050 g; Gabel, Sattelstütze (27,2 mm rund) und integriertes
+    // Cockpit nennt der Händler nicht – geschätzt wie bei den übrigen Velobuild-Sets: 450 + 230 + 380
+    weight: 2110,
+    image: frameVelobuildGf003,
+    photo: true,
+    shopChoice: '„{size}“ · {cockpit} · „{finish}“ · „{color}“ (bei Chameleon/Ice-break Farbton nach Wunsch)',
+    specs: [
+      { label: 'Einsatz', value: 'Allround-Gravel (Touren, Alltag, Schotter)' },
+      { label: 'Material', value: 'Carbon' },
+      { label: 'Lieferumfang', value: 'Rahmen, Gabel, Sattelstütze, Cockpit' },
+      { label: 'Gewichtsangabe', value: 'vom Händler nicht angegeben – Gesamtgewicht geschätzt' },
+      { label: 'Achsen VR/HR', value: '12 × 100 mm / 12 × 142 mm Steckachse' },
+      { label: 'Bremsen', value: 'Flat Mount' },
+      { label: 'Reifenfreiheit', value: '700 × 45C oder 27,5 × 2,1"' },
+      { label: 'Extras', value: 'Ösen für Schutzbleche, Leitungen innen durchs Cockpit' },
+    ],
+    variants: [vbSizes(['XS', 'S', 'M', 'L', 'XL']), VB_COCKPIT_GROUP, VB_FINISH_GROUP, VB_COLOR_GROUP],
+  },
+  {
+    id: 'frame-velobuild-impulse',
+    imageKey: 'vbImpulse',
+    bikeType: 'gravel',
+    segment: 'adventure-gravel',
+    material: 'carbon',
+    brand: 'Velobuild',
+    name: 'Velobuild Impulse (GF006)',
+    description: 'Neuer Carbon-Gravelrahmen (2027) für Reifen bis 57 mm oder 29 × 2,25" – mit Staufach im Unterrohr, nur für 1x-Antrieb.',
+    hint: 'Nimm den, wenn du ins grobe Gelände oder auf Bikepacking-Touren willst: Platz für 57-mm-Gravelreifen oder MTB-Reifen, Staufach für Werkzeug. Nur 1-fach-Antrieb (kein Umwerfer). Größen S/M ab Mitte Januar 2027 lieferbar.',
+    // 559 USD bei velobuild.com (Stand 12/2026, Kurs 0,86), ohne Versand und Einfuhrumsatzsteuer
+    price: 480.74,
+    url: 'https://www.velobuild.com/products/impulse-gravel-%E2%80%94-one-carbon-frameset,-two-surfaces',
+    bottomBracket: 't47',
+    groupsetKinds: ['mechanisch-1x'],
+    brakeRotors: [160, 160],
+    maxTireWidth: 57,
+    // Herstellerangaben: Rahmen M 1100 g + Gabel 440 + Cockpit HB-070 365 (inkl. Steuersatz-Kit);
+    // Sattelstütze nicht angegeben, 230 g wie bei den übrigen Velobuild-Stützen geschätzt
+    weight: 2135,
+    image: frameVelobuildImpulse,
+    photo: true,
+    shopChoice: '„{size}“ · Handlebar {cockpit} · Bar & Stem Size passend zur Schulterbreite · „{finish}“ · „{color}“',
+    specs: [
+      { label: 'Einsatz', value: 'Adventure-Gravel / Bikepacking' },
+      { label: 'Material', value: 'Carbon T1000 (Rahmen, Gabel, Stütze)' },
+      { label: 'Lieferumfang', value: 'Rahmen, Gabel, Sattelstütze, Cockpit, Steuersatz, Steckachsen' },
+      { label: 'Gewichtsangabe', value: 'Rahmen XS 1000 / S 1050 / M 1100 / L 1150 g, Gabel 440 g, Cockpit HB-070 365 g' },
+      { label: 'Tretlager', value: 'T47-Gewinde, 86,5 mm breit' },
+      { label: 'Achsen VR/HR', value: '12 × 100 mm / 12 × 142 mm Steckachse, UDH-Schaltauge' },
+      { label: 'Schaltung', value: 'nur 1-fach (kein Umwerfer), mechanisch oder elektronisch' },
+      { label: 'Reifenfreiheit', value: '700 × 57C oder 29 × 2,25"' },
+      { label: 'Extras', value: 'Staufach im Unterrohr, versteckte Sattelklemme, Leitungen innen' },
+      { label: 'Lieferbar', value: 'S/M ab Mitte Januar 2027, XS/L ab Anfang März 2027' },
+    ],
+    variants: [
+      vbSizes(['XS', 'S', 'M', 'L']),
+      {
+        id: 'cockpit',
+        label: 'Cockpit',
+        defaultOptionId: 'hb070',
+        options: [
+          { id: 'hb070', label: 'Integriert HB-070 (30 mm Rise, 10° Flare)', shopLabel: '„HB-070“' },
+          { id: 'hb050', label: 'Integriert HB-050', shopLabel: '„HB-050“' },
+          { id: 'separate', label: 'Klassisch (Vorbau + Lenker)', shopLabel: '„HB-012 (Seperate Bar & Stem)“' },
+        ],
+      },
+      VB_FINISH_GROUP,
+      VB_COLOR_GROUP,
+    ],
+  },
+
   // Zeitfahren / Triathlon
   {
     id: 'frame-bxt-tt-219',
     imageKey: 'bxtTt219',
     bikeType: 'timetrial',
+    groupsetKinds: ['elektronisch'],
+    hint: 'Nimm den, wenn du Triathlon mit langen Strecken fährst: Staufach im Rahmen für Riegel und Werkzeug, Innenlager, Steuersatz und Achsen sind dabei. Nur mit elektronischer Schaltung.',
     material: 'carbon',
     brand: 'BXT',
     name: 'BXT Triathlon-219',
@@ -657,11 +949,58 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
     ],
   },
 
+  {
+    id: 'frame-velobuild-vb-tt-023',
+    imageKey: 'vbTt023',
+    bikeType: 'timetrial',
+    material: 'carbon',
+    brand: 'Velobuild',
+    name: 'Velobuild VB-TT-023',
+    description: 'Carbon-Zeitfahrrahmen mit Basislenker, Aufsatz und T47-Gewindetretlager – Leitungen komplett innen.',
+    hint: 'Nimm den, wenn du ein Zeitfahr- oder Triathlonrad deutlich günstiger als den BXT willst: Basislenker mit Aufsatz ist dabei, robustes T47-Tretlager. Kein Staufach, nur drei Größen (S–L).',
+    // 1.099 USD bei velobuild.com (Stand 12/2026, Kurs 0,86), ohne Versand und Einfuhrumsatzsteuer
+    price: 945.14,
+    url: 'https://www.velobuild.com/products/vb-tt-023-new-t47-carbon-fiber-time-trial-frame-set-disc-integrated-cables',
+    bottomBracket: 't47',
+    groupsetKinds: ['elektronisch'],
+    brakeRotors: [160, 160],
+    maxTireWidth: 32,
+    // Herstellerangaben: Rahmen M 1450 g + Gabel 425 + Vorbau 235 + TT-Lenker mit Zubehör 780 + Sattelstütze 365 (mit Metallteilen)
+    weight: 3255,
+    image: frameVelobuildTt023,
+    photo: true,
+    shopChoice: '„{size}“ · Bar Size „{barWidth}“ · „{finish}“ · „{color}“',
+    specs: [
+      { label: 'Einsatz', value: 'Zeitfahren / Triathlon' },
+      { label: 'Material', value: 'Carbon' },
+      { label: 'Lieferumfang', value: 'Rahmen, Gabel, Aero-Sattelstütze, Vorbau, TT-Basislenker mit Aufsatz' },
+      { label: 'Gewichtsangabe', value: 'Rahmen 1450 g (M, unlackiert), Gabel 425 g, Vorbau 235 g, Lenker-Set 780 g, Stütze 365 g' },
+      { label: 'Tretlager', value: 'T47-Gewinde, 86,5 mm breit' },
+      { label: 'Achsen VR/HR', value: '12 × 100 mm / 12 × 142 mm Steckachse' },
+      { label: 'Bremsen', value: 'Flat Mount, Scheiben bis 160 mm' },
+      { label: 'Schaltung', value: 'elektronisch (Di2, eTap)' },
+      { label: 'Reifenfreiheit', value: 'max. 700 × 32C' },
+      { label: 'Lenker', value: 'Basislenker 400/420/440 mm, Vorbau 90 mm' },
+    ],
+    variants: [
+      vbSizes(['S', 'M', 'L']),
+      {
+        id: 'barWidth',
+        label: 'Lenkerbreite',
+        defaultOptionId: '420',
+        options: ['400', '420', '440'].map((w) => ({ id: w, label: `${w} mm`, shopLabel: w })),
+      },
+      VB_FINISH_GROUP,
+      VB_COLOR_GROUP,
+    ],
+  },
+
   // Hardtail-MTB
   {
     id: 'frame-velobuild-vb-m-097',
     imageKey: 'vbM097',
     bikeType: 'hardtail-mtb',
+    hint: 'Nimm den, wenn du ein leichtes Carbon-Hardtail für Cross-Country und Trails willst. Federgabel und Cockpit kommen separat dazu – das ist im Preis schon eingerechnet.',
     material: 'carbon',
     brand: 'Velobuild',
     name: 'Velobuild VB-M-097',
@@ -674,9 +1013,9 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
     brakeRotors: [160, 160],
     // 29 × 2,3"
     maxTireWidth: 58,
-    // Rahmen 1100 g (M, ohne Metallteile) + Sattelstütze 230 g + geschätzt 120 g für
-    // Steuersatz, Steckachse, Schaltauge und Sattelklemme
-    weight: 1450,
+    // Rahmen 1100 g (M, ohne Metallteile) + Sattelstütze 230 g + geschätzt 200 g für
+    // Steuersatz (ca. 100), Steckachse 12 × 148 (ca. 60), Schaltauge und Sattelklemme
+    weight: 1530,
     image: frameVbM097,
     shopChoice: '„{size}“ · Bottom Bracket „T47“ · „{finish}“',
     specs: [
@@ -874,9 +1213,10 @@ export const DEFAULT_GROUPSET_CATALOG: CatalogGroupset[] = [
     description: 'Elektronische 2x12-Gruppe mit App-Einstellung, Scheibenbremsen und 50/34-Kurbel.',
     price: 568.39,
     url: 'https://s.click.aliexpress.com/e/_c4VO1vKZ',
-    // Geschätzt aus den Einzelangaben: Hebel 500 + Bremssättel 198 + Kurbel ca. 780 + Kassette ca. 260
-    // + Kette ca. 250 + Innenlager 98 + Schaltwerk/Umwerfer ca. 450 + Akku ca. 120
-    weight: 2650,
+    // Geschätzt aus den Einzelangaben: Hebel 500 + 2 Bremssättel ca. 260 + Kurbel ca. 780 (Stahlachse)
+    // + Kassette ca. 270 + Kette ca. 255 + Innenlager 98 + Schaltwerk/Umwerfer ca. 410 + Akku ca. 100
+    // + Leitungen/Kabel ca. 100. Zum Vergleich: Shimano 105 R7020 wiegt ohne Scheiben 2478 g.
+    weight: 2770,
     freehub: 'shimano-hg',
     image: groupsetLtwooEr7,
     photo: true,

@@ -29,8 +29,16 @@ export interface StandardPart {
   price: number
   /** Fehlt, wenn der Händler kein Gewicht angibt. */
   weight?: number
+  /**
+   * Gewicht eines Teils aus dem Set, das dieses Teil ersetzt (z. B. das
+   * beiliegende Innenlager, das nicht zum Rahmen passt) – wird vom Gesamtgewicht abgezogen.
+   */
+  weightCredit?: number
   url: string
 }
+
+/** Typisches Gewicht eines Innenlagers, das einem Gruppenset beiliegt (BSA, 24 mm). */
+const SET_BOTTOM_BRACKET_WEIGHT = 85
 
 /** Ein einzelnes Händlerprodukt mit Preis/Gewicht fürs ganze Bike. */
 export interface SimplePart {
@@ -135,6 +143,17 @@ const T47_DUB: SimplePart = {
   price: 18.89,
 }
 
+/** Pressfit BB86 mit verschraubten Schalen und 24-mm-Achse (für die ER7). */
+const BB86_24MM: SimplePart = {
+  name: 'ZTTO Innenlager BB86/92 Thread Lock',
+  detail: 'Pressfit BB86, verschraubte Schalen, 24-mm-Achse',
+  shopChoice: '„BB86-24TL“',
+  price: 17.99,
+  // geschätzt
+  weight: 100,
+  url: 'https://s.click.aliexpress.com/e/_c3kjIqwv',
+}
+
 export const DEFAULT_STANDARD_PARTS: StandardPartsConfig = {
   saddle: {
     name: 'RYET Carbon-Sattel',
@@ -183,7 +202,8 @@ export const DEFAULT_STANDARD_PARTS: StandardPartsConfig = {
     shopColor: 'Black',
     options: [
       { id: '40', label: '700 × 40C', pricePerTire: 40.39, weightPerTire: 460, shopLabel: '700x40c' },
-      { id: '45', label: '700 × 45C', pricePerTire: 38.19, weightPerTire: 495, shopLabel: '700x45c' },
+      // Conti: 515 g (Brownwall) bis 535 g (Black)
+      { id: '45', label: '700 × 45C', pricePerTire: 38.19, weightPerTire: 525, shopLabel: '700x45c' },
     ],
   },
   mtbTire: {
@@ -291,15 +311,21 @@ export const DEFAULT_STANDARD_PARTS: StandardPartsConfig = {
     'frame-bxt-pro-145|groupset-ltwoo-r9': T47_DUB,
     // Velobuild VB-R-268: Pressfit BB86. Die R9 bringt ein BB86-Lager im Set mit,
     // die ER7 nur ein BSA-Lager – dafür ein BB86-Lager mit 24-mm-Achse.
-    'frame-velobuild-vb-r-268|groupset-ltwoo-er7': {
-      name: 'ZTTO Innenlager BB86/92 Thread Lock',
-      detail: 'Pressfit BB86, verschraubte Schalen, 24-mm-Achse',
-      shopChoice: '„BB86-24TL“',
-      price: 17.99,
-      // geschätzt
-      weight: 100,
-      url: 'https://s.click.aliexpress.com/e/_c3kjIqwv',
-    },
+    'frame-velobuild-vb-r-268|groupset-ltwoo-er7': BB86_24MM,
+    // Velobuild VB-R-177: ebenfalls BB86
+    'frame-velobuild-vb-r-177|groupset-ltwoo-er7': BB86_24MM,
+    // Velobuild VB-R-368, VB-R-066, GF-003, Impulse, VB-TT-023: T47 86 mm
+    'frame-velobuild-gf-003|groupset-ltwoo-er7': T47_24MM,
+    'frame-velobuild-gf-003|groupset-ltwoo-r9': T47_DUB,
+    'frame-velobuild-gf-003|groupset-ltwoo-grt12': T47_DUB,
+    'frame-velobuild-vb-r-368|groupset-ltwoo-er7': T47_24MM,
+    'frame-velobuild-vb-r-368|groupset-ltwoo-r9': T47_DUB,
+    'frame-velobuild-vb-r-368|groupset-ltwoo-grt12': T47_DUB,
+    'frame-velobuild-vb-r-066|groupset-ltwoo-er7': T47_24MM,
+    'frame-velobuild-vb-r-066|groupset-ltwoo-r9': T47_DUB,
+    'frame-velobuild-vb-r-066|groupset-ltwoo-grt12': T47_DUB,
+    'frame-velobuild-impulse|groupset-ltwoo-grt12': T47_DUB,
+    'frame-velobuild-vb-tt-023|groupset-ltwoo-er9-tt': T47_24MM,
     // BXT Triathlon-219: T47 86 mm, Shimano-105-Kurbel mit 24-mm-Achse
     'frame-bxt-tt-219|groupset-ltwoo-er9-tt': T47_24MM,
     // Velobuild VB-M-097: nur T47 – AX12 (BSA/BB92 im Set) und GOLDIX-Kurbel haben 24-mm-Achsen
@@ -319,15 +345,67 @@ export function applyStandardParts(value: StandardPartsConfig) {
 const SUPPORTED_BIKE_TYPES: BikeType[] = ['rennrad', 'gravel', 'timetrial', 'hardtail-mtb']
 
 /**
- * Geschätztes Gewicht für Züge, Bremsleitungen, Schrauben, Endkappen usw.,
- * die in keiner Teileliste stehen – kommt aufs Gesamtgewicht drauf.
+ * Kleinteile, die in keiner Herstellerangabe stecken – kommen aufs Gesamtgewicht
+ * drauf. Händler wiegen Rahmen nackt (nur Klarlack, ohne Metallteile, Größe M),
+ * Sattelstützen ohne Klemmkopf und Laufräder ohne Felgenband. Werte je Bike
+ * (Stand 12/2026, nachgerechnet):
+ * - Steuersatz 1-1/2" oben und unten: 2 Lager ca. 70 g, Kompressionsring und
+ *   Abdeckung ca. 25 g, Expander für den Carbon-Gabelschaft ca. 40 g, Spacer ca. 15 g
+ * - Steckachsen 12 × 100 / 12 × 142 mm: ca. 45 + 55 g
+ * - Klemmkopf der Sattelstütze (Velobuild: „W/O metal parts“): ca. 45 g
+ * - Rahmenschrauben, Kabeleinlässe, Di2-Tüllen, Endkappen, Flat-Mount-Schrauben: ca. 50 g
+ * - Lack (Farbe statt Klarlack), größere Rahmengröße, Fertigungstoleranz: 150–200 g –
+ *   Herstellerangaben chinesischer Rahmen sind erfahrungsgemäß eher optimistisch
+ * Nicht enthalten: Pedale (eigene Auswahl), Flaschenhalter, Computerhalter, Licht.
+ * Hydraulikleitungen sind bei allen Gruppen im Set enthalten und dort schon mitgewogen.
  */
-export const SMALL_PARTS_WEIGHT: Record<BikeType, number> = {
-  rennrad: 150,
-  gravel: 150,
-  timetrial: 200,
-  'hardtail-mtb': 200,
+export const SMALL_PARTS: Record<BikeType, { label: string; weight: number }[]> = {
+  rennrad: [
+    { label: 'Steuersatz, Expander, Spacer, Abdeckung', weight: 150 },
+    { label: 'Steckachsen vorn und hinten', weight: 100 },
+    { label: 'Sattelklemme, Schaltauge', weight: 35 },
+    { label: 'Klemmkopf der Sattelstütze', weight: 45 },
+    { label: 'Schaltzüge, -hüllen bzw. Kabel', weight: 80 },
+    { label: 'Felgenband, Ventile', weight: 40 },
+    { label: 'Schrauben, Kabeleinlässe, Endkappen', weight: 50 },
+    { label: 'Lack, Rahmengröße und Fertigungstoleranz', weight: 150 },
+  ],
+  gravel: [
+    { label: 'Steuersatz, Expander, Spacer, Abdeckung', weight: 150 },
+    { label: 'Steckachsen vorn und hinten', weight: 100 },
+    { label: 'Sattelklemme, Schaltauge', weight: 35 },
+    { label: 'Klemmkopf der Sattelstütze', weight: 45 },
+    { label: 'Schaltzüge, -hüllen bzw. Kabel', weight: 100 },
+    { label: 'Felgenband, Ventile', weight: 45 },
+    { label: 'Schrauben, Kabeleinlässe, Endkappen', weight: 50 },
+    { label: 'Lack, Rahmengröße und Fertigungstoleranz', weight: 150 },
+  ],
+  // Sattelstützen der TT-Rahmen sind mit Metallteilen angegeben
+  timetrial: [
+    { label: 'Steuersatz, Expander, Spacer, Abdeckung', weight: 150 },
+    { label: 'Steckachsen vorn und hinten', weight: 100 },
+    { label: 'Sattelklemme, Schaltauge', weight: 35 },
+    { label: 'Kabel und lange Leitungen (innen verlegt)', weight: 120 },
+    { label: 'Felgenband, Ventile', weight: 40 },
+    { label: 'Schrauben, Aufsatz-Kleinteile, Endkappen', weight: 60 },
+    { label: 'Lack, Rahmengröße und Fertigungstoleranz', weight: 200 },
+  ],
+  // Steuersatz, Steckachse hinten, Schaltauge und Klemme stecken im Rahmengewicht,
+  // die Steckachse der Federgabel in deren Gewicht (RockShox wiegt mit Achse)
+  'hardtail-mtb': [
+    { label: 'Spacer, Kralle, Topcap', weight: 40 },
+    { label: 'Klemmkopf der Sattelstütze', weight: 45 },
+    { label: 'Schaltzug und -hülle', weight: 60 },
+    { label: 'Felgenband, Ventile', weight: 50 },
+    { label: 'Schrauben, Endkappen', weight: 30 },
+    { label: 'Lack, Rahmengröße und Fertigungstoleranz', weight: 150 },
+  ],
 }
+
+/** Summe der Kleinteile je Bike-Typ in Gramm. */
+export const SMALL_PARTS_WEIGHT = Object.fromEntries(
+  Object.entries(SMALL_PARTS).map(([type, items]) => [type, items.reduce((sum, i) => sum + i.weight, 0)]),
+) as Record<BikeType, number>
 
 /* ------------------------------- Reifen -------------------------------- */
 
@@ -614,7 +692,17 @@ export function getStandardParts(
             shopChoice: front === rear ? `„${front}“, Menge 2` : `1 × „${front}“ (VR) und 1 × „${rear}“ (HR)`,
           },
         ]),
-    bottomBracket ? { id: 'bottomBracket', label: 'Innenlager', ...bottomBracket } : undefined,
+    bottomBracket
+      ? {
+          id: 'bottomBracket',
+          label: 'Innenlager',
+          ...bottomBracket,
+          // Liegt dem Set ein (unpassendes) Innenlager bei, ist es schon im Set-Gewicht enthalten
+          weightCredit: /innenlager/i.test(groupset?.specs?.find((s) => s.label === 'Lieferumfang')?.value ?? '')
+            ? SET_BOTTOM_BRACKET_WEIGHT
+            : undefined,
+        }
+      : undefined,
     // Nicht im Set enthaltene Teile der Schaltgruppe (z. B. Kurbel, Kassette, Kette)
     ...getExtraParts(groupset, groupsetVariants),
     pedals
