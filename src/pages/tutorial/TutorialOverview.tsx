@@ -1,5 +1,6 @@
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { PublicAnswers } from '../../components/PublicAnswers'
+import { DealsNotice } from '../../components/DealsNotice'
 import { QuestionBox } from '../../components/QuestionBox'
 import { RevealOnScroll } from '../../components/RevealOnScroll'
 import { Seo } from '../../components/Seo'
@@ -71,6 +72,8 @@ export function TutorialOverview() {
           </p>
         </header>
       </RevealOnScroll>
+
+      <DealsNotice place="anleitung" />
 
       <TutorialSearch />
 
