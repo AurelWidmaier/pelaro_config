@@ -1,6 +1,5 @@
 import {
   getConfiguredPrice,
-  getConfiguredWeight,
   getDefaultVariants,
   getGroupsetLocks,
   getWheelsIncompatibility,
@@ -14,7 +13,7 @@ import {
   type CatalogGroupset,
   type CatalogWheelset,
 } from './parts'
-import { SMALL_PARTS_WEIGHT, getStandardParts, type StandardPart } from './standardParts'
+import { getStandardParts, getWeightBreakdown, type StandardPart } from './standardParts'
 
 /**
  * Komplette Bikes aus dem aktuellen Katalog durchrechnen – mit denselben
@@ -52,12 +51,7 @@ export function summarizeBuild(
   const groupsetPrice = getConfiguredPrice(groupset, groupsetVariants)
   const wheelsPrice = getConfiguredPrice(wheels, wheelsVariants)
   const standardTotal = standardParts.reduce((sum, p) => sum + p.price, 0)
-  const weights = [
-    getConfiguredWeight(frame, frameVariants),
-    getConfiguredWeight(groupset, groupsetVariants),
-    getConfiguredWeight(wheels, wheelsVariants),
-    ...standardParts.map((p) => p.weight),
-  ]
+  const weight = getWeightBreakdown(bikeType, { frame, frameVariants, groupset, groupsetVariants, wheels, wheelsVariants })
   return {
     bikeType,
     frame,
@@ -69,12 +63,9 @@ export function summarizeBuild(
     standardParts,
     standardTotal,
     total: framePrice + groupsetPrice + wheelsPrice + standardTotal,
-    // inkl. geschätztem Gewicht für Züge, Leitungen und Schrauben
-    weight:
-      weights.reduce<number>((sum, w) => sum + (w ?? 0), 0) -
-      standardParts.reduce((sum, p) => sum + (p.weightCredit ?? 0), 0) +
-      SMALL_PARTS_WEIGHT[bikeType],
-    weightIncomplete: weights.some((w) => w === undefined),
+    // fahrfertig inkl. Anbau- und Kleinteilen, ohne Pedale
+    weight: weight.total,
+    weightIncomplete: weight.incomplete,
   }
 }
 
@@ -84,7 +75,7 @@ export function allBuilds(bikeType: BikeType): BuildSummary[] {
   for (const frame of suggestFrames(bikeType, 0).options)
     for (const groupset of suggestGroupsets(bikeType, 0).options)
       for (const wheels of suggestWheels(bikeType, 0).options)
-        if (!getWheelsIncompatibility(wheels, groupset) && !getGroupsetIncompatibility(groupset, frame))
+        if (!getWheelsIncompatibility(wheels, groupset, frame) && !getGroupsetIncompatibility(groupset, frame))
           builds.push(summarizeBuild(bikeType, frame, groupset, wheels))
   return builds.sort((a, b) => a.total - b.total)
 }

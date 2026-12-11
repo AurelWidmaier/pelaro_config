@@ -12,7 +12,7 @@ import {
   getWheelsById,
   type VariantSelection,
 } from '../../../config/parts'
-import { SMALL_PARTS, SMALL_PARTS_WEIGHT, getAccessorySlots, getStandardParts } from '../../../config/standardParts'
+import { getAccessorySlots, getStandardParts, getWeightBreakdown } from '../../../config/standardParts'
 import { findExportBikeImage, useRealFrameImages } from '../../../config/bikeImages'
 import { exportBikePdf, type PdfPartRow } from '../../../utils/exportPdf'
 import { SHIPPING_NOTE, formatPrice, formatWeight } from '../../../utils/format'
@@ -64,6 +64,17 @@ export function ResultStep() {
     tireVariants,
     accessories,
   })
+  const weightBreakdown = getWeightBreakdown(bikeType, {
+    frame,
+    frameVariants,
+    groupset,
+    groupsetVariants,
+    wheels,
+    wheelsVariants,
+    tireVariants,
+    accessories,
+  })
+  const hasPedals = weightBreakdown.lines.some((l) => l.label === 'Pedale')
   const overBudget = totalPrice > budget
   const toolList = getToolList(frame, groupset, wheels)
   const [exporting, setExporting] = useState(false)
@@ -194,11 +205,42 @@ export function ResultStep() {
               : `${formatPrice(budget - totalPrice)} unter deinem Budget von ${formatPrice(budget)}`}
           </div>
           {bikeType && frame && (
-            <div className={styles.budgetNote}>
-              Gewicht inkl. ca. {SMALL_PARTS_WEIGHT[bikeType]} g Kleinteile (geschätzt):{' '}
-              {SMALL_PARTS[bikeType].map((i) => `${i.label} ${i.weight} g`).join(' · ')}. Ohne Pedale (außer du wählst
-              welche), Flaschenhalter und Computerhalter.
-            </div>
+            <details className={styles.weightDetails}>
+              <summary className={styles.budgetNote}>
+                Fahrfertig {hasPedals ? 'mit Pedalen' : 'ohne Pedale'}, inkl. Sattel, Reifen und Kleinteilen –
+                Aufschlüsselung anzeigen
+              </summary>
+              <table className={styles.weightTable}>
+                <tbody>
+                  {weightBreakdown.lines.map((line, i) => (
+                    <tr key={i}>
+                      <td>
+                        {line.label}
+                        {line.name && <span className={styles.weightName}> · {line.name}</span>}
+                        {line.note && <span className={styles.weightNote}> ({line.note})</span>}
+                      </td>
+                      <td className={styles.weightValue}>
+                        {line.weight === undefined
+                          ? 'unbekannt'
+                          : `${line.weight < 0 ? '−' : ''}${formatWeight(Math.abs(line.weight))}`}
+                      </td>
+                    </tr>
+                  ))}
+                  <tr className={styles.weightSum}>
+                    <td>Gesamt</td>
+                    <td className={styles.weightValue}>
+                      {weightBreakdown.incomplete ? 'mind. ' : ''}
+                      {formatWeight(weightBreakdown.total)}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p className={styles.budgetNote}>
+                Sattel, Lenkerband, Reifen und Schläuche zählen immer mit, auch wenn du sie nicht mitbestellst – ohne
+                sie fährt das Bike nicht. Pedale kommen nur dazu, wenn du welche auswählst. Nicht enthalten:
+                Flaschenhalter und Computerhalter.
+              </p>
+            </details>
           )}
           <div className={styles.budgetNote}>{SHIPPING_NOTE}</div>
           <div className={styles.budgetNote}>

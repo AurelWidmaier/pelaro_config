@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   getConfiguredPrice,
-  getConfiguredWeight,
   getDefaultVariants,
   getFrameById,
   getGroupsetById,
@@ -14,9 +13,9 @@ import {
   type VariantSelection,
 } from '../config/parts'
 import {
-  SMALL_PARTS_WEIGHT,
   fitTireVariants,
   getStandardParts,
+  getWeightBreakdown,
   getTireDisabled,
   type AccessorySelection,
 } from '../config/standardParts'
@@ -149,21 +148,23 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
       tireVariants,
       accessories: state.accessories,
     })
-    const weights = [
-      ...selected.map(({ part, variants }) => getConfiguredWeight(part, variants)),
-      ...standardParts.map((p) => p.weight),
-    ]
-    const credits = standardParts.reduce((sum, p) => sum + (p.weightCredit ?? 0), 0)
+    // Gewicht fahrfertig: nötige Anbauteile zählen auch ohne Bestellung, Pedale nur wenn gewählt.
+    const weight = getWeightBreakdown(state.bikeType, {
+      frame,
+      frameVariants: state.frameVariants,
+      groupset,
+      groupsetVariants,
+      wheels,
+      wheelsVariants,
+      tireVariants,
+      accessories: state.accessories,
+    })
     return {
       totalPrice:
         selected.reduce((sum, { part, variants }) => sum + getConfiguredPrice(part, variants), 0) +
         standardParts.reduce((sum, p) => sum + p.price, 0),
-      // Züge, Leitungen und Schrauben stehen in keiner Teileliste – geschätzt dazu.
-      totalWeight:
-        weights.reduce<number>((sum, w) => sum + (w ?? 0), 0) -
-        credits +
-        (frame && state.bikeType ? SMALL_PARTS_WEIGHT[state.bikeType] : 0),
-      weightIncomplete: weights.some((w) => w === undefined),
+      totalWeight: weight.total,
+      weightIncomplete: weight.incomplete,
     }
   }, [
     state.bikeType,
@@ -257,11 +258,13 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
         const frame = getFrameById(id)
         // Schaltgruppe, die der neue Rahmen nicht aufnimmt (z. B. 2x am 1x-Rahmen), fliegt raus.
         const keepGroupset = !getGroupsetIncompatibility(getGroupsetById(s.groupsetId), frame)
+        const keepWheels = keepGroupset && !getWheelsIncompatibility(getWheelsById(s.wheelsId), getGroupsetById(s.groupsetId), frame)
         return {
           ...s,
           frameId: id,
           frameVariants: getDefaultVariants(frame, s.bikeType),
-          ...(keepGroupset ? {} : { groupsetId: null, groupsetVariants: {}, wheelsId: null, wheelsVariants: {} }),
+          ...(keepGroupset ? {} : { groupsetId: null, groupsetVariants: {} }),
+          ...(keepWheels ? {} : { wheelsId: null, wheelsVariants: {} }),
         }
       }),
     selectGroupset: (id) =>
@@ -269,7 +272,7 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
         if (s.groupsetId === id) return s
         const next = getGroupsetById(id)
         // Laufräder, die nicht mehr passen (Freilauf, Bremsscheiben-Aufnahme), fliegen raus.
-        const keepWheels = !getWheelsIncompatibility(getWheelsById(s.wheelsId), next)
+        const keepWheels = !getWheelsIncompatibility(getWheelsById(s.wheelsId), next, getFrameById(s.frameId))
         return {
           ...s,
           groupsetId: id,

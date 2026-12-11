@@ -255,7 +255,7 @@ export async function exportBikePdf(data: BikePdfData): Promise<void> {
     doc.setFontSize(7.5)
     doc.setTextColor(...MUTED)
     doc.text(
-      'Preise und Gewichte laut Händlerangaben, ohne Gewähr. Gewicht ist eine Schätzung. Anzugsmomente nach Herstellerangabe. Links führen zum Händler (Affiliate-Links).',
+      'Preise und Gewichte laut Händlerangaben, ohne Gewähr. Gewicht ist eine Schätzung, fahrfertig inkl. Sattel, Reifen, Schläuchen und Kleinteilen (auch wenn nicht mitbestellt), Pedale nur wenn gewählt. Anzugsmomente nach Herstellerangabe. Links führen zum Händler (Affiliate-Links).',
       MARGIN,
       PAGE_H - 10,
       { maxWidth: CONTENT_W - 15 },

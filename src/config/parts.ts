@@ -341,7 +341,10 @@ export function getWheelsLocks(
 export function getWheelsIncompatibility(
   wheels: CatalogWheelset | undefined,
   groupset: CatalogGroupset | undefined,
+  frame?: CatalogFrame,
 ): string | undefined {
+  if (wheels && frame?.onlyWheels && !frame.onlyWheels.includes(wheels.id))
+    return `Mit dem ${frame.name} vorerst nicht wählbar`
   if (!wheels || !groupset) return undefined
   const offers = (groupId: string, optionId: string | undefined) => {
     const group = wheels.variants?.find((g) => g.id === groupId)
@@ -362,6 +365,8 @@ export function getGroupsetIncompatibility(
   groupset: CatalogGroupset | undefined,
   frame: CatalogFrame | undefined,
 ): string | undefined {
+  if (groupset && frame?.onlyGroupsets && !frame.onlyGroupsets.includes(groupset.id))
+    return `Mit dem ${frame.name} vorerst nicht wählbar`
   if (!groupset || !frame?.groupsetKinds || frame.groupsetKinds.includes(groupset.kind)) return undefined
   if (frame.groupsetKinds.every((k) => k === 'elektronisch')) return `${frame.name} ist nur für elektronische Schaltungen`
   if (frame.groupsetKinds.every((k) => k !== 'mechanisch-2x')) return `${frame.name} hat keine Umwerfer-Aufnahme – nur 1-fach-Antrieb`
@@ -412,6 +417,9 @@ export interface CatalogFrame extends ConfigurablePart {
    * (z. B. nur 1x ohne Umwerfer-Aufnahme, oder nur elektronisch).
    */
   groupsetKinds?: GroupsetKind[]
+  /** Vorerst nur mit diesen Schaltgruppen/Laufrädern (Produkt-IDs) – z. B. solange Komplettbilder fehlen. */
+  onlyGroupsets?: string[]
+  onlyWheels?: string[]
   material: FrameMaterial
   /** Hersteller, nur bei echten Katalogprodukten gesetzt. */
   brand?: string
@@ -809,6 +817,9 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
 
   {
     id: 'frame-velobuild-gf-003',
+    // Komplettbilder bisher nur mit Gravel-Laufrädern + Gravel-Schaltung
+    onlyGroupsets: ['groupset-ltwoo-grt12'],
+    onlyWheels: ['wheels-elitewheels-slr-gravel'],
     imageKey: 'vbGf003',
     bikeType: 'gravel',
     segment: 'allround-gravel',
@@ -847,6 +858,8 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
   },
   {
     id: 'frame-velobuild-impulse',
+    onlyGroupsets: ['groupset-ltwoo-grt12'],
+    onlyWheels: ['wheels-elitewheels-slr-gravel'],
     imageKey: 'vbImpulse',
     bikeType: 'gravel',
     segment: 'adventure-gravel',

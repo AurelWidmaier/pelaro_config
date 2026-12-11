@@ -595,6 +595,8 @@ export interface StandardPartsContext {
   wheelsVariants?: VariantSelection
   tireVariants?: VariantSelection
   accessories?: AccessorySelection
+  /** Fürs Gewicht: Sattel, Lenkerband/Griffe, Reifen, Schläuche immer mitnehmen, auch wenn nicht bestellt. */
+  allEssentials?: boolean
 }
 
 function rotor(size: number) {
@@ -612,13 +614,14 @@ export function getStandardParts(
     wheelsVariants = {},
     tireVariants = {},
     accessories = {},
+    allEssentials = false,
   }: StandardPartsContext = {},
 ): StandardPart[] {
   if (!bikeType || !SUPPORTED_BIKE_TYPES.includes(bikeType)) return []
 
   const mtb = bikeType === 'hardtail-mtb'
   const gravel = bikeType === 'gravel'
-  const wants = (slotId: string) => accessory(bikeType, accessories, slotId) === 'on'
+  const wants = (slotId: string) => allEssentials || accessory(bikeType, accessories, slotId) === 'on'
   const saddle = bikeType === 'timetrial' ? config.timetrialSaddle : config.saddle
   const rim = selectedRim(wheels, wheelsVariants)
   const [front, rear] = frame?.brakeRotors ?? config.defaultRotors
@@ -719,4 +722,59 @@ export function getStandardParts(
       : undefined,
   ]
   return parts.filter((p): p is StandardPart => Boolean(p))
+}
+
+/* ---------------------------- Gewicht ---------------------------- */
+
+export interface WeightLine {
+  label: string
+  name?: string
+  /** undefined = unbekannt */
+  weight?: number
+  /** z. B. „nicht bestellt, aber mitgezählt“ */
+  note?: string
+}
+
+export interface WeightBreakdown {
+  lines: WeightLine[]
+  total: number
+  incomplete: boolean
+}
+
+/**
+ * Fahrfertiges Gewicht: Rahmen, Schaltgruppe, Laufräder, alle nötigen Anbauteile (Sattel, Reifen …
+ * zählen auch, wenn man sie nicht mitbestellt) und Kleinteile. Pedale nur, wenn welche gewählt sind.
+ */
+export function getWeightBreakdown(
+  bikeType: BikeType | null,
+  ctx: StandardPartsContext,
+): WeightBreakdown {
+  const { frame, frameVariants = {}, groupset, groupsetVariants = {}, wheels, wheelsVariants = {} } = ctx
+  const lines: WeightLine[] = []
+  if (frame) lines.push({ label: 'Rahmenset', name: frame.name, weight: getConfiguredWeight(frame, frameVariants) })
+  if (groupset)
+    lines.push({ label: 'Schaltgruppe', name: groupset.name, weight: getConfiguredWeight(groupset, groupsetVariants) })
+  if (wheels) lines.push({ label: 'Laufräder', name: wheels.name, weight: getConfiguredWeight(wheels, wheelsVariants) })
+
+  const ordered = new Set(getStandardParts(bikeType, ctx).map((p) => p.id))
+  const all = getStandardParts(bikeType, { ...ctx, allEssentials: true })
+  let credits = 0
+  for (const p of all) {
+    credits += p.weightCredit ?? 0
+    lines.push({
+      label: p.label,
+      name: p.name,
+      weight: p.weight,
+      note: ordered.has(p.id) ? undefined : 'nicht bestellt, aber mitgezählt',
+    })
+  }
+  if (credits > 0) lines.push({ label: 'Abzug', name: 'Innenlager liegt dem Set schon bei', weight: -credits })
+  if (frame && bikeType && SMALL_PARTS[bikeType]) {
+    for (const i of SMALL_PARTS[bikeType]) lines.push({ label: 'Kleinteile (geschätzt)', name: i.label, weight: i.weight })
+  }
+  return {
+    lines,
+    total: lines.reduce((sum, l) => sum + (l.weight ?? 0), 0),
+    incomplete: lines.some((l) => l.weight === undefined),
+  }
 }

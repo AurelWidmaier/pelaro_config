@@ -60,7 +60,7 @@ export function getBudgetRange(bikeType: BikeType | null): BudgetRange {
   for (const frame of frames) {
     for (const groupset of groupsets) {
       for (const wheels of wheelsets) {
-        if (getWheelsIncompatibility(wheels, groupset) || getGroupsetIncompatibility(groupset, frame)) continue
+        if (getWheelsIncompatibility(wheels, groupset, frame) || getGroupsetIncompatibility(groupset, frame)) continue
         const frameVariants = getDefaultVariants(frame, bikeType)
         const groupsetVariants = getDefaultVariants(groupset, bikeType)
         const wheelsVariants = { ...getDefaultVariants(wheels, bikeType), ...getWheelsLocks(wheels, groupset) }

@@ -2,6 +2,7 @@ import { useConfigurator } from '../../../context/ConfiguratorContext'
 import {
   getConfiguredPrice,
   getConfiguredWeight,
+  getFrameById,
   getGroupsetById,
   getPriceBracket,
   getWheelsById,
@@ -24,6 +25,7 @@ export function WheelsStep() {
     totalPrice,
     totalWeight,
     weightIncomplete,
+    frameId,
     groupsetId,
     wheelsId,
     wheelsVariants,
@@ -96,7 +98,7 @@ export function WheelsStep() {
             onSelect={selectWheels}
             weight={getConfiguredWeight(option, option.id === wheelsId ? wheelsVariants : {})}
             overBudget={otherTotal + option.price > budget}
-            disabledReason={getWheelsIncompatibility(option, groupset)}
+            disabledReason={getWheelsIncompatibility(option, groupset, getFrameById(frameId))}
           />
         ))}
       </div>

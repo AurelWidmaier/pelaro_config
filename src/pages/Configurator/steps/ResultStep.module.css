@@ -171,6 +171,45 @@
   margin-top: 4px;
 }
 
+.weightDetails {
+  margin-top: 4px;
+}
+
+.weightDetails > summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.weightTable {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.weightTable td {
+  padding: 3px 0;
+  border-bottom: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+  vertical-align: top;
+}
+
+.weightName,
+.weightNote {
+  color: var(--text-muted);
+}
+
+.weightValue {
+  text-align: right;
+  white-space: nowrap;
+  padding-left: 12px;
+}
+
+.weightSum td {
+  font-weight: 600;
+  border-bottom: none;
+}
+
 @media (min-width: 860px) {
   .layout {
     grid-template-columns: 1.1fr 1fr;
