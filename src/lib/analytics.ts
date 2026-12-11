@@ -70,10 +70,43 @@ export function openConsentSettings() {
 /** Nur die Domain der verweisenden Seite – Pfad und Parameter können persönliche Daten enthalten. */
 function referrerHost(): string | null {
   try {
-    return document.referrer ? new URL(document.referrer).hostname.slice(0, 500) || null : null
+    const host = document.referrer ? new URL(document.referrer).hostname.slice(0, 500) : ''
+    // Sprung innerhalb der eigenen Seite (z. B. neuer Tab) ist keine Herkunft
+    return host && host !== window.location.hostname ? host : null
   } catch {
     return null
   }
+}
+
+/** Lokale Entwicklung und Vorschau-Builds zählen nicht mit (schreiben sonst in die Live-Statistik). */
+function isTestHost(): boolean {
+  const host = window.location.hostname
+  return host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host.endsWith('.netlify.app')
+}
+
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign'] as const
+
+/**
+ * Kampagnen-Kennzeichnung aus dem Link (z. B. ?utm_source=instagram), nur Kleinbuchstaben,
+ * Ziffern und . _ -. Danach aus der Adresszeile entfernt, damit sie beim Teilen nicht mitwandert.
+ */
+function readCampaign(): Record<(typeof UTM_KEYS)[number], string | null> {
+  const params = new URLSearchParams(window.location.search)
+  const clean = (v: string | null) => {
+    const value = v?.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 100)
+    return value || null
+  }
+  const result = { utm_source: clean(params.get('utm_source')), utm_medium: clean(params.get('utm_medium')), utm_campaign: clean(params.get('utm_campaign')) }
+  if (UTM_KEYS.some((k) => params.has(k))) {
+    UTM_KEYS.forEach((k) => params.delete(k))
+    const query = params.toString()
+    try {
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`)
+    } catch {
+      // ignorieren
+    }
+  }
+  return result
 }
 
 function persistentId(storage: 'local' | 'session', key: string): string {
@@ -88,16 +121,18 @@ function persistentId(storage: 'local' | 'session', key: string): string {
 let isFirstView = true
 
 export function trackPageView(path: string) {
-  if (path.startsWith('/admin') || isDeviceExcluded()) return
+  if (path.startsWith('/admin') || isDeviceExcluded() || isTestHost()) return
   const consented = getConsent() === 'granted'
   const entry = isFirstView
   isFirstView = false
+  const campaign = entry ? readCampaign() : { utm_source: null, utm_medium: null, utm_campaign: null }
   void supabase
     .from('page_views')
     .insert({
       path: path.slice(0, 300),
       referrer: entry ? referrerHost() : null,
       is_entry: entry,
+      ...campaign,
       visitor_id: consented ? persistentId('local', VISITOR_KEY) : null,
       session_id: consented ? persistentId('session', SESSION_KEY) : null,
     })
@@ -132,7 +167,7 @@ export interface EventData {
 const clip = (value: string | null | undefined, max: number) => (value ? value.slice(0, max) : null)
 
 export function trackEvent(name: EventName, data: EventData = {}) {
-  if (typeof window !== 'undefined' && (window.location.pathname.startsWith('/admin') || isDeviceExcluded())) return
+  if (typeof window !== 'undefined' && (window.location.pathname.startsWith('/admin') || isDeviceExcluded() || isTestHost())) return
   const consented = getConsent() === 'granted'
   void supabase
     .from('events')

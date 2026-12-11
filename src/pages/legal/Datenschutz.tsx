@@ -83,7 +83,10 @@ export function Datenschutz() {
       <p>
         Wir zählen jeden Seitenaufruf in unserer eigenen Datenbank bei Supabase. Gespeichert werden nur: die aufgerufene
         Seite, der Zeitpunkt, ob es der erste Aufruf des Besuchs war, und bei diesem ersten Aufruf die Domain der Seite,
-        von der du gekommen bist (z. B. „google.com“ – ohne Pfad und Suchbegriffe).
+        von der du gekommen bist (z. B. „google.com“ – ohne Pfad und Suchbegriffe). Kommst du über einen Link mit
+        Kampagnen-Kennzeichnung (z. B. „?utm_source=instagram“ in einem Social-Media-Profil), speichern wir beim ersten
+        Aufruf auch diese Kennzeichnung (Quelle, Medium, Kampagne) und entfernen sie danach aus der Adresszeile. So sehen
+        wir, über welche Kanäle Besucher zu uns finden – nicht, wer du bist.
       </p>
       <p>
         Außerdem zählen wir, wie die Seite genutzt wird: welchen Schritt des Konfigurators du erreichst, welches Bike du

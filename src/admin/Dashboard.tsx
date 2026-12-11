@@ -30,6 +30,7 @@ export function Dashboard() {
   const [summary, setSummary] = useState<Summary | null>(null)
   const [daily, setDaily] = useState<DayStats[]>([])
   const [topPages, setTopPages] = useState<{ path: string; page_views: number }[]>([])
+  const [sources, setSources] = useState<{ channel: string; source: string; visits: number }[]>([])
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -40,9 +41,16 @@ export function Dashboard() {
       supabase.rpc('admin_visit_summary', { days }),
       supabase.rpc('admin_visit_stats', { days: chartDays }),
       supabase.rpc('admin_top_pages', { days, max_rows: 10 }),
-    ]).then(([s, d, t]) => {
+      supabase.rpc('admin_traffic_sources', { days, max_rows: 50 }),
+    ]).then(([s, d, t, q]) => {
       if (!active) return
-      const failed = s.error ?? d.error ?? t.error
+      const failed = s.error ?? d.error ?? t.error ?? q.error
+      setSources(
+        ((q.data as { channel: string; source: string; visits: number }[] | null) ?? []).map((row) => ({
+          ...row,
+          visits: Number(row.visits),
+        })),
+      )
       setError(failed ? failed.message : null)
       setSummary((s.data as Summary[] | null)?.[0] ?? null)
       setDaily(
@@ -59,6 +67,19 @@ export function Dashboard() {
       active = false
     }
   }, [days])
+
+  // Testbesuche (localhost, eigene Domain) nicht mitrechnen
+  const channels = Object.values(
+    sources
+      .filter((s) => s.channel !== 'Intern / Test')
+      .reduce<Record<string, { channel: string; visits: number; sources: { source: string; visits: number }[] }>>((acc, s) => {
+        const c = (acc[s.channel] ??= { channel: s.channel, visits: 0, sources: [] })
+        c.visits += s.visits
+        c.sources.push({ source: s.source, visits: s.visits })
+        return acc
+      }, {}),
+  ).sort((a, b) => b.visits - a.visits)
+  const channelTotal = channels.reduce((sum, c) => sum + c.visits, 0) || 1
 
   const tiles = [
     { label: 'Eindeutige Besucher', value: summary?.unique_visitors, sub: 'mit Einwilligung gezählt' },
@@ -114,6 +135,45 @@ export function Dashboard() {
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>Besuche pro Tag</h2>
         <VisitsChart data={daily} />
+      </section>
+
+      <section className={styles.card}>
+        <h2 className={styles.cardTitle}>Woher die Besucher kommen</h2>
+        <p className={styles.muted}>
+          Je Besuch die Herkunft beim Einstieg. Instagram, TikTok und WhatsApp geben sie oft nicht weiter – solche Besuche
+          stehen unter „Direkt / unbekannt“. Abhilfe: Links mit Kennzeichnung teilen, z. B.{' '}
+          <code>pelaro.one/?utm_source=instagram&amp;utm_campaign=bio</code>.
+        </p>
+        {channels.length === 0 ? (
+          <p className={styles.muted}>Noch keine Besuche im Zeitraum.</p>
+        ) : (
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Kanal</th>
+                <th>Quellen</th>
+                <th className={styles.num}>Besuche</th>
+                <th className={styles.num}>Anteil</th>
+              </tr>
+            </thead>
+            <tbody>
+              {channels.map((c) => (
+                <tr key={c.channel}>
+                  <td>{c.channel}</td>
+                  <td className={styles.muted}>
+                    {c.sources
+                      .slice(0, 4)
+                      .map((s) => `${s.source} (${numberFormat.format(s.visits)})`)
+                      .join(', ')}
+                    {c.sources.length > 4 ? ' …' : ''}
+                  </td>
+                  <td className={styles.num}>{numberFormat.format(c.visits)}</td>
+                  <td className={styles.num}>{Math.round((c.visits / channelTotal) * 100)} %</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </section>
 
       <section className={styles.card}>
