@@ -2,10 +2,31 @@ import { Link } from 'react-router-dom'
 import { Hero3DPlaceholder } from '../components/Hero3DPlaceholder'
 import { LamedaBanner, VelobuildBanner } from '../components/LamedaBanner'
 import { RevealOnScroll } from '../components/RevealOnScroll'
+import { VideoCard } from './tutorial/TutorialParts'
+import { trackOutbound } from '../lib/analytics'
 import { Seo } from '../components/Seo'
 import { PAGES, SITE_NAME } from '../seo/pages'
 import { organizationLd, siteUrl } from '../seo/url'
 import styles from './Home.module.css'
+
+const YOUTUBE_CHANNEL = 'https://www.youtube.com/@aurel.widmaier'
+
+/** Eigene Videos auf der Startseite (Zwei-Klick-Player, Vorschaubild aus cdn/videos/<id>.webp) */
+const HOME_VIDEOS = [
+  {
+    youtubeId: 'WEus0laBMYI',
+    title: 'China-Carbon-Rennradrahmen: Schrott oder Schnäppchen?',
+    description: 'Der **Velobuild VB-R-268** im Test – was der günstige Carbon-Rahmen wirklich kann.',
+    group: 'home',
+  },
+  {
+    youtubeId: 'HK81XFrPVi4',
+    title: 'LAMEDA-Radbekleidung im Test – lohnt sich das?',
+    description: 'Günstige Radbekleidung von **LAMEDA** ausprobiert: Passform, Qualität, Preis.',
+    group: 'home',
+    language: 'Englisch' as const,
+  },
+]
 
 const STEPS = [
   {
@@ -170,6 +191,29 @@ export function Home() {
             </RevealOnScroll>
           ))}
         </div>
+      </section>
+
+      <section className={`${styles.videos} container`}>
+        <RevealOnScroll>
+          <h2 className={styles.sectionTitle}>Videos</h2>
+        </RevealOnScroll>
+        <div className={styles.videoGrid}>
+          {HOME_VIDEOS.map((video) => (
+            <VideoCard key={video.youtubeId} video={video} />
+          ))}
+        </div>
+        <p className={styles.videoFollow}>
+          Folge gerne auch dem{' '}
+          <a
+            href={YOUTUBE_CHANNEL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackOutbound('youtube-channel', 'YouTube-Kanal', 'home', YOUTUBE_CHANNEL)}
+          >
+            YouTube-Kanal
+          </a>{' '}
+          – dort kommen regelmäßig neue Videos zu Builds, Teilen und Tests.
+        </p>
       </section>
 
       <section className={styles.featureSection}>

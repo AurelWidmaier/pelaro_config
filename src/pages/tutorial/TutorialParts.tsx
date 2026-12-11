@@ -290,7 +290,7 @@ function playable(videos: TutorialVideo[]): PlayableVideo[] {
  * Zwei-Klick-Lösung: Bis zum Klick wird nichts von YouTube geladen. Das Vorschaubild
  * liegt selbst gehostet in cdn/videos/<youtubeId>.webp. Erst nach dem Klick lädt der Player (nocookie).
  */
-function VideoCard({ video }: { video: PlayableVideo }) {
+export function VideoCard({ video }: { video: PlayableVideo }) {
   const [playing, setPlaying] = useState(false)
   return (
     <article className={styles.video}>

@@ -6,9 +6,12 @@ Ergebnisansicht unter „So sieht dein Rahmen in verschiedenen Builds in echt au
 Sortiert wird ausschließlich nach Rahmen – je Rahmen ein Unterordner, benannt
 nach dem `imageKey` des Rahmens (Groß-/Kleinschreibung egal):
 
-    real/spcycleR088/foto1.jpg
-    real/bxtPro145/rennen.jpg
-    real/bxtGravel135/schotter.webp
+    real/vbGf003/vbGf003_01_feldweg.jpg
+    real/vbGf003/vbGf003_02_lavafeld.jpg
+    real/spcycleR088/spcycleR088_01.jpg
 
-Dateinamen sind frei wählbar, die Reihenfolge folgt dem Dateinamen.
-Neue Fotos einfach ablegen und pushen – der Pages-Workflow erzeugt die Liste.
+Schema: `<imageKey>_<Nr. zweistellig>_<kurze-beschreibung>.jpg` (Beschreibung optional).
+Die Reihenfolge folgt dem Dateinamen, also der Nummer. JPG, längste Seite max. 1600 px.
+Nur Fotos, deren Nutzung erlaubt ist (z. B. von Velobuild freigegeben).
+
+Neue Fotos einfach ablegen und pushen – der R2-Workflow erzeugt die Liste (manifest.json).

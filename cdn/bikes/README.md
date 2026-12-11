@@ -16,7 +16,7 @@ Die Kurznamen stehen als `imageKey` in `src/config/parts.ts`:
 | BXT Gravel 135 | `bxtGravel135` |
 | BXT Triathlon-219 | `bxtTt219` |
 | Velobuild VB-R-268 | `vbR268` |
-| Velobuild VB-R-368 Pro | `vbR368` |
+| Velobuild VB-R-368 Pro AeroTrace | `vbR368ProAerotrace` |
 | Velobuild VB-R-177 | `vbR177` |
 | Velobuild VB-R-066 | `vbR066` |
 | Velobuild GF-003 | `vbGf003` |

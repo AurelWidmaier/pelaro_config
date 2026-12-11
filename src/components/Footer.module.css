@@ -46,3 +46,38 @@
   font-size: 0.78rem;
   color: rgba(251, 233, 208, 0.55);
 }
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.social {
+  display: flex;
+  gap: 14px;
+}
+
+.social a {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--color-cream);
+  background: rgba(251, 233, 208, 0.1);
+  transition: background 0.15s ease;
+}
+
+.social a:hover {
+  background: rgba(251, 233, 208, 0.22);
+}
+
+.social svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}

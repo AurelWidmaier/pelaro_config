@@ -26,7 +26,7 @@ const wheelsDurocBoost = partImage('wheels/duroc-boost.png')
 const groupsetLtwooAx12 = partImage('groupset/ltwoo-ax12.png')
 const groupsetShimanoDeore = partImage('groupset/shimano-deore-m5100.png')
 const frameVelobuildR268 = partImage('frame/velobuild-vb-r-268.png')
-const frameVelobuildR368 = partImage('frame/velobuild-vb-r-368.png')
+const frameVelobuildR368 = partImage('frame/velobuild-vb-r-368-pro-aerotrace.png')
 const frameVelobuildR177 = partImage('frame/velobuild-vb-r-177.png')
 const frameVelobuildR066 = partImage('frame/velobuild-vb-r-066.png')
 const frameVelobuildTt023 = partImage('frame/velobuild-vb-tt-023.png')
@@ -594,7 +594,7 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
     imageKey: 'vbR268',
     bikeType: 'rennrad',
     segment: 'aero',
-    hint: 'Nimm den, wenn du ein Aero-Rennrad zum fairen Preis willst: schnell in der Ebene und im Wind, alle Leitungen innen. Leichter und günstiger als der VB-R-368, dafür etwas weniger steif.',
+    hint: 'Nimm den, wenn du ein Aero-Rennrad zum fairen Preis willst: schnell in der Ebene und im Wind, alle Leitungen innen. Leichter und günstiger als der VB-R-368 Pro AeroTrace, dafür etwas weniger steif.',
     material: 'carbon',
     brand: 'Velobuild',
     name: 'Velobuild VB-R-268',
@@ -671,12 +671,12 @@ export const DEFAULT_FRAME_CATALOG: CatalogFrame[] = [
 
   {
     id: 'frame-velobuild-vb-r-368',
-    imageKey: 'vbR368',
+    imageKey: 'vbR368ProAerotrace',
     bikeType: 'rennrad',
     segment: 'aero',
     material: 'carbon',
     brand: 'Velobuild',
-    name: 'Velobuild VB-R-368 Pro',
+    name: 'Velobuild VB-R-368 Pro AeroTrace',
     description: 'Neuester Velobuild-Aero-Rahmen (2026) aus T1000-Carbon mit UDH-Schaltauge und Aero-Stütze – Leitungen komplett innen.',
     hint: 'Nimm den, wenn maximale Geschwindigkeit in der Ebene zählt: das aerodynamischste und steifste Rennrad hier, mit UDH-Schaltauge (passt zu neuen Schaltwerken). Dafür ca. 300 g schwerer als der VB-R-268.',
     // 579 USD bei velobuild.com (Stand 12/2026, Kurs 0,86), ohne Versand und Einfuhrumsatzsteuer
