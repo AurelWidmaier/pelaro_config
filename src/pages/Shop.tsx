@@ -19,8 +19,8 @@ import { TUTORIAL, type TutorialGroup, type TutorialSection } from '../content/t
 import { formatPrice, SHIPPING_NOTE } from '../utils/format'
 import { buildIndex, highlight, search } from '../lib/search'
 import { Highlighted, SearchField } from '../components/SearchField'
-import { LamedaBanner } from '../components/LamedaBanner'
-import { BetaNotice } from '../components/BetaNotice'
+import { LamedaBanner, VelobuildBanner } from '../components/LamedaBanner'
+import { DealsNotice } from '../components/DealsNotice'
 import { Seo } from '../components/Seo'
 import { PAGES, tutorialGroupPath } from '../seo/pages'
 import { trackOutbound } from '../lib/analytics'
@@ -154,14 +154,7 @@ export function Shop() {
         </p>
       </header>
 
-      <BetaNotice storageKey="pelaro-shop-welcome-dismissed" badge="Willkommen" label="Willkommen im Shop">
-        <strong>Willkommen im neuen Pelaro-Shop!</strong> Der Shop ist noch in der Testphase – Auswahl, Preise und Bilder
-        werden laufend ergänzt. Fehlt dir ein Produkt, stimmt etwas nicht oder hast du eine Idee?{' '}
-        <Link to="/fragen?art=website" className={styles.welcomeLink}>
-          Gib mir gern Rückmeldung
-        </Link>
-        .
-      </BetaNotice>
+      <DealsNotice place="shop" />
 
       <div className={styles.toolbar}>
         <div className={styles.tabs} role="tablist" aria-label="Kategorien">
@@ -177,6 +170,15 @@ export function Shop() {
                 onClick={() => setParams({ kategorie: c.id })}
               >
                 {c.label}
+                {c.promo && (
+                  <span className={styles.tabDeal} title="Mit Partner-Rabatt" aria-label="mit Partner-Rabatt">
+                    <svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true">
+                      <path d="M13 3 3 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                      <circle cx="4.5" cy="4.5" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                      <circle cx="11.5" cy="11.5" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                    </svg>
+                  </span>
+                )}
                 <span className={styles.tabCount}>{CATEGORY_COUNT.get(c.id)}</span>
               </button>
             )
@@ -200,7 +202,8 @@ export function Shop() {
         </div>
       )}
 
-      {!hits && category.promo && <LamedaBanner source="shop" compact />}
+      {!hits && category.promo === 'lameda' && <LamedaBanner source="shop" compact />}
+      {!hits && category.promo === 'velobuild' && <VelobuildBanner source="shop" compact />}
 
       {hits?.length === 0 && (
         <div className={styles.noHits} role="status">

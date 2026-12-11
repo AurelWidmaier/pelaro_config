@@ -78,6 +78,22 @@
   color: var(--color-cream);
 }
 
+.tabDeal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.tabDeal svg {
+  display: block;
+}
+
 .tabCount {
   font-size: 0.72rem;
   font-weight: 600;
@@ -439,10 +455,6 @@
   }
 }
 
-.welcomeLink {
-  color: #b8361f;
-  font-weight: 600;
-}
 
 .promo {
   margin: 6px 0 0;

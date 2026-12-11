@@ -4,6 +4,7 @@ import { useConfigurator } from '../../context/ConfiguratorContext'
 import { ProgressSteps } from '../../components/ProgressSteps'
 import { Seo } from '../../components/Seo'
 import { BetaNotice } from '../../components/BetaNotice'
+import { DealsNotice } from '../../components/DealsNotice'
 import { PAGES } from '../../seo/pages'
 import { BikeTypeStep } from './steps/BikeTypeStep'
 import { BudgetStep } from './steps/BudgetStep'
@@ -27,6 +28,7 @@ export function ConfiguratorPage() {
       <div className={`${styles.progressBar} container`}>
         <ProgressSteps current={step} onSelect={goToStep} />
         {step === 'biketype' && <BetaNotice />}
+        {(step === 'frame' || step === 'result') && <DealsNotice place="konfigurator" />}
       </div>
       <div className="container">
         <AnimatePresence mode="wait">

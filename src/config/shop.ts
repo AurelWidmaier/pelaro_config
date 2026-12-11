@@ -64,8 +64,8 @@ export interface ShopCategory {
   intro: string
   /** Leer bei „Werkzeug“ – die Abschnitte kommen dort aus tools.ts. */
   sections: ShopSection[]
-  /** LAMEDA-Banner über der Kategorie zeigen */
-  promo?: boolean
+  /** Rabatt-Banner über der Kategorie zeigen (Tab bekommt dann ein %-Zeichen) */
+  promo?: 'lameda' | 'velobuild'
 }
 
 /** Rabattcode von Velobuild – Banner auf der Startseite, Hinweis bei Velobuild-Rahmen (Konfigurator und Shop). */
@@ -116,6 +116,7 @@ export const SHOP_CATEGORIES: ShopCategory[] = [
     label: 'Teile',
     intro:
       'Rahmen, Schaltung, Laufräder, Cockpit.',
+    promo: 'velobuild',
     sections: [
       {
         id: 'rahmen',
@@ -646,7 +647,7 @@ export const SHOP_CATEGORIES: ShopCategory[] = [
     id: 'bekleidung',
     label: 'Bekleidung',
     intro: 'Vom Sommer bis zum Winter sortiert.',
-    promo: true,
+    promo: 'lameda',
     sections: [
       {
         id: 'schuhe',
