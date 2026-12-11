@@ -68,13 +68,34 @@ export interface ShopCategory {
   promo?: boolean
 }
 
-/** Hinweis bei Velobuild-Rahmen (Konfigurator und Shop), solange die Kooperation vorbereitet wird. */
-export const VELOBUILD_PROMO = 'Bald mit Pelaro-Rabatt: Eine Kooperation mit Velobuild ist in Vorbereitung.'
+/** Rabattcode von Velobuild – Banner auf der Startseite, Hinweis bei Velobuild-Rahmen (Konfigurator und Shop). */
+export const VELOBUILD_PROMO = {
+  brand: 'Velobuild',
+  code: 'Aurel30',
+  /** Rabatt des Codes in US-Dollar (Festbetrag) */
+  usd: 30,
+  /** Derselbe Rabatt in Euro (Kurs 0,86 wie bei den Rahmenpreisen) */
+  eur: 25.8,
+  url: 'https://www.velobuild.com',
+  /** Produktbilder aus cdn/shop/ für die Collage */
+  images: ['rahmen-velobuild-gravel', 'rahmen-velobuild-r268', 'rahmen-velobuild-tt'],
+}
+
+/** Kurzer Hinweis an Velobuild-Rahmen */
+export const VELOBUILD_PROMO_TEXT = `${VELOBUILD_PROMO.usd} USD Rabatt mit Code ${VELOBUILD_PROMO.code}`
+
+/** Ist das ein Velobuild-Produkt? */
+export const isVelobuild = (text: string) => /velobuild/i.test(text)
+
+/** Preis mit Velobuild-Code (Festbetrag), auf Cent gerundet */
+export const velobuildCodePrice = (price: number) => Math.round((price - VELOBUILD_PROMO.eur) * 100) / 100
 
 export const shopImage = (product: ShopProduct) => `${ASSET_BASE}/shop/${product.id}.webp`
 
 const ALI = 'https://s.click.aliexpress.com/e/'
 const COLLABS = 'https://collabs.shop/'
+/** Velobuild direkt – kein Affiliate-Link, zugeordnet wird über den Code (VELOBUILD_PROMO) */
+const VELOBUILD = 'https://www.velobuild.com/products/'
 
 /**
  * LAMEDA-Produkte ohne eigenen Collabs-Link: Produktseite mit der Partner-ID,
@@ -105,26 +126,29 @@ export const SHOP_CATEGORIES: ShopCategory[] = [
             name: 'VB-R-268 Aero-Rahmen',
             description:
               'Carbon-Aero-Rahmen fürs Rennrad mit innenverlegten Leitungen. Im Konfigurator als Velobuild VB-R-268 wählbar.',
-            url: `${ALI}_c3c2wWl9`,
+            url: `${VELOBUILD}velobuild-2024-vb-r-268-carbon-fiber-aero-road-frame-disc-integrated-cables`,
             badge: 'konfigurator',
-            price: 805.39,
+            // 499 USD (Stand 11.12.2026, Kurs 0,86)
+            price: 429.14,
             tags: 'Velobuild VB-R-268 Aero-Rennradrahmen',
           },
           {
             id: 'rahmen-velobuild-gravel',
             name: 'Aero-Gravelrahmen',
-            description: 'Rahmen, Gabel und Sattelstütze im Set – Basis für ein schnelles Race-Gravelbike.',
-            url: `${ALI}_c3ks2nLV`,
-            price: 645.99,
+            description: 'Rahmen, Gabel, Lenker und Aero-Sattelstütze im Set – Basis für ein schnelles Race-Gravelbike.',
+            url: `${VELOBUILD}2025-velobuild-carbon-fiber-racing-gravel-bike-frame`,
+            // 479 USD (Stand 11.12.2026, Kurs 0,86)
+            price: 411.94,
             tags: 'Velobuild Carbon-Aero-Gravelrahmen',
           },
           {
             id: 'rahmen-velobuild-tt',
             name: 'Zeitfahrrahmen',
             description: 'Rahmenset für Zeitfahren und Triathlon.',
-            url: `${ALI}_c3P7smqP`,
-            price: 1447.99,
-            tags: 'Velobuild Carbon-Zeitfahrrahmen',
+            url: `${VELOBUILD}vb-tt-023-new-t47-carbon-fiber-time-trial-frame-set-disc-integrated-cables`,
+            // 1.099 USD (Stand 11.12.2026, Kurs 0,86)
+            price: 945.14,
+            tags: 'Velobuild VB-TT-023 Carbon-Zeitfahrrahmen Triathlon',
           },
         ],
       },

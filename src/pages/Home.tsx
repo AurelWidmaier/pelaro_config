@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Hero3DPlaceholder } from '../components/Hero3DPlaceholder'
-import { LamedaBanner } from '../components/LamedaBanner'
+import { LamedaBanner, VelobuildBanner } from '../components/LamedaBanner'
 import { RevealOnScroll } from '../components/RevealOnScroll'
 import { Seo } from '../components/Seo'
 import { PAGES, SITE_NAME } from '../seo/pages'
@@ -149,6 +149,9 @@ export function Home() {
       <div className={`${styles.promo} container`}>
         <RevealOnScroll>
           <LamedaBanner source="home" />
+        </RevealOnScroll>
+        <RevealOnScroll>
+          <VelobuildBanner source="home" />
         </RevealOnScroll>
       </div>
 

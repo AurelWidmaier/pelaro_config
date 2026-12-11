@@ -4,9 +4,13 @@ import { TOOLS, toolImage, type Tool } from '../config/tools'
 import {
   BADGE_LABEL,
   LAMEDA_PROMO,
+  VELOBUILD_PROMO,
+  VELOBUILD_PROMO_TEXT,
   SHOP_CATEGORIES,
   isLameda,
+  isVelobuild,
   lamedaCodePrice,
+  velobuildCodePrice,
   shopImage,
   type ProductBadge,
   type ShopCategoryId,
@@ -14,7 +18,6 @@ import {
 import { TUTORIAL, type TutorialGroup, type TutorialSection } from '../content/tutorial'
 import { formatPrice, SHIPPING_NOTE } from '../utils/format'
 import { buildIndex, highlight, search } from '../lib/search'
-import { VELOBUILD_PROMO } from '../config/shop'
 import { Highlighted, SearchField } from '../components/SearchField'
 import { LamedaBanner } from '../components/LamedaBanner'
 import { BetaNotice } from '../components/BetaNotice'
@@ -247,7 +250,7 @@ export function Shop() {
                     <p className={styles.description}>
                       <Highlighted parts={highlight(item.description, terms)} />
                     </p>
-                    {/velobuild/i.test(`${item.name} ${item.tags ?? ''}`) && <p className={styles.promo}>{VELOBUILD_PROMO}</p>}
+                    {isVelobuild(`${item.name} ${item.tags ?? ''}`) && <p className={styles.promo}>{VELOBUILD_PROMO_TEXT}</p>}
                     {open && item.guides.length > 0 && (
                       <p className={styles.guides}>
                         Anleitung:{' '}
@@ -271,19 +274,25 @@ export function Shop() {
                     )}
                     <div className={styles.footer}>
                       {item.price !== undefined &&
-                        (isLameda(item.url) ? (
-                          <span className={styles.priceBlock}>
-                            <span className={styles.priceRow}>
-                              <s className={styles.priceOld} aria-label={`statt ${formatPrice(item.price)}`}>
-                                {formatPrice(item.price)}
-                              </s>
-                              <span className={styles.price}>{formatPrice(lamedaCodePrice(item.price))}</span>
+                        (() => {
+                          const promo = isLameda(item.url)
+                            ? { price: lamedaCodePrice(item.price), code: LAMEDA_PROMO.code }
+                            : isVelobuild(`${item.name} ${item.tags ?? ''}`)
+                              ? { price: velobuildCodePrice(item.price), code: VELOBUILD_PROMO.code }
+                              : null
+                          if (!promo) return <span className={styles.price}>{formatPrice(item.price)}</span>
+                          return (
+                            <span className={styles.priceBlock}>
+                              <span className={styles.priceRow}>
+                                <s className={styles.priceOld} aria-label={`statt ${formatPrice(item.price)}`}>
+                                  {formatPrice(item.price)}
+                                </s>
+                                <span className={styles.price}>{formatPrice(promo.price)}</span>
+                              </span>
+                              <span className={styles.priceCode}>mit Code {promo.code}</span>
                             </span>
-                            <span className={styles.priceCode}>mit Code {LAMEDA_PROMO.code}</span>
-                          </span>
-                        ) : (
-                          <span className={styles.price}>{formatPrice(item.price)}</span>
-                        ))}
+                          )
+                        })()}
                       {item.url ? (
                         <a
                           className={styles.cta}
