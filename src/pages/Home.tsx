@@ -199,7 +199,7 @@ export function Home() {
         </RevealOnScroll>
         <div className={styles.videoGrid}>
           {HOME_VIDEOS.map((video) => (
-            <VideoCard key={video.youtubeId} video={video} />
+            <VideoCard key={video.youtubeId} video={video} source="home" />
           ))}
         </div>
         <p className={styles.videoFollow}>

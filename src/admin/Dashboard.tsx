@@ -30,6 +30,8 @@ export function Dashboard() {
   const [summary, setSummary] = useState<Summary | null>(null)
   const [daily, setDaily] = useState<DayStats[]>([])
   const [topPages, setTopPages] = useState<{ path: string; page_views: number }[]>([])
+  const [videoStats, setVideoStats] = useState<{ item_id: string; item_name: string | null; home: number; tutorial: number; plays: number }[]>([])
+  const [socialClicks, setSocialClicks] = useState<{ channel: string; source: string | null; clicks: number }[]>([])
   const [sources, setSources] = useState<{ channel: string; source: string; visits: number }[]>([])
   const [error, setError] = useState<string | null>(null)
 
@@ -42,9 +44,20 @@ export function Dashboard() {
       supabase.rpc('admin_visit_stats', { days: chartDays }),
       supabase.rpc('admin_top_pages', { days, max_rows: 10 }),
       supabase.rpc('admin_traffic_sources', { days, max_rows: 50 }),
-    ]).then(([s, d, t, q]) => {
+      supabase.rpc('admin_video_stats', { days }),
+      supabase.rpc('admin_social_clicks', { days }),
+    ]).then(([s, d, t, q, v, c]) => {
       if (!active) return
-      const failed = s.error ?? d.error ?? t.error ?? q.error
+      const failed = s.error ?? d.error ?? t.error ?? q.error ?? v.error ?? c.error
+      setVideoStats(
+        ((v.data as typeof videoStats | null) ?? []).map((r) => ({
+          ...r,
+          home: Number(r.home),
+          tutorial: Number(r.tutorial),
+          plays: Number(r.plays),
+        })),
+      )
+      setSocialClicks(((c.data as typeof socialClicks | null) ?? []).map((r) => ({ ...r, clicks: Number(r.clicks) })))
       setSources(
         ((q.data as { channel: string; source: string; visits: number }[] | null) ?? []).map((row) => ({
           ...row,
@@ -169,6 +182,49 @@ export function Dashboard() {
                   </td>
                   <td className={styles.num}>{numberFormat.format(c.visits)}</td>
                   <td className={styles.num}>{Math.round((c.visits / channelTotal) * 100)} %</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section className={styles.card}>
+        <h2 className={styles.cardTitle}>YouTube-Videos &amp; Social-Klicks</h2>
+        <p className={styles.muted}>
+          Gestartete Videos (Klick auf „Abspielen“) und Klicks auf die Kanal-Links.{' '}
+          {['YouTube-Kanal', 'TikTok']
+            .map((ch) => {
+              const rows = socialClicks.filter((r) => r.channel === ch)
+              const total = rows.reduce((sum, r) => sum + r.clicks, 0)
+              const where = rows.map((r) => `${r.source === 'home' ? 'Startseite' : r.source === 'footer' ? 'Footer' : (r.source ?? '–')} ${r.clicks}`)
+              return `${ch}: ${numberFormat.format(total)}${where.length ? ` (${where.join(', ')})` : ''}`
+            })
+            .join(' · ')}
+        </p>
+        {videoStats.length === 0 ? (
+          <p className={styles.muted}>Noch keine Videos gestartet im Zeitraum.</p>
+        ) : (
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Video</th>
+                <th className={styles.num}>Startseite</th>
+                <th className={styles.num}>Tutorials</th>
+                <th className={styles.num}>Gesamt</th>
+              </tr>
+            </thead>
+            <tbody>
+              {videoStats.map((v) => (
+                <tr key={v.item_id}>
+                  <td>
+                    <a href={`https://www.youtube.com/watch?v=${v.item_id}`} target="_blank" rel="noopener noreferrer">
+                      {v.item_name ?? v.item_id}
+                    </a>
+                  </td>
+                  <td className={styles.num}>{numberFormat.format(v.home)}</td>
+                  <td className={styles.num}>{numberFormat.format(v.tutorial)}</td>
+                  <td className={styles.num}>{numberFormat.format(v.plays)}</td>
                 </tr>
               ))}
             </tbody>

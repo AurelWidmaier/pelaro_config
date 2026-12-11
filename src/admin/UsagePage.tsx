@@ -134,7 +134,7 @@ export function UsagePage() {
       value: fmt(summary ? summary.pdf_exports + summary.tools_pdf_exports : undefined),
       sub: summary ? `${fmt(summary.pdf_exports)} Teileliste · ${fmt(summary.tools_pdf_exports)} Werkzeug` : '',
     },
-    { label: 'Videos gestartet', value: fmt(summary?.video_plays), sub: 'Tutorial' },
+    { label: 'Videos gestartet', value: fmt(summary?.video_plays), sub: 'Tutorials + Startseite' },
   ]
 
   const funnelSteps = STEP_ORDER.filter((step) => step !== 'biketype')

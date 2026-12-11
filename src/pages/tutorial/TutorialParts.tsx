@@ -290,7 +290,7 @@ function playable(videos: TutorialVideo[]): PlayableVideo[] {
  * Zwei-Klick-Lösung: Bis zum Klick wird nichts von YouTube geladen. Das Vorschaubild
  * liegt selbst gehostet in cdn/videos/<youtubeId>.webp. Erst nach dem Klick lädt der Player (nocookie).
  */
-export function VideoCard({ video }: { video: PlayableVideo }) {
+export function VideoCard({ video, source = 'tutorial' }: { video: PlayableVideo; source?: string }) {
   const [playing, setPlaying] = useState(false)
   return (
     <article className={styles.video}>
@@ -309,7 +309,7 @@ export function VideoCard({ video }: { video: PlayableVideo }) {
         ) : (
           <button type="button" className={styles.preview} onClick={() => {
               setPlaying(true)
-              trackEvent('video_play', { itemId: video.youtubeId, itemName: video.title })
+              trackEvent('video_play', { itemId: video.youtubeId, itemName: video.title, source })
             }} aria-label={`Video abspielen: ${video.title}`}>
             <img
               className={styles.previewImg}
