@@ -1,4 +1,5 @@
 import { ASSET_BASE, LEGACY_ASSET_BASE, partImage } from './assets'
+import type { DeliveryInfo } from './landedCost'
 import frameRennradAlu from '../assets/parts/frame/frame-rennrad-alu.svg'
 import frameGravelAlu from '../assets/parts/frame/frame-gravel-alu.svg'
 import frameGravelCarbon from '../assets/parts/frame/frame-gravel-carbon.svg'
@@ -208,6 +209,8 @@ interface ConfigurablePart {
    * Auswahl passt, ersetzt den Grundpreis; Aufpreise kommen weiterhin dazu.
    */
   priceTable?: { when: VariantSelection; price: number }[]
+  /** Versand und Einfuhrabgaben bis zur Haustür – siehe landedCost.ts (sonst DELIVERY_DEFAULTS). */
+  delivery?: DeliveryInfo
 }
 
 export function getDefaultVariants(part: ConfigurablePart | undefined, bikeType?: BikeType | null): VariantSelection {
@@ -1968,35 +1971,40 @@ export interface Suggestion<T> {
  * Bike-Typ mindestens ein echtes Produkt gibt. Empfohlen wird das Teil, dessen Preis am nächsten an
  * der Mitte der Budget-Preisspanne liegt – bevorzugt eines innerhalb der Spanne.
  */
-function suggestByBracket<T extends { id: string; price: number; url?: string }>(
+/** Preis, nach dem verglichen wird – Teilepreis oder Endpreis inkl. Versand und Zoll. */
+export type PriceOf = (part: { id: string; name: string; price: number; url?: string; delivery?: DeliveryInfo }) => number
+const basePrice: PriceOf = (part) => part.price
+
+function suggestByBracket<T extends { id: string; name: string; price: number; url?: string; delivery?: DeliveryInfo }>(
   items: T[],
   bracket: PriceBracket,
+  priceOf: PriceOf = basePrice,
 ): Suggestion<T> {
   // Platzhalter (ohne Händler-Link) nur zeigen, solange es kein echtes Produkt gibt.
   const real = items.filter((item) => item.url)
-  const options = [...(real.length > 0 ? real : items)].sort((a, b) => a.price - b.price)
+  const options = [...(real.length > 0 ? real : items)].sort((a, b) => priceOf(a) - priceOf(b))
   const center = (bracket.min + bracket.max) / 2
-  const inBracket = options.filter((item) => item.price >= bracket.min && item.price <= bracket.max)
+  const inBracket = options.filter((item) => priceOf(item) >= bracket.min && priceOf(item) <= bracket.max)
   const candidates = inBracket.length > 0 ? inBracket : options
   const recommended = candidates.reduce<T | undefined>(
-    (best, item) => (!best || Math.abs(item.price - center) < Math.abs(best.price - center) ? item : best),
+    (best, item) => (!best || Math.abs(priceOf(item) - center) < Math.abs(priceOf(best) - center) ? item : best),
     undefined,
   )
   return { options, recommendedId: recommended?.id }
 }
 
-export function suggestFrames(bikeType: BikeType, budget: number): Suggestion<CatalogFrame> {
+export function suggestFrames(bikeType: BikeType, budget: number, priceOf?: PriceOf): Suggestion<CatalogFrame> {
   const matches = frameCatalog.filter((f) => f.bikeType === bikeType)
-  return suggestByBracket(matches, getPriceBracket('frame', budget))
+  return suggestByBracket(matches, getPriceBracket('frame', budget), priceOf)
 }
 
-export function suggestGroupsets(bikeType: BikeType, budget: number): Suggestion<CatalogGroupset> {
+export function suggestGroupsets(bikeType: BikeType, budget: number, priceOf?: PriceOf): Suggestion<CatalogGroupset> {
   const matches = groupsetCatalog.filter((g) => g.bikeTypes.includes(bikeType))
-  return suggestByBracket(matches, getPriceBracket('groupset', budget))
+  return suggestByBracket(matches, getPriceBracket('groupset', budget), priceOf)
 }
 
-export function suggestWheels(bikeType: BikeType, budget: number): Suggestion<CatalogWheelset> {
+export function suggestWheels(bikeType: BikeType, budget: number, priceOf?: PriceOf): Suggestion<CatalogWheelset> {
   const matches = wheelsCatalog.filter((w) => w.bikeTypes.includes(bikeType))
-  return suggestByBracket(matches, getPriceBracket('wheels', budget))
+  return suggestByBracket(matches, getPriceBracket('wheels', budget), priceOf)
 }
 

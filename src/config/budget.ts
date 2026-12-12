@@ -11,6 +11,7 @@ import {
   type VariantSelection,
 } from './parts'
 import { getStandardParts } from './standardParts'
+import { getLandedLine, landedPrice } from './landedCost'
 
 /** Auf diese Schritte wird die Budget-Spanne gerundet und der Regler bewegt. */
 export const BUDGET_STEP = 50
@@ -45,7 +46,8 @@ function partPriceRange(part: PricedPart): [number, number] {
  * das sich aus dem aktuellen Katalog zusammenstellen lässt (inkl.
  * Standardteilen), auf BUDGET_STEP gerundet.
  */
-export function getBudgetRange(bikeType: BikeType | null): BudgetRange {
+export function getBudgetRange(bikeType: BikeType | null, mode: 'parts' | 'landed' = 'parts'): BudgetRange {
+  const landed = mode === 'landed'
   const fallback = { min: 300, max: 2000, step: BUDGET_STEP }
   if (!bikeType) return fallback
 
@@ -65,10 +67,15 @@ export function getBudgetRange(bikeType: BikeType | null): BudgetRange {
         const groupsetVariants = getDefaultVariants(groupset, bikeType)
         const wheelsVariants = { ...getDefaultVariants(wheels, bikeType), ...getWheelsLocks(wheels, groupset) }
         const standard = getStandardParts(bikeType, { frame, frameVariants, groupset, groupsetVariants, wheels, wheelsVariants })
-          .reduce((sum, p) => sum + p.price, 0)
-        const [fMin, fMax] = partPriceRange(frame)
-        const [gMin, gMax] = partPriceRange(groupset)
-        const [wMin, wMax] = partPriceRange(wheels)
+          .reduce((sum, p) => sum + (landed ? getLandedLine({ label: p.label, name: p.name, price: p.price, url: p.url }).total : p.price), 0)
+        // Mit Versand & Zoll: Endpreis des günstigsten bzw. teuersten Preises je Teil
+        const range = (part: typeof frame | typeof groupset | typeof wheels): [number, number] => {
+          const [lo, hi] = partPriceRange(part)
+          return landed ? [landedPrice(part, lo), landedPrice(part, hi)] : [lo, hi]
+        }
+        const [fMin, fMax] = range(frame)
+        const [gMin, gMax] = range(groupset)
+        const [wMin, wMax] = range(wheels)
         min = Math.min(min, fMin + gMin + wMin + standard)
         max = Math.max(max, fMax + gMax + wMax + standard)
       }
@@ -78,6 +85,13 @@ export function getBudgetRange(bikeType: BikeType | null): BudgetRange {
   const low = Math.floor(min / BUDGET_STEP) * BUDGET_STEP
   const high = Math.ceil(max / BUDGET_STEP) * BUDGET_STEP
   return { min: low, max: Math.max(high, low + BUDGET_STEP), step: BUDGET_STEP }
+}
+
+/** Budget beim Wechsel der Preisanzeige an dieselbe relative Stelle der neuen Spanne setzen. */
+export function rescaleBudget(budget: number, from: BudgetRange, to: BudgetRange): number {
+  const share = from.max > from.min ? (budget - from.min) / (from.max - from.min) : 0.5
+  const value = to.min + Math.min(1, Math.max(0, share)) * (to.max - to.min)
+  return Math.round(value / to.step) * to.step
 }
 
 /** Budget in die Spanne holen; ohne Vorgabe die (gerundete) Mitte. */

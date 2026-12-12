@@ -4,6 +4,8 @@ import { LOCAL_IMAGES, resolveImage, type PartSpec, type ProductCategory } from 
 import { invalidateCatalog, type ProductRow } from '../lib/catalog'
 import { IMAGE_BUCKET, supabase } from '../lib/supabase'
 import { BIKE_TYPE_LABEL, CATEGORY_LABEL } from './labels'
+import { DELIVERY_DEFAULTS, DELIVERY_MODE_LABELS, IMPORT_RULES, getLandedLine, type DeliveryInfo, type DeliveryMode } from '../config/landedCost'
+import { formatPrice } from '../utils/format'
 import styles from './Admin.module.css'
 
 type Data = Record<string, unknown>
@@ -91,6 +93,26 @@ export function ProductEditor() {
     set('bikeTypes', bikeTypes.includes(type) ? bikeTypes.filter((t) => t !== type) : [...bikeTypes, type])
 
   const brakeRotors = data.brakeRotors as [number, number] | undefined
+
+  // Versand & Zoll: eigener Eintrag im Produkt, sonst die Vorgabe aus landedCost.ts
+  const delivery = data.delivery as DeliveryInfo | undefined
+  const deliveryDefault = DELIVERY_DEFAULTS[id]
+  const setDelivery = (patch: Partial<DeliveryInfo> | null) => {
+    if (patch === null) return set('delivery', undefined)
+    const next: Record<string, unknown> = { ...(delivery ?? deliveryDefault ?? { mode: 'door' }), ...patch }
+    for (const k of Object.keys(next)) if (next[k] === undefined || Number.isNaN(next[k])) delete next[k]
+    set('delivery', next)
+  }
+  const deliveryNum = (key: keyof DeliveryInfo, factor = 1) => {
+    const v = delivery?.[key]
+    return typeof v === 'number' ? String(Math.round(v * factor * 10000) / 10000) : ''
+  }
+  const setDeliveryNum = (key: keyof DeliveryInfo, value: string, factor = 1) =>
+    setDelivery({ [key]: value === '' ? undefined : Number(value.replace(',', '.')) / factor })
+  const deliveryPreview =
+    typeof data.price === 'number'
+      ? getLandedLine({ label: '', name: '', price: data.price, url: str('url'), delivery }, id || undefined)
+      : undefined
 
   async function uploadImage(file: File) {
     setBusy(true)
@@ -291,7 +313,7 @@ export function ProductEditor() {
               onChange={(e) => setNum('price', e.target.value)}
               required
             />
-            <span className={styles.hint}>Ohne Versand. Aufpreise je Variante im JSON unten.</span>
+            <span className={styles.hint}>Ohne Versand (siehe „Versand & Zoll“). Aufpreise je Variante im JSON unten.</span>
           </label>
           <label className={styles.field}>
             Gesamtgewicht (g)
@@ -308,6 +330,95 @@ export function ProductEditor() {
             <input className={styles.input} type="url" value={str('url')} onChange={(e) => set('url', e.target.value)} />
           </label>
         </div>
+      </section>
+
+      <section className={styles.card}>
+        <h2 className={styles.cardTitle}>Versand & Zoll (nach Deutschland)</h2>
+        <p className={styles.hint}>
+          Werte aus der Händlerkasse eintragen. Leer = Vorgabe aus dem Code
+          {deliveryDefault ? ` (${DELIVERY_MODE_LABELS[deliveryDefault.mode]})` : ''} bzw. Regel nach Händler und Preis.
+          Zollsatz Standard {(IMPORT_RULES.dutyRate * 100).toLocaleString('de-DE')} %, Gebühr Paketdienst{' '}
+          {formatPrice(IMPORT_RULES.carrierFee)}.
+        </p>
+        <div className={styles.formGrid}>
+          <label className={styles.field}>
+            Fall
+            <select
+              className={styles.select}
+              value={delivery?.mode ?? ''}
+              onChange={(e) => (e.target.value === '' ? setDelivery(null) : setDelivery({ mode: e.target.value as DeliveryMode }))}
+            >
+              <option value="">Vorgabe verwenden</option>
+              {Object.entries(DELIVERY_MODE_LABELS).map(([mode, label]) => (
+                <option key={mode} value={mode}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <span className={styles.hint}>
+              „Abgaben an der Kasse“: Kasse zeigt „All-inclusive Price“. „Bei Zustellung“: Kasse zieht MwSt. ab und
+              warnt vor Steuern. „Verkäufer zahlt“: DDP laut Produktbild.
+            </span>
+          </label>
+          {delivery && (
+            <>
+              <label className={styles.field}>
+                Versand (€)
+                <input className={styles.input} inputMode="decimal" value={deliveryNum('shipping')} onChange={(e) => setDeliveryNum('shipping', e.target.value)} />
+                <span className={styles.hint}>0 = frei, leer = unbekannt</span>
+              </label>
+              <label className={styles.field}>
+                Versand ($)
+                <input className={styles.input} inputMode="decimal" value={deliveryNum('shippingUsd')} onChange={(e) => setDeliveryNum('shippingUsd', e.target.value)} />
+                <span className={styles.hint}>Nur wenn der Händler in Dollar rechnet (Kurs {IMPORT_RULES.usdToEur})</span>
+              </label>
+              {delivery.mode === 'inclusive' && (
+                <>
+                  <label className={styles.field}>
+                    Abgaben an der Kasse (€)
+                    <input className={styles.input} inputMode="decimal" value={deliveryNum('importCharges')} onChange={(e) => setDeliveryNum('importCharges', e.target.value)} />
+                    <span className={styles.hint}>„Estimated import charges“, z. B. 5,95</span>
+                  </label>
+                  <label className={styles.field}>
+                    … oder Anteil vom Preis (%)
+                    <input className={styles.input} inputMode="decimal" value={deliveryNum('importRate', 100)} onChange={(e) => setDeliveryNum('importRate', e.target.value, 100)} />
+                  </label>
+                </>
+              )}
+              {delivery.mode === 'door' && (
+                <>
+                  <label className={styles.field}>
+                    Zollsatz (%)
+                    <input className={styles.input} inputMode="decimal" value={deliveryNum('dutyRate', 100)} onChange={(e) => setDeliveryNum('dutyRate', e.target.value, 100)} />
+                    <span className={styles.hint}>Leer = {(IMPORT_RULES.dutyRate * 100).toLocaleString('de-DE')} %</span>
+                  </label>
+                  <label className={styles.checkRow}>
+                    <input
+                      type="checkbox"
+                      checked={delivery.vatIncluded ?? true}
+                      onChange={(e) => setDelivery({ vatIncluded: e.target.checked ? undefined : false })}
+                    />
+                    Preis enthält 19 % MwSt. (AliExpress) – aus bei velobuild.com
+                  </label>
+                </>
+              )}
+              <label className={`${styles.field} ${styles.fieldWide}`}>
+                Hinweis (optional)
+                <input className={styles.input} value={delivery.note ?? ''} onChange={(e) => setDelivery({ note: e.target.value || undefined })} />
+              </label>
+            </>
+          )}
+        </div>
+        {deliveryPreview && (
+          <p className={styles.hint}>
+            Endpreis bei Grundpreis: {deliveryPreview.incomplete ? 'mind. ' : ''}
+            {formatPrice(deliveryPreview.total)} (Versand{' '}
+            {deliveryPreview.shipping === undefined ? 'unbekannt' : formatPrice(deliveryPreview.shipping)}
+            {deliveryPreview.vatRemoved > 0 ? `, Kasse − ${formatPrice(deliveryPreview.vatRemoved)} MwSt.` : ''}
+            {deliveryPreview.checkoutCharges > 0 ? `, Abgaben Kasse ${formatPrice(deliveryPreview.checkoutCharges)}` : ''}
+            {deliveryPreview.doorCharges > 0 ? `, bei Zustellung ca. ${formatPrice(deliveryPreview.doorCharges)}` : ''})
+          </p>
+        )}
       </section>
 
       <section className={styles.card}>

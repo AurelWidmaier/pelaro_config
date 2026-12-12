@@ -24,6 +24,9 @@ export function FrameStep() {
     bikeType,
     budget,
     totalPrice,
+    priceOf,
+    priceMode,
+    displayPrice,
     totalWeight,
     weightIncomplete,
     frameId,
@@ -48,10 +51,11 @@ export function FrameStep() {
     )
   }
 
-  const { options, recommendedId } = suggestFrames(bikeType, budget)
+  const { options, recommendedId } = suggestFrames(bikeType, budget, priceOf)
   const bracket = getPriceBracket('frame', budget)
   const selectedFrame = getFrameById(frameId)
-  const otherTotal = totalPrice - getConfiguredPrice(selectedFrame, frameVariants)
+  // Rest des Bikes in der gewählten Preisanzeige (Teilepreis oder Endpreis)
+  const otherTotal = displayPrice - (selectedFrame ? priceOf(selectedFrame, getConfiguredPrice(selectedFrame, frameVariants)) : 0)
   // Unterkategorien (Aero, Leicht, Endurance …) nur, wenn es mehr als eine gibt
   const order = Object.keys(FRAME_SEGMENTS)
   const segments = [...new Set(options.map((o) => o.segment))].sort(
@@ -106,12 +110,14 @@ export function FrameStep() {
               <OptionCard
                 key={option.id}
                 option={option}
+                price={priceOf(option)}
+                priceNote={priceMode === 'landed' ? 'inkl. Versand & Zoll' : undefined}
                 badge={MATERIAL_LABEL[option.material]}
                 selected={option.id === frameId}
                 recommended={option.id === recommendedId}
                 onSelect={selectFrame}
                 weight={getConfiguredWeight(option, option.id === frameId ? frameVariants : {})}
-                overBudget={otherTotal + option.price > budget}
+                overBudget={otherTotal + priceOf(option) > budget}
                 promo={isVelobuild(`${option.brand ?? ''} ${option.name}`) ? VELOBUILD_PROMO_TEXT : undefined}
               />
             ))}

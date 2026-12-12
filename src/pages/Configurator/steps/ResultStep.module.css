@@ -294,3 +294,21 @@
   gap: 24px;
   margin-top: 36px;
 }
+
+.priceToggle {
+  margin: 4px 0 8px;
+}
+
+.weightTable th {
+  padding: 4px 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-align: left;
+  color: var(--text-muted);
+}
+
+.weightTable th.weightValue,
+.weightTable td.weightValue {
+  text-align: right;
+  padding-left: 12px;
+}

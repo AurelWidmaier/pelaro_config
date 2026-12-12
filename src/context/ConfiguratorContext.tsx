@@ -19,9 +19,15 @@ import {
   getTireDisabled,
   type AccessorySelection,
 } from '../config/standardParts'
-import { clampBudget, getBudgetRange } from '../config/budget'
+import { clampBudget, getBudgetRange, rescaleBudget } from '../config/budget'
 import type { RiderMeasures } from '../config/frameSize'
 import { trackEvent } from '../lib/analytics'
+import { getLandedSummary, landedPrice, type LandedSummary } from '../config/landedCost'
+import type { PriceOf } from '../config/parts'
+
+/** Preisanzeige: nur Teilepreise oder Endpreis inkl. Versand und Einfuhrabgaben. */
+export type PriceMode = 'parts' | 'landed'
+const PRICE_MODE_KEY = 'pelaro.priceMode'
 
 export const STEP_ORDER = ['biketype', 'budget', 'frame', 'groupset', 'wheels', 'result'] as const
 export type StepId = (typeof STEP_ORDER)[number]
@@ -58,6 +64,15 @@ interface ConfiguratorContextValue extends ConfiguratorState {
   /** true, wenn mindestens ein gewähltes Teil keine Gewichtsangabe hat. */
   weightIncomplete: boolean
   remainingBudget: number
+  /** Gewählte Preisanzeige (bleibt im Browser gespeichert). */
+  priceMode: PriceMode
+  setPriceMode: (mode: PriceMode) => void
+  /** Endpreis-Aufstellung inkl. Versand und Abgaben. */
+  landed: LandedSummary
+  /** Preis eines Teils in der gewählten Anzeige (optional mit konkretem Teilepreis, z. B. inkl. Unterauswahl). */
+  priceOf: (part: Parameters<PriceOf>[0], price?: number) => number
+  /** Je nach priceMode Teilepreis oder Endpreis – für Budget-Vergleiche. */
+  displayPrice: number
   /** Vom Rahmen festgelegte Unterauswahlen der Schaltgruppe (z. B. Tretlager). */
   groupsetLocks: VariantSelection
   /** Von der Schaltgruppe festgelegte Unterauswahlen der Laufräder (z. B. Freilauf). */
@@ -102,6 +117,28 @@ const ConfiguratorContext = createContext<ConfiguratorContextValue | null>(null)
 
 export function ConfiguratorProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<ConfiguratorState>(initialState)
+  const [priceMode, setPriceModeState] = useState<PriceMode>(() => {
+    try {
+      return typeof window !== 'undefined' && window.localStorage.getItem(PRICE_MODE_KEY) === 'landed' ? 'landed' : 'parts'
+    } catch {
+      return 'parts'
+    }
+  })
+  const setPriceMode = (mode: PriceMode) => {
+    if (mode === priceMode) return
+    setPriceModeState(mode)
+    // Budget an dieselbe Stelle der neuen Spanne schieben (z. B. Mitte bleibt Mitte).
+    setState((s) =>
+      s.bikeType
+        ? { ...s, budget: rescaleBudget(s.budget, getBudgetRange(s.bikeType, priceMode), getBudgetRange(s.bikeType, mode)) }
+        : s,
+    )
+    try {
+      window.localStorage.setItem(PRICE_MODE_KEY, mode)
+    } catch {
+      // Speichern nicht möglich (z. B. privater Modus) – gilt dann nur für diesen Besuch
+    }
+  }
 
   const stepIndex = STEP_ORDER.indexOf(state.step)
 
@@ -178,6 +215,22 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
     wheelsVariants,
   ])
 
+  const landed = useMemo(
+    () =>
+      getLandedSummary(state.bikeType, {
+        frame,
+        frameVariants: state.frameVariants,
+        groupset,
+        groupsetVariants,
+        wheels,
+        wheelsVariants,
+        tireVariants,
+        accessories: state.accessories,
+      }),
+    [state.bikeType, state.frameVariants, state.accessories, tireVariants, frame, groupset, wheels, groupsetVariants, wheelsVariants],
+  )
+  const displayPrice = priceMode === 'landed' ? landed.total : totalPrice
+
   // Nutzungsstatistik: jeder Schritt zählt einmal pro Durchlauf (bis „Neu starten“),
   // das Ergebnis als abgeschlossene Konfiguration. Nur Bike-Typ und Teile, kein Budget.
   const reachedSteps = useRef(new Set<StepId>())
@@ -232,14 +285,19 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
     totalPrice,
     totalWeight,
     weightIncomplete,
-    remainingBudget: state.budget - totalPrice,
+    remainingBudget: state.budget - displayPrice,
+    priceMode,
+    setPriceMode,
+    priceOf: (part, price = part.price) => (priceMode === 'landed' ? landedPrice(part, price) : price),
+    landed,
+    displayPrice,
     canGoNext,
     setBikeType: (type) =>
       setState((s) => ({
         ...s,
         bikeType: type,
         // Budget in die Preisspanne des Bike-Typs holen – ohne eigene Wahl die Mitte.
-        budget: clampBudget(s.budgetTouched ? s.budget : null, getBudgetRange(type)),
+        budget: clampBudget(s.budgetTouched ? s.budget : null, getBudgetRange(type, priceMode)),
         // Bike-Typ-Wechsel invalidiert evtl. bereits gewählte, nicht mehr passende Teile.
         frameId: null,
         frameVariants: {},

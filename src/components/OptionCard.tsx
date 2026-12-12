@@ -28,9 +28,13 @@ interface OptionCardProps {
   disabledReason?: string
   /** Kurzer Hinweis auf eine Aktion, z. B. kommender Rabatt beim Händler. */
   promo?: string
+  /** Angezeigter Preis, falls abweichend vom Teilepreis (z. B. inkl. Versand & Zoll). */
+  price?: number
+  /** Kleiner Zusatz unter dem Preis, z. B. „inkl. Versand & Zoll“. */
+  priceNote?: string
 }
 
-export function OptionCard({ option, selected, onSelect, overBudget, badge, weight, recommended: recommendedProp, disabledReason, promo }: OptionCardProps) {
+export function OptionCard({ option, selected, onSelect, overBudget, badge, weight, recommended: recommendedProp, disabledReason, promo, price, priceNote }: OptionCardProps) {
   // Was nicht passt, wird auch nicht empfohlen.
   const recommended = recommendedProp && !disabledReason
   return (
@@ -69,8 +73,10 @@ export function OptionCard({ option, selected, onSelect, overBudget, badge, weig
         )}
         <div className={styles.priceRow}>
           <span className={styles.price}>
-            {formatPrice(option.price)}
+            {price !== undefined && price !== option.price ? 'ca. ' : ''}
+            {formatPrice(price ?? option.price)}
             {weight !== undefined && <span className={styles.weight}> · {formatWeight(weight)}</span>}
+            {priceNote && <span className={styles.priceNote}>{priceNote}</span>}
           </span>
           {overBudget && !recommended && !disabledReason && <span className={styles.warning}>sprengt dein Budget</span>}
         </div>

@@ -3,10 +3,12 @@ import { clampBudget, getBudgetRange } from '../../../config/budget'
 import { formatPrice } from '../../../utils/format'
 import { StepShell } from '../StepShell'
 import styles from './BudgetStep.module.css'
+import { PriceModeToggle } from '../../../components/PriceModeToggle'
 
 export function BudgetStep() {
-  const { bikeType, budget, setBudget, goNext, goBack } = useConfigurator()
-  const range = getBudgetRange(bikeType)
+  const { bikeType, budget, setBudget, goNext, goBack, priceMode } = useConfigurator()
+  const landed = priceMode === 'landed'
+  const range = getBudgetRange(bikeType, priceMode)
   const value = clampBudget(budget, range)
 
   return (
@@ -31,7 +33,13 @@ export function BudgetStep() {
       }
     >
       <div className={styles.card}>
+        <PriceModeToggle className={styles.toggle} />
         <div className={styles.amount}>{formatPrice(value)}</div>
+        <p className={styles.modeNote}>
+          {landed
+            ? 'Endpreis bis zur Haustür: inkl. Versand nach Deutschland, Zoll und Einfuhrumsatzsteuer (teils geschätzt).'
+            : 'Reine Teilepreise beim Händler – Versand und Zoll kommen noch dazu.'}
+        </p>
 
         <input
           type="range"
@@ -47,11 +55,11 @@ export function BudgetStep() {
         <div className={styles.rangeLabels}>
           <span>
             {formatPrice(range.min)}
-            <small>günstigstes Bike</small>
+            <small>günstigstes Bike{landed ? ' inkl. Versand & Zoll' : ''}</small>
           </span>
           <span className={styles.right}>
             {formatPrice(range.max)}
-            <small>teuerstes Bike</small>
+            <small>teuerstes Bike{landed ? ' inkl. Versand & Zoll' : ''}</small>
           </span>
         </div>
       </div>

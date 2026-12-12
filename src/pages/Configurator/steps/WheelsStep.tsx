@@ -23,6 +23,9 @@ export function WheelsStep() {
     bikeType,
     budget,
     totalPrice,
+    priceOf,
+    priceMode,
+    displayPrice,
     totalWeight,
     weightIncomplete,
     frameId,
@@ -51,12 +54,13 @@ export function WheelsStep() {
     )
   }
 
-  const { options, recommendedId } = suggestWheels(bikeType, budget)
+  const { options, recommendedId } = suggestWheels(bikeType, budget, priceOf)
   const bracket = getPriceBracket('wheels', budget)
   const selectedWheels = getWheelsById(wheelsId)
   const groupset = getGroupsetById(groupsetId)
   const tirePart = getTirePart(bikeType)
-  const otherTotal = totalPrice - getConfiguredPrice(selectedWheels, wheelsVariants)
+  // Rest des Bikes in der gewählten Preisanzeige (Teilepreis oder Endpreis)
+  const otherTotal = displayPrice - (selectedWheels ? priceOf(selectedWheels, getConfiguredPrice(selectedWheels, wheelsVariants)) : 0)
 
   return (
     <StepShell
@@ -92,12 +96,14 @@ export function WheelsStep() {
           <OptionCard
             key={option.id}
             option={option}
+            price={priceOf(option)}
+            priceNote={priceMode === 'landed' ? 'inkl. Versand & Zoll' : undefined}
             badge={MATERIAL_LABEL[option.material]}
             selected={option.id === wheelsId}
             recommended={option.id === recommendedId}
             onSelect={selectWheels}
             weight={getConfiguredWeight(option, option.id === wheelsId ? wheelsVariants : {})}
-            overBudget={otherTotal + option.price > budget}
+            overBudget={otherTotal + priceOf(option) > budget}
             disabledReason={getWheelsIncompatibility(option, groupset, getFrameById(frameId))}
           />
         ))}

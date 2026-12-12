@@ -26,6 +26,9 @@ export function GroupsetStep() {
     bikeType,
     budget,
     totalPrice,
+    priceOf,
+    priceMode,
+    displayPrice,
     totalWeight,
     weightIncomplete,
     frameId,
@@ -50,10 +53,11 @@ export function GroupsetStep() {
     )
   }
 
-  const { options, recommendedId } = suggestGroupsets(bikeType, budget)
+  const { options, recommendedId } = suggestGroupsets(bikeType, budget, priceOf)
   const bracket = getPriceBracket('groupset', budget)
   const selectedGroupset = getGroupsetById(groupsetId)
-  const otherTotal = totalPrice - getConfiguredPrice(selectedGroupset, groupsetVariants)
+  // Rest des Bikes in der gewählten Preisanzeige (Teilepreis oder Endpreis)
+  const otherTotal = displayPrice - (selectedGroupset ? priceOf(selectedGroupset, getConfiguredPrice(selectedGroupset, groupsetVariants)) : 0)
 
   return (
     <StepShell
@@ -97,12 +101,14 @@ export function GroupsetStep() {
           <OptionCard
             key={option.id}
             option={option}
+            price={priceOf(option)}
+            priceNote={priceMode === 'landed' ? 'inkl. Versand & Zoll' : undefined}
             badge={KIND_LABEL[option.kind]}
             selected={option.id === groupsetId}
             recommended={option.id === recommendedId}
             onSelect={selectGroupset}
             weight={getConfiguredWeight(option, option.id === groupsetId ? groupsetVariants : {})}
-            overBudget={otherTotal + option.price > budget}
+            overBudget={otherTotal + priceOf(option) > budget}
             disabledReason={getGroupsetIncompatibility(option, getFrameById(frameId))}
           />
         ))}

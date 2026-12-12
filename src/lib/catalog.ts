@@ -66,7 +66,7 @@ export function loadCatalog(): Promise<void> {
         const d = defaults.find((x) => x.id === p.id) as Record<string, unknown> | undefined
         if (!d) return p
         const extra = Object.fromEntries(
-          ['segment', 'groupsetKinds', 'onlyGroupsets', 'onlyWheels'].filter((k) => d[k] !== undefined && !(k in p)).map((k) => [k, d[k]]),
+          ['segment', 'groupsetKinds', 'onlyGroupsets', 'onlyWheels', 'delivery'].filter((k) => d[k] !== undefined && !(k in p)).map((k) => [k, d[k]]),
         )
         return { ...p, ...extra }
       }).map((p) => (PENDING_PRODUCT_WEIGHTS[p.id] ? { ...p, weight: PENDING_PRODUCT_WEIGHTS[p.id].weight } : p))

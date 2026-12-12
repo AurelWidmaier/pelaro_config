@@ -24,6 +24,8 @@ import { PublicAnswers } from '../../../components/PublicAnswers'
 import { QuestionBox } from '../../../components/QuestionBox'
 import { getToolList } from '../../../config/tools'
 import { StepShell } from '../StepShell'
+import { PriceModeToggle } from '../../../components/PriceModeToggle'
+import { DELIVERY_MODE_LABELS, IMPORT_RULES } from '../../../config/landedCost'
 import { trackEvent, trackOutbound } from '../../../lib/analytics'
 import styles from './ResultStep.module.css'
 
@@ -48,7 +50,12 @@ export function ResultStep() {
     setAccessory,
     goBack,
     reset,
+    priceMode,
+    landed,
+    displayPrice,
   } = useConfigurator()
+  const isLanded = priceMode === 'landed'
+  const landedPrefix = landed.incomplete ? 'mind. ' : landed.estimated ? 'ca. ' : ''
 
   const bikeTypeInfo = getBikeTypeInfo(bikeType)
   const frame = getFrameById(frameId)
@@ -75,7 +82,7 @@ export function ResultStep() {
     accessories,
   })
   const hasPedals = weightBreakdown.lines.some((l) => l.label === 'Pedale')
-  const overBudget = totalPrice > budget
+  const overBudget = displayPrice > budget
   const toolList = getToolList(frame, groupset, wheels)
   const [exporting, setExporting] = useState(false)
   const realImages = useRealFrameImages(frame?.imageKey)
@@ -187,12 +194,22 @@ export function ResultStep() {
             </>
           )}
 
+          <PriceModeToggle className={styles.priceToggle} />
           <div className={styles.totalRow}>
-            <span>Gesamtpreis</span>
-            <span className={overBudget ? styles.totalOver : styles.totalPrice}>
+            <span>{isLanded ? 'Teilepreise' : 'Gesamtpreis'}</span>
+            <span className={!isLanded && overBudget ? styles.totalOver : styles.totalPrice}>
               {formatPrice(totalPrice)}
             </span>
           </div>
+          {isLanded && (
+            <div className={styles.totalRow}>
+              <span>Bis zur Haustür</span>
+              <span className={overBudget ? styles.totalOver : styles.totalPrice}>
+                {landedPrefix}
+                {formatPrice(landed.total)}
+              </span>
+            </div>
+          )}
           <div className={styles.totalRow}>
             <span>Gesamtgewicht</span>
             <span className={styles.totalPrice}>
@@ -201,9 +218,86 @@ export function ResultStep() {
           </div>
           <div className={styles.budgetNote}>
             {overBudget
-              ? `${formatPrice(totalPrice - budget)} über deinem Budget von ${formatPrice(budget)}`
-              : `${formatPrice(budget - totalPrice)} unter deinem Budget von ${formatPrice(budget)}`}
+              ? `${formatPrice(displayPrice - budget)} über deinem Budget von ${formatPrice(budget)}`
+              : `${formatPrice(budget - displayPrice)} unter deinem Budget von ${formatPrice(budget)}`}
           </div>
+          {landed.lines.length > 0 && (
+            <details className={styles.weightDetails} open={isLanded || undefined}>
+              <summary className={styles.budgetNote}>
+                Versand {formatPrice(landed.shipping)}
+                {landed.incomplete ? ' + unbekannt' : ''} · Zoll & Steuern {landed.charges < 0 ? '−' : ''}
+                {formatPrice(Math.abs(landed.charges))} – Aufschlüsselung anzeigen
+              </summary>
+              <table className={styles.weightTable}>
+                <thead>
+                  <tr>
+                    <th>Teil</th>
+                    <th className={styles.weightValue}>Versand</th>
+                    <th className={styles.weightValue}>Zoll & Steuern</th>
+                    <th className={styles.weightValue}>Endpreis</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {landed.lines.map((line, i) => {
+                    const charges = line.checkoutCharges + line.doorCharges - line.vatRemoved
+                    return (
+                      <tr key={i}>
+                        <td>
+                          {line.label}
+                          <span className={styles.weightName}> · {line.name}</span>
+                          <span className={styles.weightNote}>
+                            {' '}
+                            ({[
+                              line.mode === 'door'
+                                ? `bei Zustellung ca. ${formatPrice(line.doorCharges)}`
+                                : line.mode
+                                  ? DELIVERY_MODE_LABELS[line.mode]
+                                  : 'Versand unbekannt',
+                              line.vatRemoved > 0 ? `Kasse zieht ${formatPrice(line.vatRemoved)} MwSt. ab` : '',
+                              line.note ?? '',
+                            ]
+                              .filter(Boolean)
+                              .join(', ')}
+                            )
+                          </span>
+                        </td>
+                        <td className={styles.weightValue}>
+                          {line.shipping === undefined ? 'unbekannt' : line.shipping === 0 ? 'frei' : formatPrice(line.shipping)}
+                        </td>
+                        <td className={styles.weightValue}>
+                          {charges === 0 ? '—' : `${charges < 0 ? '−' : ''}${line.estimated ? 'ca. ' : ''}${formatPrice(Math.abs(charges))}`}
+                        </td>
+                        <td className={styles.weightValue}>
+                          {line.incomplete ? 'mind. ' : ''}
+                          {formatPrice(line.total)}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                  <tr className={styles.weightSum}>
+                    <td>Gesamt</td>
+                    <td className={styles.weightValue}>{formatPrice(landed.shipping)}</td>
+                    <td className={styles.weightValue}>
+                      {landed.charges < 0 ? '−' : ''}
+                      {formatPrice(Math.abs(landed.charges))}
+                    </td>
+                    <td className={styles.weightValue}>
+                      {landedPrefix}
+                      {formatPrice(landed.total)}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p className={styles.budgetNote}>
+                Versand nach Deutschland laut Händlerkasse (Stand {IMPORT_RULES.checkedAt}). Bestellungen über 150 € aus
+                China: AliExpress zieht die Mehrwertsteuer ab, dafür kassiert der Paketdienst bei der Zustellung Zoll (
+                {(IMPORT_RULES.dutyRate * 100).toLocaleString('de-DE')} %), 19 % Einfuhrumsatzsteuer und eine Gebühr (ca.{' '}
+                {formatPrice(IMPORT_RULES.carrierFee)}) – außer der Verkäufer zahlt das selbst (z. B. Elitewheels). Bis
+                150 € ist alles in der Kasse enthalten. Mehrere Teile vom selben Händler in einer Bestellung können
+                günstiger sein. Antidumpingzölle auf Rahmen aus China sind nicht eingerechnet.
+              </p>
+            </details>
+          )}
           {bikeType && frame && (
             <details className={styles.weightDetails}>
               <summary className={styles.budgetNote}>
@@ -242,7 +336,7 @@ export function ResultStep() {
               </p>
             </details>
           )}
-          <div className={styles.budgetNote}>{SHIPPING_NOTE}</div>
+          {!isLanded && <div className={styles.budgetNote}>{SHIPPING_NOTE}</div>}
           <div className={styles.budgetNote}>
             Die Links führen zu Händlern und sind Affiliate-Links: Kaufst du darüber ein, erhalten wir eine kleine
             Provision. Für dich ändert sich der Preis nicht.

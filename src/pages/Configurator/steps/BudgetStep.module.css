@@ -71,3 +71,14 @@
   text-align: right;
 }
 
+
+.toggle {
+  justify-content: center;
+}
+
+.modeNote {
+  margin: -6px 0 0;
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--text-muted);
+}
