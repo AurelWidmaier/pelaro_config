@@ -193,7 +193,7 @@ export function Dashboard() {
         <h2 className={styles.cardTitle}>YouTube-Videos &amp; Social-Klicks</h2>
         <p className={styles.muted}>
           Gestartete Videos (Klick auf „Abspielen“) und Klicks auf die Kanal-Links.{' '}
-          {['YouTube-Kanal', 'TikTok']
+          {['YouTube-Kanal', 'Instagram', 'TikTok']
             .map((ch) => {
               const rows = socialClicks.filter((r) => r.channel === ch)
               const total = rows.reduce((sum, r) => sum + r.clicks, 0)
