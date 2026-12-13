@@ -42,6 +42,7 @@ const SOURCE_LABELS: Record<string, string> = {
   tutorial: 'Tutorial',
   home: 'Startseite',
   fragen: 'Fragen',
+  footer: 'Footer',
 }
 
 const MERCHANT_LABELS: Record<string, string> = {
@@ -82,6 +83,8 @@ export function UsagePage() {
   >([])
   const [merchants, setMerchants] = useState<{ merchant: string; clicks: number; products: number }[]>([])
   const [merchantFilter, setMerchantFilter] = useState<string | null>(null)
+  const [origins, setOrigins] = useState<{ channel: string; origin: string; clicks: number }[]>([])
+  const [places, setPlaces] = useState<{ place: string; clicks: number }[]>([])
   const [parts, setParts] = useState<CompletedPart[]>([])
   const [videos, setVideos] = useState<{ item_id: string; item_name: string | null; plays: number }[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -95,9 +98,11 @@ export function UsagePage() {
       supabase.rpc('admin_completed_parts', { days, max_rows: 8 }),
       supabase.rpc('admin_top_videos', { days, max_rows: 10 }),
       supabase.rpc('admin_click_merchants', { days }),
-    ]).then(([s, f, c, p, v, m]) => {
+      supabase.rpc('admin_click_origins', { days }),
+      supabase.rpc('admin_click_places', { days }),
+    ]).then(([s, f, c, p, v, m, o, w]) => {
       if (!active) return
-      const failed = s.error ?? f.error ?? c.error ?? p.error ?? v.error ?? m.error
+      const failed = s.error ?? f.error ?? c.error ?? p.error ?? v.error ?? m.error ?? o.error ?? w.error
       setError(failed ? failed.message : null)
       const row = (s.data as UsageSummary[] | null)?.[0]
       setSummary(
@@ -114,6 +119,8 @@ export function UsagePage() {
       setMerchants(
         ((m.data as typeof merchants | null) ?? []).map((r) => ({ ...r, clicks: Number(r.clicks), products: Number(r.products) })),
       )
+      setOrigins(((o.data as typeof origins | null) ?? []).map((r) => ({ ...r, clicks: Number(r.clicks) })))
+      setPlaces(((w.data as typeof places | null) ?? []).map((r) => ({ ...r, clicks: Number(r.clicks) })))
     })
     return () => {
       active = false
@@ -121,6 +128,16 @@ export function UsagePage() {
   }, [days, merchantFilter])
 
   const totalClicks = merchants.reduce((sum, m) => sum + m.clicks, 0)
+
+  const productClicks = places.reduce((sum, p) => sum + p.clicks, 0)
+  const channels = Object.values(
+    origins.reduce<Record<string, { channel: string; clicks: number; origins: { origin: string; clicks: number }[] }>>((acc, row) => {
+      const c = (acc[row.channel] ??= { channel: row.channel, clicks: 0, origins: [] })
+      c.clicks += row.clicks
+      if (row.origin !== '–') c.origins.push(row)
+      return acc
+    }, {}),
+  ).sort((a, b) => b.clicks - a.clicks)
 
   const starts = summary?.config_starts ?? 0
   const tiles = [
@@ -241,6 +258,64 @@ export function UsagePage() {
       </section>
 
       <section className={styles.card}>
+        <h2 className={styles.cardTitle}>Woher die Produkt-Klicks kommen</h2>
+        <p className={styles.muted}>
+          Über welchen Kanal die Leute auf Pelaro gekommen sind, die einen Händler-Link angeklickt haben. „Nicht erfasst“
+          sind Klicks von vor dieser Auswertung. Klicks auf die eigenen Social-Media-Kanäle zählen hier nicht mit.
+        </p>
+        {productClicks === 0 ? (
+          <p className={styles.muted}>Noch keine Produkt-Klicks im Zeitraum.</p>
+        ) : (
+          <>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Kanal</th>
+                  <th>Quellen</th>
+                  <th className={styles.num}>Klicks</th>
+                  <th className={styles.num}>Anteil</th>
+                </tr>
+              </thead>
+              <tbody>
+                {channels.map((c) => (
+                  <tr key={c.channel}>
+                    <td>{c.channel}</td>
+                    <td className={styles.muted}>
+                      {c.origins
+                        .slice(0, 6)
+                        .map((o) => `${o.origin} (${fmt(o.clicks)})`)
+                        .join(', ') || '–'}
+                      {c.origins.length > 6 ? ' …' : ''}
+                    </td>
+                    <td className={styles.num}>{fmt(c.clicks)}</td>
+                    <td className={styles.num}>{percent(c.clicks, productClicks)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Geklickt auf der Website in</th>
+                  <th className={styles.num}>Klicks</th>
+                  <th className={styles.num}>Anteil</th>
+                </tr>
+              </thead>
+              <tbody>
+                {places.map((p) => (
+                  <tr key={p.place}>
+                    <td>{SOURCE_LABELS[p.place] ?? p.place}</td>
+                    <td className={styles.num}>{fmt(p.clicks)}</td>
+                    <td className={styles.num}>{percent(p.clicks, productClicks)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+      </section>
+
+      <section className={styles.card}>
         <div className={styles.pageHeader}>
           <h2 className={styles.cardTitle}>Ranking: meistgeklickte Produkte</h2>
           <div className={styles.segmented} role="group" aria-label="Händler">
@@ -346,7 +421,7 @@ export function UsagePage() {
       </section>
 
       <p className={styles.muted}>
-        Gezählt wird anonym: ohne IP-Adresse und ohne Besucher-ID, nur Produkt, Bike-Typ und Zeitpunkt. Budget und
+        Gezählt wird anonym: ohne IP-Adresse und ohne Besucher-ID, nur Produkt, Bike-Typ, Herkunft und Zeitpunkt. Budget und
         Körpermaße werden nie übertragen. Ein Durchlauf zählt jeden Schritt einmal, bis „Neu starten“ gedrückt oder die
         Seite neu geladen wird. Die Daten werden nach 14 Monaten automatisch gelöscht.
       </p>

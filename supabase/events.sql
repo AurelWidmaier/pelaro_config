@@ -173,3 +173,79 @@ begin
   limit max_rows;
 end
 $$;
+
+-- Migration „click_origins“: Über welchen Kanal kamen die Leute, die auf einen Produkt-Link klicken?
+-- Neue Klicks tragen die Herkunft in detail (ref, utm, campaign; ref = null heißt direkt/unbekannt).
+-- Fehlt sie (ältere Klicks, nach Neuladen), hilft der Einstieg derselben Sitzung, falls es eine ID gibt.
+-- Nutzt private.traffic_channel wie „Woher die Besucher kommen“ in der Übersicht.
+create index if not exists page_views_entry_session_idx on public.page_views (session_id) where is_entry and session_id is not null;
+
+create or replace function private.click_origin(e public.events)
+returns table(channel text, origin text)
+language sql stable set search_path = ''
+as $$
+  with found as (
+    select e.detail ->> 'ref' as ref, e.detail ->> 'utm' as utm, e.detail ->> 'campaign' as campaign, 1 as prio, null::timestamptz as at
+    where e.detail ->> 'ref' is not null or e.detail ->> 'utm' is not null
+    union all
+    select p.referrer, p.utm_source, p.utm_campaign, case when coalesce(p.referrer, p.utm_source) is null then 3 else 2 end, p.created_at
+    from public.page_views p
+    where p.session_id = e.session_id and p.is_entry and p.created_at <= e.created_at
+    union all
+    select null, null, null, 4, null where e.detail ? 'ref'
+    union all
+    select null, null, null, 5, null
+  )
+  select case when f.prio = 5 then 'Nicht erfasst' else private.traffic_channel(f.ref, f.utm) end,
+         coalesce(f.utm || coalesce(' / ' || f.campaign, ''), f.ref, '–')
+  from found f
+  order by f.prio, f.at
+  limit 1
+$$;
+revoke execute on function private.click_origin(public.events) from public;
+grant execute on function private.click_origin(public.events) to authenticated;
+
+-- Klicks auf die eigenen Social-Kanäle sind keine Produkt-Klicks (stehen in der Übersicht).
+create or replace function private.is_product_click(e public.events)
+returns boolean language sql immutable set search_path = ''
+as $$
+  select e.name = 'outbound_click' and coalesce(e.item_id, '') not in ('tiktok', 'instagram', 'youtube', 'youtube-channel')
+$$;
+revoke execute on function private.is_product_click(public.events) from public;
+grant execute on function private.is_product_click(public.events) to authenticated;
+
+-- Produkt-Klicks je Kanal und Quelle
+create or replace function public.admin_click_origins(days integer default 30)
+returns table(channel text, origin text, clicks bigint)
+language plpgsql stable set search_path = ''
+as $$
+begin
+  if not private.is_admin() then raise exception 'forbidden'; end if;
+  return query
+  select o.channel, o.origin, count(*)
+  from public.events e cross join lateral private.click_origin(e) o
+  where e.name = 'outbound_click' and private.is_product_click(e) and e.created_at >= private.range_start(days)
+  group by 1, 2
+  order by 3 desc;
+end
+$$;
+revoke execute on function public.admin_click_origins(integer) from public, anon;
+grant execute on function public.admin_click_origins(integer) to authenticated;
+
+-- Produkt-Klicks je Stelle auf der Website (result, shop, tools, …)
+create or replace function public.admin_click_places(days integer default 30)
+returns table(place text, clicks bigint)
+language plpgsql stable set search_path = ''
+as $$
+begin
+  if not private.is_admin() then raise exception 'forbidden'; end if;
+  return query
+  select coalesce(e.source, '–'), count(*)
+  from public.events e
+  where e.name = 'outbound_click' and private.is_product_click(e) and e.created_at >= private.range_start(days)
+  group by 1
+  order by 2 desc;
+end
+$$;
+revoke execute on function public.admin_click_places(integer) from public, anon;
+grant execute on function public.admin_click_places(integer) to authenticated;

@@ -120,17 +120,25 @@ function persistentId(storage: 'local' | 'session', key: string): string {
 
 let isFirstView = true
 
+/**
+ * Herkunft dieses Besuchs (Domain bzw. Kampagne), damit Händler-Klicks einem Kanal zugeordnet
+ * werden können. Nur im Arbeitsspeicher – auf dem Gerät wird nichts abgelegt.
+ */
+let visitOrigin: { ref: string | null; utm: string | null; campaign: string | null } | null = null
+
 export function trackPageView(path: string) {
   if (path.startsWith('/admin') || isDeviceExcluded() || isTestHost()) return
   const consented = getConsent() === 'granted'
   const entry = isFirstView
   isFirstView = false
   const campaign = entry ? readCampaign() : { utm_source: null, utm_medium: null, utm_campaign: null }
+  const referrer = entry ? referrerHost() : null
+  if (entry) visitOrigin = { ref: referrer, utm: campaign.utm_source, campaign: campaign.utm_campaign }
   void supabase
     .from('page_views')
     .insert({
       path: path.slice(0, 300),
-      referrer: entry ? referrerHost() : null,
+      referrer,
       is_entry: entry,
       ...campaign,
       visitor_id: consented ? persistentId('local', VISITOR_KEY) : null,
@@ -202,7 +210,7 @@ export function merchantOf(url: string | undefined): Merchant {
   return 'andere'
 }
 
-/** Klick auf einen Händler-Link. Gespeichert wird nur der Händler, nicht die ganze Adresse. */
+/** Klick auf einen Händler-Link. Gespeichert werden Händler und Herkunft des Besuchs, nicht die ganze Adresse. */
 export function trackOutbound(itemId: string | undefined, itemName: string | undefined, source: string, url?: string) {
-  trackEvent('outbound_click', { itemId: itemId ?? itemName, itemName, source, detail: { merchant: merchantOf(url) } })
+  trackEvent('outbound_click', { itemId: itemId ?? itemName, itemName, source, detail: { merchant: merchantOf(url), ...visitOrigin } })
 }

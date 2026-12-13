@@ -93,8 +93,9 @@ export function Datenschutz() {
         am Ende zusammengestellt hast (Bike-Typ, Rahmen, Schaltgruppe, Laufräder), welche Händler-Links du anklickst,
         ob du eine PDF-Liste herunterlädst und welche Tutorial-Videos du startest. Gespeichert werden dabei nur der
         Name des Ereignisses, das betroffene Produkt oder Video, die Stelle auf der Seite und der Zeitpunkt, bei
-        Händler-Links außerdem der Händler (z. B. AliExpress oder LAMEDA) – nicht die vollständige Link-Adresse. So sehen
-        wir, welche Produkte und Händler am häufigsten angeklickt werden. Dein Budget,
+        Händler-Links außerdem der Händler (z. B. AliExpress oder LAMEDA) – nicht die vollständige Link-Adresse – und die
+        oben genannte Herkunft des Besuchs (Domain der verweisenden Seite oder Kampagnen-Kennzeichnung). So sehen wir,
+        welche Produkte und Händler am häufigsten angeklickt werden und über welche Kanäle diese Klicks kommen. Dein Budget,
         deine Körpermaße und andere Eingaben werden nie übertragen.
       </p>
       <p>
