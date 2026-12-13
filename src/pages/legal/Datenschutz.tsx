@@ -14,9 +14,8 @@ export function Datenschutz() {
 
       <p>
         Hier erfährst du, welche Daten beim Besuch von Pelaro verarbeitet werden, wozu und welche Rechte du hast. Kurz
-        gesagt: Wir brauchen keine Anmeldung und zählen Besuche nur in unserer eigenen Datenbank – ohne IP-Adresse und
-        ohne dich wiederzuerkennen, solange du nicht zustimmst. Zur Finanzierung binden wir Werbung von Google ein; über
-        Cookies und personalisierte Anzeigen entscheidest du dabei selbst (Abschnitt 10).
+        gesagt: Wir brauchen keine Anmeldung, setzen keine Werbe- oder Tracking-Cookies und zählen Besuche nur auf
+        unserem eigenen Server – ohne IP-Adresse und ohne dich wiederzuerkennen, solange du nicht zustimmst.
       </p>
 
       <ul className={styles.toc}>
@@ -29,7 +28,6 @@ export function Datenschutz() {
         <li><a href="#newsletter">Newsletter</a></li>
         <li><a href="#youtube">YouTube-Videos</a></li>
         <li><a href="#affiliate">Affiliate-Links und Händler</a></li>
-        <li><a href="#werbung">Werbung (Google AdSense)</a></li>
         <li><a href="#schriften">Schriftarten</a></li>
         <li><a href="#rechte">Deine Rechte</a></li>
       </ul>
@@ -128,7 +126,7 @@ export function Datenschutz() {
       </p>
       <p>
         Die Statistikdaten werden nach {LEGAL.statsRetentionMonths} Monaten automatisch gelöscht. Wir verwenden keine
-        Analysedienste von Drittanbietern wie Google Analytics. Zur Werbung von Google siehe Abschnitt 10.
+        Analyse- oder Werbedienste von Drittanbietern wie Google Analytics.
       </p>
 
       <h2 id="konfigurator">5. Konfigurator und PDF-Export</h2>
@@ -214,41 +212,13 @@ export function Datenschutz() {
         berechtigtes Interesse an der Finanzierung dieses kostenlosen Angebots (Art. 6 Abs. 1 lit. f DSGVO).
       </p>
 
-      <h2 id="werbung">10. Werbung (Google AdSense)</h2>
-      <p>
-        Zur Finanzierung dieses kostenlosen Angebots nutzen wir Google AdSense, einen Werbedienst der Google Ireland
-        Limited, Gordon House, Barrow Street, Dublin 4, Irland. Beim Aufruf einer Seite lädt dein Browser dafür ein Script
-        von Google. Dabei erhält Google deine IP-Adresse, die aufgerufene Seite sowie Angaben zu Browser und Gerät, auch
-        in den USA. Über dieses Script wird auch die Einwilligungsabfrage von Google angezeigt.
-      </p>
-      <p>
-        Stimmst du dort zu, können Google und die in der Abfrage genannten Werbepartner Cookies und ähnliche Kennungen
-        auf deinem Gerät speichern und auslesen, um Anzeigen auszuliefern, zu personalisieren, ihre Häufigkeit zu begrenzen,
-        ihre Wirkung zu messen und Missbrauch zu verhindern. Rechtsgrundlage ist deine Einwilligung (§ 25 Abs. 1 TDDDG,
-        Art. 6 Abs. 1 lit. a DSGVO). Das Laden des Scripts und der Abfrage selbst stützen wir auf unser berechtigtes
-        Interesse, das Angebot zu finanzieren und deine Entscheidung einzuholen (Art. 6 Abs. 1 lit. f DSGVO).
-      </p>
-      <p>
-        Deine Entscheidung kannst du jederzeit mit Wirkung für die Zukunft ändern, über den Link zu den Datenschutz- und
-        Cookie-Einstellungen, den Google auf der Seite einblendet. Sie gilt getrennt von der Einwilligung zu unserer
-        Statistik (Abschnitt 4). Personalisierte Werbung kannst du außerdem in den{' '}
-        <a href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer">
-          Anzeigeneinstellungen von Google
-        </a>{' '}
-        abschalten. Google ist nach dem EU-US Data Privacy Framework zertifiziert. Mehr dazu:{' '}
-        <a href="https://policies.google.com/technologies/partner-sites?hl=de" target="_blank" rel="noopener noreferrer">
-          Wie Google Daten von Partner-Websites verwendet
-        </a>
-        .
-      </p>
-
-      <h2 id="schriften">11. Schriftarten</h2>
+      <h2 id="schriften">10. Schriftarten</h2>
       <p>
         Die Schriften liegen auf unserem eigenen Server. Beim Laden der Seite wird keine Verbindung zu Google Fonts oder
         anderen Schrift-Anbietern aufgebaut.
       </p>
 
-      <h2 id="rechte">12. Deine Rechte</h2>
+      <h2 id="rechte">11. Deine Rechte</h2>
       <p>Du hast jederzeit das Recht auf:</p>
       <ul>
         <li>Auskunft über die zu dir gespeicherten Daten (Art. 15 DSGVO)</li>

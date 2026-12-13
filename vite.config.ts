@@ -8,14 +8,6 @@ function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
-/**
- * Google AdSense. Kommt nur beim Build auf die öffentlichen Seiten – nicht in den Admin-Bereich,
- * nicht auf die 404-Seite und nicht in die lokale Entwicklung. Die Einwilligung holt Googles
- * eigene Abfrage ein (AdSense → „Datenschutz und Mitteilungen“), die dieses Script mitlädt.
- */
-const ADSENSE_SCRIPT = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9159148252983518"
-     crossorigin="anonymous"></script>`
-
 /** Titel, Beschreibung, Canonical, Open Graph und Twitter-Card einer Seite ins HTML schreiben. */
 function withMeta(template: string, page: PageMeta, siteUrl: string, { noindex = false } = {}): string {
   const title = escapeHtml(page.title)
@@ -27,7 +19,6 @@ function withMeta(template: string, page: PageMeta, siteUrl: string, { noindex =
     `<meta name="twitter:title" content="${title}" />`,
     `<meta name="twitter:description" content="${description}" />`,
   ]
-  if (!noindex) tags.push(ADSENSE_SCRIPT)
   if (siteUrl) {
     const image = `${siteUrl}${page.image ?? OG_IMAGE.path}`
     tags.push(

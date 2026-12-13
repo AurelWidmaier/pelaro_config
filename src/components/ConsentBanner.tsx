@@ -28,10 +28,9 @@ export function ConsentBanner() {
     <div className={styles.banner} role="dialog" aria-label="Einwilligung Statistik">
       <p className={styles.text}>
         Wir zählen anonym Besuche und Klicks, etwa welche Produkte angeklickt und wie viele Konfigurationen
-        abgeschlossen werden – ohne IP-Adresse und ohne Namen. Mit deiner Zustimmung speichern wir dafür
+        abgeschlossen werden – ohne IP-Adresse, ohne Namen, ohne Werbung. Mit deiner Zustimmung speichern wir dafür
         zusätzlich eine zufällige Besucher-ID in deinem Browser, damit wir wiederkehrende Besucher erkennen. Gespeichert
-        wird bei unserem Hoster Supabase, nicht bei Werbe- oder Analysefirmen. Für Werbung von Google
-        gibt es eine eigene Abfrage. Du kannst deine Wahl zur Statistik jederzeit über
+        wird bei unserem Hoster Supabase, nicht bei Werbe- oder Analysefirmen. Du kannst deine Wahl jederzeit über
         „Cookie-Einstellungen“ unten auf der Seite ändern. Mehr dazu in der <Link to="/datenschutz">Datenschutzerklärung</Link>.
       </p>
       {current && (
