@@ -74,47 +74,66 @@
   background: rgba(251, 233, 208, 0.16);
 }
 
-.codeValue {
+.code strong {
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: 1.15rem;
   letter-spacing: 0.1em;
 }
 
-.codeHint {
+.code span {
   font-size: 0.7rem;
   opacity: 0.75;
 }
 
-/* Drei Produktbilder, leicht versetzt wie ausgelegt */
+/* Drei Produkte mit Code-Preis, jedes direkt verlinkt */
 .collage {
   display: flex;
   justify-content: center;
-  align-items: flex-end;
+  align-items: stretch;
   gap: 10px;
 }
 
-.collage img {
-  width: 30%;
-  max-width: 150px;
-  aspect-ratio: 3 / 4;
-  object-fit: contain;
-  background: #fff;
-  border-radius: var(--radius-md);
+.item {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   padding: 8px;
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--color-dark);
   box-shadow: 0 16px 30px -18px rgba(0, 0, 0, 0.6);
+  transition: transform 0.2s var(--ease-soft);
 }
 
-.collage img:nth-child(1) {
-  transform: rotate(-4deg) translateY(6px);
+.item:hover {
+  transform: translateY(-4px);
 }
 
-.collage img:nth-child(2) {
-  transform: translateY(-8px);
+.item img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
 }
 
-.collage img:nth-child(3) {
-  transform: rotate(4deg) translateY(6px);
+.itemName {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.itemPrice {
+  margin-top: auto;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.itemPrice s {
+  font-weight: 400;
+  color: var(--text-muted);
 }
 
 @media (min-width: 760px) {
@@ -136,8 +155,8 @@
   max-width: none;
 }
 
-.compact .collage img {
-  max-width: 96px;
+.compact .item {
+  max-width: 120px;
 }
 
 @media (min-width: 760px) {

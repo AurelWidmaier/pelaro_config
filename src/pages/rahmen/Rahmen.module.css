@@ -1,0 +1,162 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card-media);
+}
+
+.hero .price {
+  margin-top: 16px;
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.price span {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.actions {
+  margin: 12px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.actions .primary {
+  color: #fff;
+}
+
+.actions .ghost {
+  color: var(--color-dark);
+}
+
+.promo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.code {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border: 1.5px dashed var(--color-dark);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-dark);
+  font-size: 0.82rem;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.photos img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.list .row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 4px 16px;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+  color: var(--color-dark);
+  font-weight: 400;
+}
+
+.row img {
+  width: 84px;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}
+
+.rowText,
+.rowPrice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rowText span,
+.rowPrice span {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.rowPrice {
+  grid-column: 2;
+}
+
+.calculator {
+  margin-top: 24px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+
+.calculator .resultGroup ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resultGroup li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(36, 72, 85, 0.1);
+}
+
+.resultGroup li span {
+  text-align: right;
+}
+
+@media (min-width: 720px) {
+  .hero {
+    grid-template-columns: 1.1fr 1fr;
+  }
+
+  .list .row {
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+  }
+
+  .rowPrice {
+    grid-column: 3;
+    text-align: right;
+  }
+}

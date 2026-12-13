@@ -62,6 +62,32 @@ export interface SizeAdvice {
 
 type Range = [number, number]
 
+/** Allgemeine Größentabelle (Richtwerte) – lückenlos, Grenzen in der Mitte zwischen zwei Größen. */
+export function commonSizeTable(kind: 'cm' | 'letter'): { label: string; min: number; max: number }[] {
+  const sizes: [string, number][] =
+    kind === 'cm'
+      ? HEIGHT_BY_SIZE.filter(([size]) => size >= 47 && size !== 50).map(([size, mid]) => [`${size} cm`, mid])
+      : ['xs', 's', 'm', 'l', 'xl'].map((size) => [size.toUpperCase(), HEIGHT_BY_LETTER[size]])
+  return sizes.map(([label, mid], i) => {
+    const below = i > 0 ? (sizes[i - 1][1] + mid) / 2 : mid - (sizes[1][1] - mid) / 2
+    const above = i < sizes.length - 1 ? (mid + sizes[i + 1][1]) / 2 : mid + (mid - sizes[i - 1][1]) / 2
+    return { label, min: Math.round(below), max: Math.round(above) }
+  })
+}
+
+/** Größentabelle eines Rahmens zum Anzeigen: Körpergrößen vom Hersteller, abgeleitet oder als Richtwert. */
+export function getSizeRows(frame: CatalogFrame) {
+  const chart = getSizeChart(frame)
+  const rows = getSizeOptions(frame).flatMap((option) => {
+    const row: SizeChartRow = chart?.rows.find((r) => r.size === option.id) ?? { size: option.id }
+    const typical = typicalRange(option.id)
+    const minHeight = row.minHeight ?? (typical && Math.round(typical[0]))
+    const maxHeight = row.maxHeight ?? (typical && Math.round(typical[1]))
+    return minHeight && maxHeight ? [{ ...row, label: option.label, minHeight, maxHeight }] : []
+  })
+  return { rows, source: chart?.source, reference: chart?.reference }
+}
+
 /** Typische Körpergröße für eine Rahmengröße (linear interpoliert). */
 function typicalHeight(sizeCm: number): number {
   const table = HEIGHT_BY_SIZE

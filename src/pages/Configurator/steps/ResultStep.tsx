@@ -19,6 +19,7 @@ import { SHIPPING_NOTE, formatPrice, formatWeight } from '../../../utils/format'
 import { BikeCanvas } from '../../../components/BikeCanvas'
 import { Lightbox } from '../../../components/Lightbox'
 import { ToolChecklist } from '../../../components/ToolChecklist'
+import { GearKits } from '../../../components/GearKits'
 import { AccessoryPicker } from '../../../components/AccessoryPicker'
 import { PublicAnswers } from '../../../components/PublicAnswers'
 import { QuestionBox } from '../../../components/QuestionBox'
@@ -26,6 +27,7 @@ import { getToolList } from '../../../config/tools'
 import { StepShell } from '../StepShell'
 import { PriceModeToggle } from '../../../components/PriceModeToggle'
 import { DELIVERY_MODE_LABELS, IMPORT_RULES } from '../../../config/landedCost'
+import { VELOBUILD_PROMO_TEXT, isVelobuild } from '../../../config/shop'
 import { trackEvent, trackOutbound } from '../../../lib/analytics'
 import styles from './ResultStep.module.css'
 
@@ -355,6 +357,8 @@ export function ResultStep() {
 
       <AccessoryPicker slots={getAccessorySlots(bikeType)} selection={accessories} onChange={setAccessory} />
 
+      {bikeType && <GearKits bikeType={bikeType} pedals={accessories.pedals} />}
+
       <ToolChecklist
         list={toolList}
         bikeName={[frame?.name, groupset?.name].filter(Boolean).join(' mit ') || 'Bike'}
@@ -446,6 +450,8 @@ function renderRow({ label, option, url, price, weight, variants, shop }: Result
             Beim Händler wählen: <strong>{shop}</strong>
           </span>
         )}
+        {/* Velobuild ordnet Käufe nur über den Code zu (kein Affiliate-Link) */}
+        {url && isVelobuild(option?.name ?? '') && <span className={styles.rowPromo}>{VELOBUILD_PROMO_TEXT}</span>}
       </div>
       <span className={styles.rowPrice}>
         {price !== undefined ? formatPrice(price) : ''}

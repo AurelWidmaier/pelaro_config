@@ -56,6 +56,6 @@ export function Seo({ meta, jsonLd, noindex }: SeoProps) {
 
   if (!jsonLd) return null
   // JSON.stringify maskiert "<" nicht – damit kein Text den Script-Block beenden kann
-  const json = JSON.stringify(jsonLd).replace(/</g, '\u003c')
+  const json = JSON.stringify(jsonLd).replace(/</g, '\\u003c')
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
 }

@@ -47,6 +47,37 @@ export const RATGEBER = {
 
 export type RatgeberId = keyof typeof RATGEBER
 
+export interface FramePageMeta extends PageMeta {
+  frameId: string
+  name: string
+}
+
+function framePage(slug: string, name: string, kind: string): FramePageMeta {
+  return {
+    frameId: `frame-${slug}`,
+    name,
+    path: `/rahmen/${slug}`,
+    title: `${name}: Größen, Gewicht & Preis mit Zoll | Pelaro`,
+    description: `${kind}: ${name} mit Größentabelle, Geometrie, Gewicht und Endpreis inklusive Versand und Zoll. Dazu ein kompletter Aufbau mit Teileliste.`,
+  }
+}
+
+/** Eine Seite je Rahmen (Inhalt kommt aus dem Katalog). Neuer Rahmen = hier eine Zeile ergänzen. */
+export const RAHMEN: FramePageMeta[] = [
+  framePage('velobuild-vb-r-268', 'Velobuild VB-R-268', 'Aero-Rennradrahmen aus Carbon'),
+  framePage('velobuild-vb-r-368', 'Velobuild VB-R-368 Pro AeroTrace', 'Aero-Rennradrahmen aus Carbon'),
+  framePage('velobuild-vb-r-177', 'Velobuild VB-R-177', 'Leichter Carbon-Rennradrahmen'),
+  framePage('velobuild-vb-r-066', 'Velobuild VB-R-066', 'Endurance-Rennradrahmen aus Carbon'),
+  framePage('bxt-pro-145', 'BXT Pro-145 Aero', 'Aero-Rennradrahmen aus Carbon'),
+  framePage('spcycle-r088', 'Spcycle R088', 'Carbon-Rennradrahmen'),
+  framePage('bxt-gravel-135', 'BXT Gravel-135', 'Carbon-Gravelrahmen'),
+  framePage('velobuild-gf-003', 'Velobuild GF-003', 'Carbon-Gravelrahmen'),
+  framePage('velobuild-impulse', 'Velobuild Impulse (GF006)', 'Carbon-Gravelrahmen'),
+  framePage('bxt-tt-219', 'BXT Triathlon-219', 'Zeitfahr- und Triathlonrahmen aus Carbon'),
+  framePage('velobuild-vb-tt-023', 'Velobuild VB-TT-023', 'Zeitfahr- und Triathlonrahmen aus Carbon'),
+  framePage('velobuild-vb-m-097', 'Velobuild VB-M-097', '29er-Hardtail-Rahmen aus Carbon'),
+]
+
 export function tutorialGroupPath(group: TutorialGroup): string {
   return `/tutorial/${group.id}`
 }
@@ -75,6 +106,18 @@ export const PAGES = {
     title: 'Bike-Konfigurator: Rennrad & Gravelbike zusammenstellen | Pelaro',
     description:
       'Rahmen, Schaltung, Laufräder und Cockpit auswählen und sehen, wie dein Bike aussieht – mit Gesamtpreis, Gewicht, Teileliste und Werkzeugliste.',
+  },
+  rahmen: {
+    path: '/rahmen',
+    title: 'Carbonrahmen im Vergleich: Rennrad, Gravel, Triathlon & MTB | Pelaro',
+    description:
+      'Günstige Carbonrahmen von Velobuild, BXT und Spcycle im Vergleich: Gewicht, Reifenfreiheit, Größen und der Preis mit Versand und Zoll.',
+  },
+  groesse: {
+    path: '/rahmengroesse-berechnen',
+    title: 'Rahmengröße berechnen: Rennrad, Gravel & MTB | Pelaro',
+    description:
+      'Rahmengröße aus Körpergröße und Schrittlänge berechnen – mit Tabellen für Rennrad, Gravel und MTB und der passenden Größe für jeden Rahmen.',
   },
   fragen: {
     path: '/fragen',
@@ -128,6 +171,9 @@ export function allPages(): PageMeta[] {
     ...TUTORIAL.map(tutorialGroupMeta),
     PAGES.ratgeber,
     ...Object.values(RATGEBER),
+    PAGES.rahmen,
+    ...RAHMEN,
+    PAGES.groesse,
     PAGES.shop,
     PAGES.fragen,
     PAGES.newsletter,
