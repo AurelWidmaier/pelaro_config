@@ -51,6 +51,8 @@ export function Footer() {
           dich ändert sich der Preis nicht. Alle Preise ohne Gewähr.
         </p>
         <nav className={styles.links} aria-label="Rechtliches">
+          <Link to="/rahmen">Rahmen</Link>
+          <Link to="/rahmengroesse-berechnen">Rahmengröße berechnen</Link>
           <Link to="/ratgeber">Ratgeber</Link>
           <Link to="/newsletter">Newsletter</Link>
           <Link to="/impressum">Impressum</Link>

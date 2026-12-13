@@ -35,6 +35,8 @@ const STEP_LABELS: Record<string, string> = {
 
 const SOURCE_LABELS: Record<string, string> = {
   result: 'Ergebnis',
+  gear: 'Zubehör-Sets',
+  rahmen: 'Rahmenseite',
   tools: 'Werkzeugliste',
   shop: 'Shop',
   tutorial: 'Tutorial',

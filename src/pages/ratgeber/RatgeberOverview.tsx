@@ -48,6 +48,16 @@ export function RatgeberOverview() {
             <span className={styles.cardMore}>Weiterlesen →</span>
           </Link>
         ))}
+        <Link to={PAGES.groesse.path} className={styles.card}>
+          <h2>Rahmengröße berechnen</h2>
+          <p>Körpergröße eingeben und die passende Größe für jeden Rahmen sehen – mit Tabellen für Rennrad und MTB.</p>
+          <span className={styles.cardMore}>Größe berechnen →</span>
+        </Link>
+        <Link to={PAGES.rahmen.path} className={styles.card}>
+          <h2>Carbonrahmen im Vergleich</h2>
+          <p>Alle Rahmen mit Gewicht, Größen und dem Preis inklusive Versand und Zoll.</p>
+          <span className={styles.cardMore}>Vergleichen →</span>
+        </Link>
       </div>
     </div>
   )

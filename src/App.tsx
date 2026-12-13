@@ -19,7 +19,10 @@ import { RatgeberOverview } from './pages/ratgeber/RatgeberOverview'
 import { Rennrad1000 } from './pages/ratgeber/Rennrad1000'
 import { GravelTeileliste } from './pages/ratgeber/GravelTeileliste'
 import { Schaltgruppen } from './pages/ratgeber/Schaltgruppen'
-import { RATGEBER } from './seo/pages'
+import { RahmenOverview } from './pages/rahmen/RahmenOverview'
+import { RahmenPage } from './pages/rahmen/RahmenPage'
+import { Rahmengroesse } from './pages/rahmen/Rahmengroesse'
+import { PAGES, RATGEBER } from './seo/pages'
 import { ConfiguratorProvider } from './context/ConfiguratorContext'
 import { trackPageView } from './lib/analytics'
 
@@ -61,6 +64,9 @@ function App() {
           <Route path={RATGEBER.rennrad1000.path} element={<Rennrad1000 />} />
           <Route path={RATGEBER.gravelTeileliste.path} element={<GravelTeileliste />} />
           <Route path={RATGEBER.schaltgruppen.path} element={<Schaltgruppen />} />
+          <Route path={PAGES.rahmen.path} element={<RahmenOverview />} />
+          <Route path="/rahmen/:slug" element={<RahmenPage />} />
+          <Route path={PAGES.groesse.path} element={<Rahmengroesse />} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/fragen" element={<Fragen />} />
           <Route path="/newsletter" element={<Newsletter />} />

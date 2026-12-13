@@ -312,3 +312,11 @@
   text-align: right;
   padding-left: 12px;
 }
+
+.rowPromo {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
