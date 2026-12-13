@@ -82,7 +82,7 @@ export function TutorialTopic() {
       {/\[\[[\w-]+\|/.test(JSON.stringify([group.sections, videos])) && (
         <p className={styles.affiliateNote}>
           * Werkzeug-Links sind Affiliate-Links: Kaufst du darüber ein, bekommen wir eine kleine Provision – für dich
-          ändert sich der Preis nicht. Alles Werkzeug auf einen Blick findest du im <Link to="/shop?kategorie=werkzeug">Shop</Link>.
+          ändert sich der Preis nicht. Alles Werkzeug auf einen Blick findest du im <Link to="/shop/werkzeug">Shop</Link>.
         </p>
       )}
 

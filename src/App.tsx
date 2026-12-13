@@ -68,6 +68,7 @@ function App() {
           <Route path="/rahmen/:slug" element={<RahmenPage />} />
           <Route path={PAGES.groesse.path} element={<Rahmengroesse />} />
           <Route path="/shop" element={<Shop />} />
+          <Route path="/shop/:kategorie" element={<Shop />} />
           <Route path="/fragen" element={<Fragen />} />
           <Route path="/newsletter" element={<Newsletter />} />
           <Route path="/impressum" element={<Impressum />} />

@@ -109,7 +109,7 @@ export function Rennrad1000() {
         <li>
           <strong>Werkzeug</strong> – für den Aufbau brauchst du unter anderem einen Drehmomentschlüssel und Werkzeug fürs
           Innenlager. Welche Werkzeuge zu deinem Bike passen, zeigt der Konfigurator am Ende als Liste; eine Übersicht findest
-          du auch im <Link to="/shop?kategorie=werkzeug">Shop</Link>.
+          du auch im <Link to="/shop/werkzeug">Shop</Link>.
         </li>
         <li>
           <strong>Versand und Einfuhr</strong> – je nach Händler und Lager können Versandkosten anfallen.

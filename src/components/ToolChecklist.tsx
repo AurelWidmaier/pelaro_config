@@ -117,7 +117,7 @@ export function ToolChecklist({ list, bikeName }: ToolChecklistProps) {
                 <button type="button" className="btn btn-primary" onClick={download} disabled={exporting}>
                   {exporting ? 'PDF wird erstellt …' : 'Werkzeugliste als PDF'}
                 </button>
-                <Link to="/shop?kategorie=werkzeug" className="btn btn-ghost">
+                <Link to="/shop/werkzeug" className="btn btn-ghost">
                   Zum Werkzeug-Shop
                 </Link>
               </div>

@@ -92,7 +92,7 @@ export function GearKits({ bikeType, pedals }: { bikeType: BikeType; pedals?: st
       </div>
 
       <p className={styles.note}>
-        Preise beim Händler, ohne Versand. <Link to="/shop?kategorie=unterwegs">Alles Zubehör im Shop ansehen</Link>
+        Preise beim Händler, ohne Versand. <Link to="/shop/unterwegs">Alles Zubehör im Shop ansehen</Link>
       </p>
     </section>
   )

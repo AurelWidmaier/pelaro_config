@@ -78,6 +78,40 @@ export const RAHMEN: FramePageMeta[] = [
   framePage('velobuild-vb-m-097', 'Velobuild VB-M-097', '29er-Hardtail-Rahmen aus Carbon'),
 ]
 
+/** Eine Seite je Shop-Kategorie. Schlüssel = ShopCategoryId (config/shop.ts). */
+export const SHOP_PAGES = {
+  werkzeug: {
+    path: '/shop/werkzeug',
+    title: 'Fahrrad-Werkzeug: Was du für den Aufbau wirklich brauchst | Pelaro',
+    description:
+      'Werkzeug für Rennrad, Gravelbike und MTB: was beim Aufbau unverzichtbar ist und was es nur leichter macht – mit Preisen und passenden Anleitungen.',
+  },
+  teile: {
+    path: '/shop/teile',
+    title: 'Fahrradteile: Schaltung, Laufräder, Reifen & Lenker | Pelaro',
+    description:
+      'Ausgesuchte Teile für Rennrad, Gravelbike und MTB: Carbonrahmen, Schaltgruppen, Laufräder, Reifen, Lenker und Sättel – kurz erklärt und mit Preis.',
+  },
+  elektronik: {
+    path: '/shop/elektronik',
+    title: 'Günstige Radcomputer, Powermeter & Rollentrainer | Pelaro',
+    description:
+      'Radcomputer mit GPS, Pulsgurt, Powermeter und Rollentrainer: was die Geräte können, für wen sie sich lohnen und was sie kosten.',
+  },
+  unterwegs: {
+    path: '/shop/unterwegs',
+    title: 'Fahrrad-Zubehör: Pannenset, Satteltasche & Flaschenhalter | Pelaro',
+    description:
+      'Das gehört bei jeder Tour ans Rad: Ersatzschlauch, Multitool, Pumpe, Taschen und Flaschenhalter – leicht, günstig und kurz erklärt.',
+  },
+  bekleidung: {
+    path: '/shop/bekleidung',
+    title: 'Radbekleidung: Trikots, Trägerhosen & Wintersachen | Pelaro',
+    description:
+      'Radtrikots, Trägerhosen, Schuhe und Winterbekleidung für Damen und Herren, nach Jahreszeit sortiert – LAMEDA mit 15 % Rabattcode.',
+  },
+} satisfies Record<string, PageMeta>
+
 export function tutorialGroupPath(group: TutorialGroup): string {
   return `/tutorial/${group.id}`
 }
@@ -97,7 +131,7 @@ export const PAGES = {
   },
   shop: {
     path: '/shop',
-    title: 'Teile, Werkzeug und Zubehör fürs Rennrad und Gravelbike | Pelaro Shop',
+    title: 'Fahrradzubehör, Teile & Werkzeug: unsere Empfehlungen | Pelaro Shop',
     description:
       'Rahmen, Laufräder, Werkzeug, Radcomputer, Taschen und Bekleidung – unsere Empfehlungen für Aufbau, Training und Tour, passend zum Pelaro-Konfigurator.',
   },
@@ -175,6 +209,7 @@ export function allPages(): PageMeta[] {
     ...RAHMEN,
     PAGES.groesse,
     PAGES.shop,
+    ...Object.values(SHOP_PAGES),
     PAGES.fragen,
     PAGES.newsletter,
     PAGES.impressum,
