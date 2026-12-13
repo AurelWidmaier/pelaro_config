@@ -124,11 +124,11 @@ export function FrameSizeAdvisor({ frame, currentSize, rider, onRiderChange, onA
         <div className={styles.result} aria-live="polite">
           <div className={styles.resultMain}>
             <span className={styles.resultLabel}>Unsere Empfehlung</span>
-            <span className={styles.resultSize}>{advice.sizeId} cm</span>
-            {advice.alternativeId && (
+            <span className={styles.resultSize}>{advice.sizeLabel}</span>
+            {advice.alternative && (
               <span className={styles.resultAlt}>
-                oder {advice.alternativeId} cm –{' '}
-                {Number(advice.alternativeId) < Number(advice.sizeId)
+                oder {advice.alternative.label} –{' '}
+                {advice.alternative.smaller
                   ? 'kleiner fährt sich sportlicher und wendiger'
                   : 'größer sitzt du gestreckter, mit höherer Front'}
               </span>
@@ -141,10 +141,10 @@ export function FrameSizeAdvisor({ frame, currentSize, rider, onRiderChange, onA
           </ul>
           <div className={styles.actions}>
             {currentSize === advice.sizeId ? (
-              <span className={styles.applied}><CheckIcon /> Größe {advice.sizeId} ist ausgewählt</span>
+              <span className={styles.applied}><CheckIcon /> Größe {advice.sizeLabel} ist ausgewählt</span>
             ) : (
               <button type="button" className="btn btn-primary" onClick={() => onApply(advice.sizeId)}>
-                Größe {advice.sizeId} übernehmen
+                Größe {advice.sizeLabel} übernehmen
               </button>
             )}
           </div>
