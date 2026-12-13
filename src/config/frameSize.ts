@@ -24,6 +24,9 @@ const HEIGHT_BY_SIZE: [number, number][] = [
   [60, 192],
 ]
 
+/** Dasselbe für Buchstabengrößen (z. B. MTB-Rahmen). */
+const HEIGHT_BY_LETTER: Record<string, number> = { xxs: 150, xs: 158, s: 166, m: 174, l: 182, xl: 190, xxl: 198 }
+
 /**
  * Schrittlänge ÷ Körpergröße bei durchschnittlichem Körperbau
  * (Mittelwert der BXT-Tabelle mit beiden Maßen).
@@ -48,8 +51,10 @@ export interface RiderMeasures {
 export interface SizeAdvice {
   /** Options-ID der Variante „size“ */
   sizeId: string
+  /** Anzeigename der Größe, z. B. „54 cm“ oder „M“ */
+  sizeLabel: string
   /** Nachbargröße, wenn die Maße genau dazwischen liegen */
-  alternativeId?: string
+  alternative?: { label: string; smaller: boolean }
   /** true = aus der Größentabelle des Herstellers */
   fromManufacturer: boolean
   reasons: string[]
@@ -70,14 +75,33 @@ function typicalHeight(sizeCm: number): number {
   return hl + (sizeCm - sl) * 3
 }
 
-export function getFrameSizes(frame: CatalogFrame | undefined): string[] {
-  return frame?.variants?.find((g) => g.id === 'size')?.options.map((o) => o.id) ?? []
+/** Körpergrößen-Spanne als Richtwert; undefined bei unbekannter Größenbezeichnung. */
+function typicalRange(size: string): Range | undefined {
+  const cm = Number(size)
+  const mid = Number.isNaN(cm) ? HEIGHT_BY_LETTER[size.toLowerCase()] : typicalHeight(cm)
+  if (mid === undefined) return undefined
+  const half = Number.isNaN(cm) ? 4 : 2.5
+  return [mid - half, mid + half]
 }
 
-/** Größentabelle des Rahmens: eigene aus der Datenbank, sonst die mitgelieferte. */
+function getSizeOptions(frame: CatalogFrame | undefined) {
+  return frame?.variants?.find((g) => g.id === 'size')?.options ?? []
+}
+
+export function getFrameSizes(frame: CatalogFrame | undefined): string[] {
+  return getSizeOptions(frame).map((o) => o.id)
+}
+
+/**
+ * Größentabelle des Rahmens: eigene aus der Datenbank, sonst die mitgelieferte.
+ * Eine lückenhafte eigene Tabelle zählt nur, wenn es keine mitgelieferte gibt.
+ */
 function getSizeChart(frame: CatalogFrame): SizeChart | undefined {
-  if (frame.sizeChart?.length) return { rows: frame.sizeChart, source: 'manufacturer' }
-  return DEFAULT_SIZE_CHARTS[frame.id]
+  const own = frame.sizeChart
+  const bundled = DEFAULT_SIZE_CHARTS[frame.id]
+  if (!own?.length) return bundled
+  const complete = getFrameSizes(frame).every((size) => own.some((r) => r.size === size && r.minHeight && r.maxHeight))
+  return complete || !bundled ? { rows: own, source: 'manufacturer' } : bundled
 }
 
 /**
@@ -113,12 +137,13 @@ export function recommendFrameSize(frame: CatalogFrame | undefined, rider: Rider
   const hasChart = rows.every((r) => r.minHeight && r.maxHeight)
   const fromManufacturer = hasChart && chart?.source === 'manufacturer'
 
-  // Körpergrößen-Spannen: Tabelle oder Richtwert ±2,5 cm
-  const heightRanges: Range[] = rows.map((r) => {
-    if (hasChart) return [r.minHeight!, r.maxHeight!]
-    const mid = typicalHeight(Number(r.size))
-    return [mid - 2.5, mid + 2.5]
-  })
+  // Körpergrößen-Spannen: Tabelle oder Richtwert
+  const heightRanges: Range[] = []
+  for (const r of rows) {
+    const range: Range | undefined = hasChart ? [r.minHeight!, r.maxHeight!] : typicalRange(r.size)
+    if (!range) return undefined
+    heightRanges.push(range)
+  }
   const inseamRanges: Range[] | undefined = rows.every((r) => r.minInseam && r.maxInseam)
     ? rows.map((r) => [r.minInseam!, r.maxInseam!])
     : undefined
@@ -156,19 +181,22 @@ export function recommendFrameSize(frame: CatalogFrame | undefined, rider: Rider
     alternativeIndex = index === lowerIndex ? lowerIndex + 1 : lowerIndex
   }
   const sizeId = ordered[index]
+  const labels = new Map(getSizeOptions(frame).map((o) => [o.id, o.label]))
+  const labelOf = (id: string) => labels.get(id) ?? id
+  const sizeLabel = labelOf(sizeId)
   const row = rows[index]
 
   // Begründung
   if (fromManufacturer) {
     const ranges = [`${span(heightRanges[index])} Körpergröße`]
     if (inseamRanges) ranges.push(`${span(inseamRanges[index])} Schrittlänge`)
-    reasons.push(`Laut Größentabelle des Herstellers ist Größe ${sizeId} für ${ranges.join(' und ')} gedacht.`)
+    reasons.push(`Laut Größentabelle des Herstellers ist Größe ${sizeLabel} für ${ranges.join(' und ')} gedacht.`)
   } else if (hasChart && chart?.source === 'derived') {
     reasons.push(
-      `Der Hersteller nennt keine Körpergrößen. Wir haben Stack und Reach mit dem ${chart.reference} verglichen – danach passt Größe ${sizeId} bei etwa ${span(heightRanges[index])} Körpergröße.`,
+      `Der Hersteller nennt keine Körpergrößen. Wir haben Stack und Reach mit dem ${chart.reference} verglichen – danach passt Größe ${sizeLabel} bei etwa ${span(heightRanges[index])} Körpergröße.`,
     )
   } else {
-    reasons.push(`Als Richtwert passt Größe ${sizeId} bei etwa ${span(heightRanges[index].map(Math.round) as Range)} Körpergröße.`)
+    reasons.push(`Als Richtwert passt Größe ${sizeLabel} bei etwa ${span(heightRanges[index].map(Math.round) as Range)} Körpergröße.`)
   }
 
   if (rider.height && rider.inseam) {
@@ -186,11 +214,11 @@ export function recommendFrameSize(frame: CatalogFrame | undefined, rider: Rider
   }
 
   if (outOfRange) {
-    reasons.push(`Deine Maße liegen außerhalb der Größentabelle – ${sizeId} ist die nächstpassende Größe. Frag im Zweifel beim Händler nach.`)
+    reasons.push(`Deine Maße liegen außerhalb der Größentabelle – ${sizeLabel} ist die nächstpassende Größe. Frag im Zweifel beim Händler nach.`)
   }
 
   if (row.stack && row.reach) {
-    reasons.push(`Größe ${sizeId} hat ${mm(row.stack)} Stack und ${mm(row.reach)} Reach – praktisch zum Vergleich mit deinem jetzigen Rad.`)
+    reasons.push(`Größe ${sizeLabel} hat ${mm(row.stack)} Stack und ${mm(row.reach)} Reach – praktisch zum Vergleich mit deinem jetzigen Rad.`)
   }
 
   if (!fromManufacturer && chart?.source !== 'derived' && !rider.inseam) {
@@ -201,7 +229,11 @@ export function recommendFrameSize(frame: CatalogFrame | undefined, rider: Rider
 
   return {
     sizeId,
-    alternativeId: alternativeIndex !== undefined ? ordered[alternativeIndex] : undefined,
+    sizeLabel,
+    alternative:
+      alternativeIndex !== undefined
+        ? { label: labelOf(ordered[alternativeIndex]), smaller: alternativeIndex < index }
+        : undefined,
     fromManufacturer,
     reasons,
   }

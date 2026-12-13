@@ -19,9 +19,10 @@ export interface SizeChart {
   rows: SizeChartRow[]
   /**
    * manufacturer = Körpergrößen laut Hersteller,
-   * derived = über Stack/Reach von einem vergleichbaren Rahmen abgeleitet.
+   * derived = über Stack/Reach von einem vergleichbaren Rahmen abgeleitet,
+   * geometry = nur Stack/Reach bekannt, Körpergrößen sind allgemeine Richtwerte.
    */
-  source: 'manufacturer' | 'derived'
+  source: 'manufacturer' | 'derived' | 'geometry'
   /** Bei `derived`: Name des Vergleichsrahmens */
   reference?: string
 }
@@ -112,6 +113,14 @@ const VELOBUILD_GF003_GEOMETRY: SizeChartRow[] = [
   { size: 'xl', stack: 633, reach: 401 },
 ]
 
+/** Velobuild VB-M-097 (MTB): Stack = Maß M, Reach = Maß L der Herstellerzeichnung. */
+const VELOBUILD_M097_GEOMETRY: SizeChartRow[] = [
+  { size: 's', stack: 593, reach: 395 },
+  { size: 'm', stack: 602, reach: 426 },
+  { size: 'l', stack: 612, reach: 448 },
+  { size: 'xl', stack: 625, reach: 474 },
+]
+
 /** Velobuild Impulse (GF006): Körpergrößen und Schrittlängen laut Hersteller. */
 const VELOBUILD_IMPULSE: SizeChartRow[] = [
   { size: 'xs', minHeight: 160, maxHeight: 172, minInseam: 77, maxInseam: 80, stack: 542, reach: 375 },
@@ -166,5 +175,7 @@ export const DEFAULT_SIZE_CHARTS: Record<string, SizeChart> = {
   'frame-velobuild-vb-r-066': { rows: deriveHeights(VELOBUILD_R066_GEOMETRY, BXT_PRO_145), source: 'derived', reference: 'BXT Pro-145' },
   'frame-velobuild-vb-tt-023': { rows: deriveHeights(VELOBUILD_TT023_GEOMETRY, BXT_PRO_145), source: 'derived', reference: 'BXT Pro-145' },
   'frame-velobuild-gf-003': { rows: deriveHeights(VELOBUILD_GF003_GEOMETRY, BXT_GRAVEL_135), source: 'derived', reference: 'BXT Gravel-135' },
+  // Kein MTB mit Herstellertabelle zum Vergleichen – Körpergrößen aus den Richtwerten
+  'frame-velobuild-vb-m-097': { rows: VELOBUILD_M097_GEOMETRY, source: 'geometry' },
   'frame-velobuild-impulse': { rows: VELOBUILD_IMPULSE, source: 'manufacturer' },
 }
