@@ -158,7 +158,7 @@ export function TutorialSearch() {
                 Weitere {Math.min(PAGE_SIZE, hits.length - shown)} anzeigen
               </button>
             )}
-            <Link to={`/shop?kategorie=werkzeug&q=${encodeURIComponent(query.trim())}`} className={styles.searchShopLink}>
+            <Link to={`/shop?q=${encodeURIComponent(query.trim())}`} className={styles.searchShopLink}>
               „{query.trim()}“ im Werkzeug-Shop suchen →
             </Link>
           </div>

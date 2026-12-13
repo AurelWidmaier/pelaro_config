@@ -68,7 +68,7 @@ export function TutorialOverview() {
           <p className={styles.intro}>
             Schritt-für-Schritt-Anleitungen für Einsteiger – abgestimmt auf die Teile aus dem Konfigurator. Wähle ein
             Thema, dort klappst du die einzelnen Anleitungen auf. Das passende Werkzeug findest du im{' '}
-            <Link to="/shop?kategorie=werkzeug">Shop</Link>.
+            <Link to="/shop/werkzeug">Shop</Link>.
           </p>
         </header>
       </RevealOnScroll>

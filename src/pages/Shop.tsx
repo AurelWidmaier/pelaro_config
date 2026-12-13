@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { TOOLS, toolImage, type Tool } from '../config/tools'
 import {
   BADGE_LABEL,
@@ -22,7 +22,10 @@ import { Highlighted, SearchField } from '../components/SearchField'
 import { LamedaBanner, VelobuildBanner } from '../components/LamedaBanner'
 import { DealsNotice } from '../components/DealsNotice'
 import { Seo } from '../components/Seo'
-import { PAGES, tutorialGroupPath } from '../seo/pages'
+import { PAGES, SHOP_PAGES, tutorialGroupPath } from '../seo/pages'
+import { breadcrumbLd, organizationLd, siteUrl } from '../seo/url'
+import { SHOP_TIPS } from '../content/shopTips'
+import { NotFound } from './NotFound'
 import { trackOutbound } from '../lib/analytics'
 import styles from './Shop.module.css'
 
@@ -113,12 +116,33 @@ const INDEX = buildIndex(
   })),
 )
 
+/** Übersicht (/shop): je Kategorie die Empfehlungen, Zubehör zuerst – Teile findet man über den Konfigurator. */
+const OVERVIEW_ORDER: ShopCategoryId[] = ['unterwegs', 'bekleidung', 'elektronik', 'werkzeug', 'teile']
+const OVERVIEW_SIZE = 5
+const OVERVIEW_PICKS: Partial<Record<ShopCategoryId, string[]>> = {
+  unterwegs: ['tpu-schlauch', 'multitool-rockbros', 'satteltasche-mini', 'flaschenhalter-16g', 'elektrische-minipumpe'],
+  bekleidung: ['lameda-thermotrikot', 'lameda-slumber-langarm-damen', 'lameda-thermo-traegerhose', 'lameda-handschuhe', 'rennradschuhe-spd-sl'],
+  elektronik: ['geoid-cc700', 'coospo-h808s', 'magene-c606', 'magene-p515-powermeter', 'thinkrider-x2max'],
+}
+const OVERVIEW: ItemGroup[] = OVERVIEW_ORDER.map((id) => {
+  const items = ALL_ITEMS.filter((i) => i.category === id)
+  const picks = OVERVIEW_PICKS[id]
+  return {
+    id,
+    title: CATEGORY_LABEL.get(id) ?? id,
+    items: picks ? picks.flatMap((p) => items.find((i) => i.id === p) ?? []) : items.slice(0, OVERVIEW_SIZE),
+  }
+})
+
 const SUGGESTIONS = ['Drehmoment', 'Laufräder', 'Radcomputer', 'Satteltasche', 'Schlauch', 'Winter']
 
 export function Shop() {
   const [params, setParams] = useSearchParams()
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
-  const category = SHOP_CATEGORIES.find((c) => c.id === params.get('kategorie')) ?? SHOP_CATEGORIES[0]
+  const { kategorie } = useParams()
+  const { hash } = useLocation()
+  // Ohne Kategorie in der Adresse: Übersicht über alle Bereiche
+  const category = SHOP_CATEGORIES.find((c) => c.id === kategorie)
   const query = params.get('q') ?? ''
   const hits = useMemo(() => (query.trim() ? search(INDEX, query) : null), [query])
   const terms = hits?.flatMap((h) => h.terms) ?? []
@@ -139,35 +163,67 @@ export function Shop() {
     })
   }
 
+  // Frühere Adressen: /shop?kategorie=werkzeug → /shop/werkzeug
+  const legacy = SHOP_CATEGORIES.find((c) => c.id === params.get('kategorie'))
+  if (legacy) {
+    const rest = new URLSearchParams(params)
+    rest.delete('kategorie')
+    const search = rest.toString()
+    return <Navigate replace to={{ pathname: SHOP_PAGES[legacy.id].path, search: search && `?${search}`, hash }} />
+  }
+  if (kategorie && !category) return <NotFound />
+
+  const meta = category ? SHOP_PAGES[category.id] : PAGES.shop
+  const tips = category && SHOP_TIPS[category.id]
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: tips?.heading ?? 'Shop',
+      description: meta.description,
+      url: siteUrl(meta.path),
+      inLanguage: 'de-DE',
+      publisher: organizationLd(),
+    },
+    breadcrumbLd([
+      { name: 'Startseite', path: '/' },
+      { name: 'Shop', path: PAGES.shop.path },
+      ...(category ? [{ name: category.label, path: meta.path }] : []),
+    ]),
+  ]
+
   const groups: ItemGroup[] = hits
     ? [{ id: 'treffer', title: hits.length === 1 ? '1 Treffer im ganzen Shop' : `${hits.length} Treffer im ganzen Shop`, items: hits.map((h) => h.item) }]
-    : (GROUPS.get(category.id) ?? [])
+    : category
+      ? (GROUPS.get(category.id) ?? [])
+      : OVERVIEW
   const visibleGroups = groups.filter((group) => group.items.length > 0)
 
   return (
     <div className={`container ${styles.page}`}>
-      <Seo meta={PAGES.shop} />
+      <Seo meta={meta} jsonLd={jsonLd} />
       <header className={styles.header}>
-        <h1 className={styles.title}>Shop</h1>
+        <h1 className={styles.title}>{tips?.heading ?? 'Shop: Zubehör, Teile und Werkzeug'}</h1>
         <p className={styles.intro}>
-          Ausgesucht passend zum Konfigurator. Alle Links sind <a href="#affiliate">Affiliate-Links</a>.
+          {tips?.lead ?? 'Ausgesucht passend zum Konfigurator.'} Alle Links sind <a href="#affiliate">Affiliate-Links</a>.
         </p>
       </header>
 
       <DealsNotice place="shop" />
 
       <div className={styles.toolbar}>
-        <div className={styles.tabs} role="tablist" aria-label="Kategorien">
+        <nav className={styles.tabs} aria-label="Kategorien">
+          <Link to={PAGES.shop.path} aria-current={!hits && !category ? 'page' : undefined} className={`${styles.tab} ${!hits && !category ? styles.tabActive : ''}`}>
+            Übersicht
+          </Link>
           {SHOP_CATEGORIES.map((c) => {
-            const active = !hits && c.id === category.id
+            const active = !hits && c.id === category?.id
             return (
-              <button
+              <Link
                 key={c.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
+                to={SHOP_PAGES[c.id].path}
+                aria-current={active ? 'page' : undefined}
                 className={`${styles.tab} ${active ? styles.tabActive : ''}`}
-                onClick={() => setParams({ kategorie: c.id })}
               >
                 {c.label}
                 {c.promo && (
@@ -180,14 +236,14 @@ export function Shop() {
                   </span>
                 )}
                 <span className={styles.tabCount}>{CATEGORY_COUNT.get(c.id)}</span>
-              </button>
+              </Link>
             )
           })}
-        </div>
+        </nav>
         <SearchField value={query} onChange={setQuery} placeholder="Suchen, z. B. „Laufräder“" label="Shop durchsuchen" />
       </div>
 
-      {!hits && (
+      {!hits && category && (
         <div className={styles.subnav}>
           <span className={styles.categoryIntro}>{category.intro}</span>
           {visibleGroups.length > 1 && (
@@ -202,8 +258,8 @@ export function Shop() {
         </div>
       )}
 
-      {!hits && category.promo === 'lameda' && <LamedaBanner source="shop" compact />}
-      {!hits && category.promo === 'velobuild' && <VelobuildBanner source="shop" compact />}
+      {!hits && (!category || category.promo === 'lameda') && <LamedaBanner source="shop" compact />}
+      {!hits && category?.promo === 'velobuild' && <VelobuildBanner source="shop" compact />}
 
       {hits?.length === 0 && (
         <div className={styles.noHits} role="status">
@@ -316,8 +372,32 @@ export function Shop() {
               )
             })}
           </div>
+          {!hits && !category && (
+            <Link to={SHOP_PAGES[group.id as ShopCategoryId].path} className={styles.all}>
+              Alles aus {group.title} ansehen ({CATEGORY_COUNT.get(group.id as ShopCategoryId)}) →
+            </Link>
+          )}
         </section>
       ))}
+
+      {!hits && tips && (
+        <section className={styles.tips}>
+          <h2 className={styles.sectionTitle}>Worauf du achten solltest</h2>
+          {tips.questions.map((q) => (
+            <div key={q.title}>
+              <h3>{q.title}</h3>
+              <p>{q.text}</p>
+            </div>
+          ))}
+          <p className={styles.tipLinks}>
+            {tips.links.map((l) => (
+              <Link key={l.to} to={l.to}>
+                {l.label}
+              </Link>
+            ))}
+          </p>
+        </section>
+      )}
 
       <p id="affiliate" className={styles.disclosure}>
         <strong>Affiliate-Links:</strong> Pelaro verkauft selbst nichts. Kaufst du über einen Link ein, bekommen wir eine

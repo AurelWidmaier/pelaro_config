@@ -466,3 +466,41 @@
   font-weight: 600;
   line-height: 1.35;
 }
+
+/* Übersicht: Link zur ganzen Kategorie */
+.all {
+  display: inline-block;
+  margin-top: 14px;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+/* Kaufberatung unter den Produkten */
+.tips {
+  margin-top: 48px;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--color-dark);
+}
+
+.tips h3 {
+  font-size: 1.05rem;
+}
+
+.tips p {
+  margin-top: 4px;
+  line-height: 1.65;
+}
+
+.tipLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+
+.tipLinks a {
+  font-weight: 600;
+  color: var(--color-accent);
+}
