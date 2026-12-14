@@ -154,6 +154,16 @@ const BB86_24MM: SimplePart = {
   url: 'https://s.click.aliexpress.com/e/_c3kjIqwv',
 }
 
+/** BSA-Gewinde 68 mm für Shimano-Kurbeln mit 24-mm-Achse. */
+const BSA_24MM: SimplePart = {
+  name: 'Shimano SM-BBR60 Innenlager BSA',
+  detail: 'BSA-Gewinde, 68 mm, 24-mm-Achse (Hollowtech II)',
+  shopChoice: 'Gehäusebreite „68 mm“',
+  price: 14.99,
+  weight: 77,
+  url: 'https://www.awin1.com/cread.php?awinmid=117233&awinaffid=3187850&ued=https%3A%2F%2Fwww.bike-components.com%2Fde-de%2Fp%2Fultegra-fc-cx70-105-innenlager-sm-bbr60-hollowtech-ii-35878',
+}
+
 export const DEFAULT_STANDARD_PARTS: StandardPartsConfig = {
   saddle: {
     name: 'RYET Carbon-Sattel',
@@ -331,6 +341,13 @@ export const DEFAULT_STANDARD_PARTS: StandardPartsConfig = {
     // Velobuild VB-M-097: nur T47 – AX12 (BSA/BB92 im Set) und GOLDIX-Kurbel haben 24-mm-Achsen
     'frame-velobuild-vb-m-097|groupset-ltwoo-ax12': T47_24MM,
     'frame-velobuild-vb-m-097|groupset-shimano-deore-m5100': T47_24MM,
+    // Shimano 105 R7100: 24-mm-Achse, kein Innenlager im Set – jeder Rennradrahmen braucht eins
+    'frame-bxt-pro-145|groupset-shimano-105-r7100': T47_24MM,
+    'frame-spcycle-r088|groupset-shimano-105-r7100': BSA_24MM,
+    'frame-velobuild-vb-r-268|groupset-shimano-105-r7100': BB86_24MM,
+    'frame-velobuild-vb-r-368|groupset-shimano-105-r7100': T47_24MM,
+    'frame-velobuild-vb-r-177|groupset-shimano-105-r7100': BB86_24MM,
+    'frame-velobuild-vb-r-066|groupset-shimano-105-r7100': T47_24MM,
   },
 }
 

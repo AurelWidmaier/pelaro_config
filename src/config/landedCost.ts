@@ -72,6 +72,8 @@ export const DELIVERY_DEFAULTS: Record<string, DeliveryInfo> = {
   'wheels-rujixu-rd300': { mode: 'inclusive', shipping: 0, importCharges: 5.95 },
   'groupset-shimano-deore-m5100': { mode: 'inclusive', shipping: 0, importCharges: 5.95 },
   'groupset-ltwoo-ax12': { mode: 'inclusive', shipping: 45, importCharges: 5.95 },
+  // bike-components: deutscher Händler, 4,99 € Versand
+  'groupset-shimano-105-r7100': { mode: 'eu', shipping: 4.99 },
   // Elitewheels: DPD, Verkäufer zahlt Zoll und Steuer (Produktbild „No Customs Duties or VAT“)
   'wheels-elitewheels-ent-2-0': { mode: 'ddp', shipping: 85.99, note: 'Versand per DPD' },
   'wheels-elitewheels-aero-tt': { mode: 'ddp', shipping: 85.99, note: 'Versand per DPD' },
@@ -105,6 +107,8 @@ function fallbackDelivery(price: number, url?: string): DeliveryInfo | undefined
       ? { mode: 'inclusive', shipping: 0, importCharges: IMPORT_RULES.lowValueCharge }
       : { mode: 'door' }
   }
+  // bike-components über Awin: bisher nur das Innenlager zur 105 – Versand steckt schon bei der Gruppe
+  if (/awin1\.com$/.test(h) && url?.includes('bike-components')) return { mode: 'eu', shipping: 0, note: 'Versand zusammen mit der Schaltgruppe' }
   if (/velobuild/.test(h)) return { mode: 'door', vatIncluded: false }
   if (/\.(de|eu|at|nl|fr|it|es)$/.test(h)) return { mode: 'eu' }
   return undefined

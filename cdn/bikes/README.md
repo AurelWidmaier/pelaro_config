@@ -29,6 +29,7 @@ Die Kurznamen stehen als `imageKey` in `src/config/parts.ts`:
 | LTWOO ER7 2x12 | `er7` |
 | LTWOO GRT12 1x12 | `grt12` |
 | LTWOO R9 2x11 | `r9` |
+| Shimano 105 R7100 2x12 | `r7100` |
 | LTWOO eR9 TT 2x12 | `er9tt` |
 | Velobuild VB-M-097 (MTB) | `vbM097` |
 | Elitewheels 29er Carbon MTB | `slrmtb` |

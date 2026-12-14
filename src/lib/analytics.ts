@@ -194,7 +194,7 @@ export function trackEvent(name: EventName, data: EventData = {}) {
 }
 
 /** Händler hinter einem Link – für die Auswertung AliExpress vs. Lameda im Admin. */
-export type Merchant = 'aliexpress' | 'lameda' | 'velobuild' | 'bike24' | 'andere'
+export type Merchant = 'aliexpress' | 'lameda' | 'velobuild' | 'bike24' | 'bike-components' | 'andere'
 
 export function merchantOf(url: string | undefined): Merchant {
   let host = ''
@@ -207,6 +207,8 @@ export function merchantOf(url: string | undefined): Merchant {
   if (host.includes('lameda')) return 'lameda'
   if (host.includes('velobuild')) return 'velobuild'
   if (host.includes('bike24')) return 'bike24'
+  // Affiliate-Links laufen über awin1.com, der Händler steht im Ziel
+  if (host.includes('bike-components') || (host.includes('awin1') && url?.includes('bike-components'))) return 'bike-components'
   return 'andere'
 }
 

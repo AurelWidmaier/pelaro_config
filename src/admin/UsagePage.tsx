@@ -50,6 +50,7 @@ const MERCHANT_LABELS: Record<string, string> = {
   lameda: 'Lameda',
   velobuild: 'Velobuild',
   bike24: 'bike24',
+  'bike-components': 'bike-components',
   andere: 'Andere',
   unbekannt: 'Unbekannt (alte Klicks)',
 }

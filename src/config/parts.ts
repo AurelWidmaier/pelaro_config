@@ -39,6 +39,7 @@ const wheelsEliteAeroTt = partImage('wheels/elitewheels-aero-tt.png')
 const groupsetLtwooEr7 = partImage('groupset/ltwoo-er7.png')
 const groupsetLtwooGrt12 = partImage('groupset/ltwoo-grt12.png')
 const groupsetLtwooEr9Tt = partImage('groupset/ltwoo-er9-tt.png')
+const groupsetShimano105 = partImage('groupset/shimano-105-r7100.png')
 const crankShimano105 = partImage('groupset/shimano-105-fc-r7100.png')
 const cassetteShimano105 = partImage('groupset/shimano-105-cs-r7101.png')
 
@@ -338,6 +339,20 @@ export function getWheelsLocks(
 }
 
 /**
+ * Schaltgruppen, die nach und nach freigeschaltet werden: wählbar nur mit den
+ * Kombinationen, für die es schon ein Komplettbike-Bild gibt
+ * (imageKey Schaltgruppe -> imageKey Rahmen -> imageKeys Laufräder).
+ * Neues Bild in cdn/bikes/ = hier ergänzen; sind alle da, Eintrag löschen.
+ */
+const COMBOS_WITH_IMAGE: Record<string, Record<string, string[]>> = {
+  r7100: {
+    bxtPro145: ['ent2', 'rujix'],
+    spcycleR088: ['ent2', 'rujix'],
+    vbR066: ['ent2'],
+  },
+}
+
+/**
  * Grund, warum Laufräder nicht zur Schaltgruppe passen (Freilauf oder
  * Bremsscheiben-Aufnahme nicht lieferbar) – sonst undefined.
  */
@@ -349,6 +364,9 @@ export function getWheelsIncompatibility(
   if (wheels && frame?.onlyWheels && !frame.onlyWheels.includes(wheels.id))
     return `Mit dem ${frame.name} vorerst nicht wählbar`
   if (!wheels || !groupset) return undefined
+  const combos = COMBOS_WITH_IMAGE[groupset.imageKey ?? '']
+  if (combos && frame && !combos[frame.imageKey ?? '']?.includes(wheels.imageKey ?? ''))
+    return `Mit ${frame.name} und ${groupset.name} vorerst nicht wählbar`
   const offers = (groupId: string, optionId: string | undefined) => {
     const group = wheels.variants?.find((g) => g.id === groupId)
     return !group || !optionId || group.options.some((o) => o.id === optionId)
@@ -370,6 +388,8 @@ export function getGroupsetIncompatibility(
 ): string | undefined {
   if (groupset && frame?.onlyGroupsets && !frame.onlyGroupsets.includes(groupset.id))
     return `Mit dem ${frame.name} vorerst nicht wählbar`
+  const combos = COMBOS_WITH_IMAGE[groupset?.imageKey ?? '']
+  if (combos && frame && !combos[frame.imageKey ?? '']) return `Mit dem ${frame.name} vorerst nicht wählbar`
   if (!groupset || !frame?.groupsetKinds || frame.groupsetKinds.includes(groupset.kind)) return undefined
   if (frame.groupsetKinds.every((k) => k === 'elektronisch')) return `${frame.name} ist nur für elektronische Schaltungen`
   if (frame.groupsetKinds.every((k) => k !== 'mechanisch-2x')) return `${frame.name} hat keine Umwerfer-Aufnahme – nur 1-fach-Antrieb`
@@ -1265,6 +1285,55 @@ export const DEFAULT_GROUPSET_CATALOG: CatalogGroupset[] = [
         ],
       },
     ],
+  },
+  {
+    id: 'groupset-shimano-105-r7100',
+    imageKey: 'r7100',
+    bikeTypes: ['rennrad'],
+    kind: 'mechanisch-2x',
+    brand: 'Shimano',
+    name: 'Shimano 105 R7100 2x12',
+    description: 'Mechanische 2x12-Rennradgruppe von Shimano mit hydraulischen Scheibenbremsen und Bremsscheiben im Set.',
+    hint: 'Nimm das, wenn du eine bewährte Markengruppe vom deutschen Händler willst: mechanisch, 12-fach, Ersatzteile überall zu bekommen – ohne Akku und ohne Zoll.',
+    // bike-components, Stand 14.12.2026 (reduziert, 30-Tage-Bestpreis 689 €)
+    price: 599,
+    url: 'https://www.awin1.com/cread.php?awinmid=117233&awinaffid=3187850&ued=https%3A%2F%2Fwww.bike-components.com%2Fde-de%2Fp%2F105-r7100-gruppe-2x12-294539',
+    // Shimano-Angabe ohne Innenlager: Kurbel 50/34T 172,5 mm, Kassette 11–34T, Scheiben 160 mm
+    weight: 3026,
+    freehub: 'shimano-hg',
+    includesRotors: true,
+    image: groupsetShimano105,
+    photo: true,
+    shopChoice: '„{crankset}“',
+    specs: [
+      { label: 'Typ', value: 'Mechanisch, 2 × 12-fach' },
+      {
+        label: 'Lieferumfang',
+        value: 'Schalt-/Bremshebel ST-R7120, Bremssättel BR-R7170 mit Leitungen, Kurbel FC-R7100, Schaltwerk, Umwerfer, Kassette, Kette, 2 Bremsscheiben, Züge und Hüllen',
+      },
+      // Getrennt vom Lieferumfang: Steht dort „Innenlager“, zieht die Gewichtsrechnung eins ab
+      { label: 'Nicht im Set', value: 'Innenlager – kommt passend zum Rahmen dazu' },
+      { label: 'Kurbel', value: 'Shimano Hollowtech II, 24-mm-Stahlachse' },
+      { label: 'Kassette', value: 'Shimano CS-R7101, 11–34T, HG-Freilauf (11- oder 12-fach)' },
+      { label: 'Bremsen', value: 'Hydraulisch, Flat Mount, befüllt – nach der Montage entlüften' },
+      { label: 'Bremsscheiben', value: '2 × Shimano SM-RT70 Center Lock im Set' },
+      { label: 'Schrauben Bremse hinten', value: 'für 25 mm Rahmenstärke – vor der Montage am Rahmen nachmessen' },
+      { label: 'Kurbellängen', value: 'zurzeit nur 160 und 175 mm lieferbar (Stand 12/2026)' },
+    ],
+    variants: [
+      {
+        // Kettenblätter und Länge gibt es beim Händler nur als feste Kombination; hier nur die lieferbaren
+        id: 'crankset',
+        label: 'Kettenblätter / Kurbellänge',
+        defaultOptionId: '50-34-175',
+        options: [
+          { id: '50-34-160', label: '50/34T, 160 mm', shopLabel: '11-34 | 34-50 | 160,0 mm' },
+          { id: '50-34-175', label: '50/34T, 175 mm', shopLabel: '11-34 | 34-50 | 175,0 mm' },
+          { id: '52-36-175', label: '52/36T, 175 mm', shopLabel: '11-34 | 36-52 | 175,0 mm' },
+        ],
+      },
+    ],
+    priceTable: [{ when: { crankset: '50-34-160' }, price: 469 }],
   },
   {
     id: 'groupset-ltwoo-grt12',

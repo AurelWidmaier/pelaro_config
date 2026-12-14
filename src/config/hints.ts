@@ -10,6 +10,8 @@ export const VARIANT_HINTS: Record<string, string> = {
     'Nimm 165 mm bis etwa 170 cm Körpergröße, 170 mm bis etwa 180 cm, 172,5 mm bis etwa 188 cm und darüber 175 mm.',
   chainring:
     'Kleinere Zähnezahlen machen es bergauf leichter. Nimm die kleinste Option, wenn du einsteigst oder viele Berge fährst.',
+  crankset:
+    'Nimm 175 mm ab etwa 188 cm Körpergröße, 160 mm bei kleiner Körpergröße oder wenn du eine hohe Trittfrequenz magst. 50/34T ist bergauf leichter als 52/36T.',
   cassette:
     'Je größer die höchste Zahl (z. B. 34T oder 50T), desto leichter kommst du bergauf. Nimm die größte, wenn du einsteigst oder es bei dir hügelig ist.',
   cockpit:
