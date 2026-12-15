@@ -348,7 +348,9 @@ const COMBOS_WITH_IMAGE: Record<string, Record<string, string[]>> = {
   r7100: {
     bxtPro145: ['ent2', 'rujix'],
     spcycleR088: ['ent2', 'rujix'],
-    vbR066: ['ent2'],
+    vbR066: ['ent2', 'rujix'],
+    vbR177: ['ent2', 'rujix'],
+    vbR268: ['ent2', 'rujix'],
   },
 }
 
