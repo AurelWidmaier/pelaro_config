@@ -351,6 +351,7 @@ const COMBOS_WITH_IMAGE: Record<string, Record<string, string[]>> = {
     vbR066: ['ent2', 'rujix'],
     vbR177: ['ent2', 'rujix'],
     vbR268: ['ent2', 'rujix'],
+    vbR368ProAerotrace: ['ent2', 'rujix'],
   },
 }
 
